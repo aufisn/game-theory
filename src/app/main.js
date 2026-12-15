@@ -6,7 +6,7 @@ import { freshSeed, makeRng, streamSeed, shuffle } from '../lib/rng.js';
 import { createStore, askPersist, statusFor, statsFor, parseBackup, mergeHistory, prune } from './storage.js';
 import { gameList, byId, GAME_ORDER } from './registry.js';
 import { APP_VERSION, startGame, toHistory, roundsPlayed } from './engine.js';
-import { $, $$, dialog, setScreen, download, applyAppearance, closeAllDialogs, announce } from './ui.js';
+import { $, $$, icon, dialog, setScreen, download, applyAppearance, closeAllDialogs, announce } from './ui.js';
 import { renderPlay, stopPlay, renderDebrief, renderLesson } from './play.js';
 
 window.__gttBooted = true;
@@ -158,18 +158,21 @@ function standalone() {
 
 function installBlock(where) {
   if (standalone()) return where === 'settings' ? `<p class="muted">${esc(S.settings.installed)}</p>` : '';
-  if (app.install.event) return `<button type="button" class="btn" data-action="install">${esc(S.settings.install)}</button>`;
+  if (app.install.event) return `<button type="button" class="btn" data-action="install">${icon('install')}<span>${esc(S.settings.install)}</span></button>`;
   return where === 'settings' ? `<p class="muted">${esc(S.settings.installInstructions)}</p>` : '';
 }
 
 function renderWelcome() {
   setScreen(`<section class="screen welcome narrow">
+    <div class="hero"><svg class="logo" aria-hidden="true"><use href="#i-mark"/></svg>
     <h1>${esc(S.welcome.title)}</h1>
-    <p>${esc(S.welcome.intro)}</p>
-    <p>${esc(S.welcome.modes)}</p>
-    <p>${esc(S.welcome.privacy)}</p>
-    <p class="note">${esc(S.welcome.dataNote)}</p>
-    <div class="actions">${installBlock('welcome')}<button type="button" class="btn primary" data-action="start-app">${esc(S.welcome.start)}</button></div>
+    <p class="lead">${esc(S.welcome.intro)}</p></div>
+    <ul class="features">
+      <li>${icon('target')}<p>${esc(S.welcome.modes)}</p></li>
+      <li>${icon('lock')}<p>${esc(S.welcome.privacy)}</p></li>
+      <li>${icon('device')}<p>${esc(S.welcome.dataNote)}</p></li>
+    </ul>
+    <div class="actions stack">${installBlock('welcome')}<button type="button" class="btn primary big" data-action="start-app">${esc(S.welcome.start)}</button></div>
   </section>`);
 }
 
@@ -209,15 +212,15 @@ function renderHome() {
         <span class="tile-num">${GAME_ORDER.indexOf(g.id) + 1}</span>
         <span class="tile-title">${esc(g.title)}</span>
         <span class="tile-lesson">${esc(g.tile)}</span>
-        <span class="badge status-${st}">${esc(S.status[st])}</span></button></li>`;
+        <span class="badge status-${st}">${esc(S.status[st])}</span>${icon('chev', 'tile-chev')}</button></li>`;
     })
     .join('');
   const update = app.update.worker ? `<div class="banner info" role="status">${esc(S.home.update)} <button type="button" class="btn small primary" data-action="update">${esc(S.home.updateNow)}</button></div>` : '';
   setScreen(`<section class="screen home">
-    <header class="topbar"><h1>${esc(S.appName)}</h1>
-      <nav class="topnav"><button type="button" class="btn" data-action="nav" data-to="progress">${esc(S.home.progress)}</button><button type="button" class="btn" data-action="nav" data-to="settings">${esc(S.home.settings)}</button></nav></header>
+    <header class="topbar"><svg class="logo sm" aria-hidden="true"><use href="#i-mark"/></svg><h1>${esc(S.appName)}</h1>
+      <nav class="topnav"><button type="button" class="btn ghost" data-action="nav" data-to="progress" aria-label="${esc(S.home.progress)}">${icon('chart')}<span class="lbl">${esc(S.home.progress)}</span></button><button type="button" class="btn ghost" data-action="nav" data-to="settings" aria-label="${esc(S.home.settings)}">${icon('gear')}<span class="lbl">${esc(S.home.settings)}</span></button></nav></header>
     ${update}${noticeHtml()}${resumeCard()}
-    <h2>${esc(S.home.chooseGame)}</h2>
+    <h2 class="section-title">${esc(S.home.chooseGame)}</h2>
     <ul class="tiles">${tiles}</ul>
   </section>`);
 }
@@ -239,8 +242,8 @@ function renderSetup(gameId) {
   const last = (store.data && store.data.settings.lastSetup[g.id]) || {};
   const diff = last.difficulty || 'easy';
   const mode = last.mode || 'coach';
-  let h = `<section class="screen setup narrow"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.setup.back)}">←</button><h1>${esc(g.title)}</h1></header>
-    <h2>${esc(S.setup.rules)}</h2><p class="rules">${esc(g.rulesSummary)}</p><form id="setup-form">`;
+  let h = `<section class="screen setup narrow"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.setup.back)}">${icon('back')}</button><h1>${esc(g.title)}</h1></header>
+    <div class="setup-grid"><div class="setup-rules"><h2 class="section-title">${esc(S.setup.rules)}</h2><p class="rules">${esc(g.rulesSummary)}</p></div><form id="setup-form" class="setup-form">`;
   if (!g.noDifficulty) {
     h += radioGroup(
       'difficulty',
@@ -255,7 +258,7 @@ function renderSetup(gameId) {
     h += radioGroup(`opt-${opt.id}`, opt.label, opt.values.map((v) => ({ value: v.value, label: v.label })), sel);
     if (opt.help) h += `<p class="muted small">${esc(opt.help)}</p>`;
   }
-  h += `<div class="actions"><button type="submit" class="btn primary">${esc(S.setup.start)}</button></div></form></section>`;
+  h += `<div class="actions"><button type="submit" class="btn primary big block">${icon('play')}<span>${esc(S.setup.start)}</span></button></div></form></div></section>`;
   setScreen(h);
   $('#setup-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -331,7 +334,7 @@ function optionText(g, options) {
 
 function renderProgress() {
   const hist = store.data ? store.data.history : [];
-  let h = `<section class="screen progress"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.progress.back)}">←</button><h1>${esc(S.progress.title)}</h1></header><ul class="progress-grid">`;
+  let h = `<section class="screen progress"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.progress.back)}">${icon('back')}</button><h1>${esc(S.progress.title)}</h1></header><ul class="progress-grid">`;
   for (const g of gameList()) {
     const st = statusFor(hist, g.id);
     const stats = statsFor(hist, g.id);
@@ -347,7 +350,7 @@ function renderProgress() {
     }
     h += '</li>';
   }
-  h += `</ul><h2>${esc(S.progress.history)}</h2>`;
+  h += `</ul><h2 class="section-title">${esc(S.progress.history)}</h2>`;
   if (!hist.length) h += `<p class="muted">${esc(S.progress.none)}</p>`;
   else {
     h += '<ul class="history-list">';
@@ -370,7 +373,7 @@ function renderDetail(id) {
   const e = findHistory(id);
   if (!e) return go('progress', {}, { replace: true });
   const g = byId[e.gameId];
-  let h = `<section class="screen detail"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.detail.back)}">←</button><h1>${esc(g ? g.title : e.gameId)}</h1></header>`;
+  let h = `<section class="screen detail"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.detail.back)}">${icon('back')}</button><h1>${esc(g ? g.title : e.gameId)}</h1></header>`;
   h += `<p class="muted">${esc(localTime(e.startedAt))} · ${esc(S.mode[e.mode])}${e.difficulty && e.difficulty !== 'none' ? ` · ${esc(S.difficulty[e.difficulty])}` : ''}${optionText(g, e.options) ? ` · ${esc(optionText(g, e.options))}` : ''}</p>`;
   if (e.status === 'abandoned') h += `<p class="banner warn">${esc(e.abandonReason === 'rules-changed' ? S.detail.abandonedRulesChanged : S.detail.abandonedQuit)}</p>`;
   if (!g) {
@@ -403,7 +406,7 @@ function renderSettings() {
   const versions = gameList()
     .map((g) => `<li>${esc(g.title)}: ${g.rulesVersion}</li>`)
     .join('');
-  setScreen(`<section class="screen settings narrow"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.settings.back)}">←</button><h1>${esc(S.settings.title)}</h1></header>
+  setScreen(`<section class="screen settings narrow"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.settings.back)}">${icon('back')}</button><h1>${esc(S.settings.title)}</h1></header>
     <form id="settings-form" class="settings-form">
       <div class="field"><label for="set-turnTimer">${esc(S.settings.timer)}</label>${sel('turnTimer', [['off', S.settings.off], ['on', S.settings.on]], s.turnTimer ? 'on' : 'off')}<p class="muted small">${esc(S.settings.timerHelp)}</p></div>
       <div class="field"><label for="set-reduceMotion">${esc(S.settings.reduceMotion)}</label>${sel('reduceMotion', [['system', S.settings.followSystem], ['on', S.settings.on]], s.reduceMotion)}</div>

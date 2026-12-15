@@ -1,6 +1,9 @@
 // DOM helpers: rendering, dialogs and the live region.
 import { esc } from '../lib/util.js';
 
+/** Inline icon from the sprite in index.html. Decorative: hidden from screen readers. */
+export const icon = (name, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 

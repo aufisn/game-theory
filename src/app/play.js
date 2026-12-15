@@ -4,7 +4,7 @@ import { esc, fmt, tpl } from '../lib/util.js';
 import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
 import { byId } from './registry.js';
 import { commitHuman, benchmarks, toHistory, decision } from './engine.js';
-import { $, $$, dialog, setScreen, announce, reduceMotion, dialogOpen, onDialogChange } from './ui.js';
+import { $, $$, dialog, setScreen, announce, reduceMotion, dialogOpen, onDialogChange, icon } from './ui.js';
 import { go, save, setInProgress, addHistory, confirmQuit, findHistory, abandonInProgress } from './main.js';
 
 const REVEAL_MS = 600;
@@ -153,19 +153,19 @@ export function renderPlay(app) {
   const boardHtml = game.board(r.state, { record: r });
   const histHtml = game.historyHtml ? game.historyHtml(r.state) : '';
   const hint = coach
-    ? `<div class="hint-collapsible narrow-only"><button type="button" class="btn hint-toggle" aria-expanded="${ui.hintOpen}" aria-controls="hint-narrow" data-hint-toggle>${esc(ui.hintOpen ? S.play.hideHint : S.play.showHint)}</button><div id="hint-narrow" class="hint-body"${ui.hintOpen ? '' : ' hidden'}></div></div>`
+    ? `<div class="hint-collapsible narrow-only"><button type="button" class="btn hint-toggle" aria-expanded="${ui.hintOpen}" aria-controls="hint-narrow" data-hint-toggle>${icon('bulb')}<span>${esc(ui.hintOpen ? S.play.hideHint : S.play.showHint)}</span></button><div id="hint-narrow" class="hint-body"${ui.hintOpen ? '' : ' hidden'}></div></div>`
     : '';
   const timer = r.timer
     ? `<div class="timer" aria-hidden="true"><div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div><span id="timer-num" class="timer-num"></span></div>`
     : '';
   const side = coach
-    ? `<aside class="side wide-only" aria-label="${esc(S.play.hints)}"><h2 class="h3">${esc(S.play.hints)}</h2><div class="hint-body"></div>${histHtml ? `<div class="side-history">${histHtml}</div>` : ''}</aside>`
+    ? `<aside class="side wide-only" aria-label="${esc(S.play.hints)}"><h2 class="h3 side-title">${icon('bulb')}${esc(S.play.hints)}</h2><div class="hint-body"></div>${histHtml ? `<div class="side-history">${histHtml}</div>` : ''}</aside>`
     : `<aside class="side" aria-label="${esc(S.play.history)}">${histHtml ? `<h2 class="h3">${esc(S.play.history)}</h2>${histHtml}` : ''}</aside>`;
   const html = `<section class="screen play">
     <header class="playbar">
       <div class="pb-left"><h1 class="pb-title">${esc(game.title)}</h1><span class="pb-round">${esc(S.play.round(game.roundWord || 'Round', roundNo, total))}</span></div>
-      <div class="pb-scores" aria-label="Scores"><span>${esc(S.play.you)} <strong>${fmt(sc.you)}</strong></span><span>${esc(S.play.ai)} <strong>${fmt(sc.ai)}</strong></span></div>
-      <button type="button" class="btn" id="menu-btn" aria-haspopup="dialog">${esc(S.play.menu)}</button>
+      <div class="pb-scores" aria-label="Scores"><span class="score you"><span class="score-lbl">${esc(S.play.you)}</span><strong>${fmt(sc.you)}</strong></span><span class="score ai"><span class="score-lbl">${esc(S.play.ai)}</span><strong>${fmt(sc.ai)}</strong></span></div>
+      <button type="button" class="btn ghost icon-only" id="menu-btn" aria-haspopup="dialog" aria-label="${esc(S.play.menu)}">${icon('more')}</button>
     </header>
     ${timer}
     <div class="panes${coach ? ' coach' : ''}">
@@ -212,7 +212,7 @@ function bindPlay(app, game, r, d) {
     if (ht) {
       ui.hintOpen = !ui.hintOpen;
       ht.setAttribute('aria-expanded', String(ui.hintOpen));
-      ht.textContent = ui.hintOpen ? S.play.hideHint : S.play.showHint;
+      ht.querySelector('span').textContent = ui.hintOpen ? S.play.hideHint : S.play.showHint;
       $('#hint-narrow').hidden = !ui.hintOpen;
       return;
     }
@@ -396,9 +396,9 @@ export function renderDebrief(app, id) {
   const e = findHistory(id);
   if (!e) return go('home', {}, { replace: true });
   const game = byId[e.gameId];
-  setScreen(`<section class="screen debrief narrow"><h1>${esc(S.debrief.title)}: ${esc(game.title)}</h1>
-    ${debriefHtml(app, e)}
-    <div class="actions"><button type="button" class="btn primary" id="to-lesson">${esc(S.debrief.continue)}</button></div></section>`);
+  setScreen(`<section class="screen debrief"><header class="page-head"><p class="eyebrow">${esc(S.debrief.title)}</p><h1>${esc(game.title)}</h1></header><div class="db-grid">
+    ${debriefHtml(app, e)}</div>
+    <div class="actions end"><button type="button" class="btn primary big" id="to-lesson">${esc(S.debrief.continue)}</button></div></section>`);
   $('#to-lesson').addEventListener('click', () => go('lesson', { historyId: id }));
 }
 
