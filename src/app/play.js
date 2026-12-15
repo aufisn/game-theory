@@ -305,7 +305,16 @@ async function playOverlay(html, timing) {
   };
   ov.addEventListener('pointerdown', onTap, true);
   document.addEventListener('keydown', onKey, true);
-  await runTimeline((stage) => box && (box.dataset.stage = stage), { sleep: sleepWithSkip, signal: sig, timing });
+  const face = box && box.querySelector('.rv-face');
+  await runTimeline(
+    (stage) => {
+      if (!box) return;
+      box.dataset.stage = stage;
+      // Screen readers hear the AI's move only once the card has turned over.
+      if (face && stage !== 'think') face.removeAttribute('aria-hidden');
+    },
+    { sleep: sleepWithSkip, signal: sig, timing },
+  );
   ov.removeEventListener('pointerdown', onTap, true);
   document.removeEventListener('keydown', onKey, true);
   ov.hidden = true;

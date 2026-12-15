@@ -100,7 +100,7 @@ export function revealHtml(plan, { youLabel = 'You', skipLabel = 'Tap to skip', 
       ${plan.you ? `<div class="rv-card you"><span class="rv-who">${escHtml(youLabel)}</span><span class="rv-move">${escHtml(plan.you)}</span></div>` : ''}
       <div class="rv-card ai"><span class="rv-who">${escHtml(plan.aiName)}</span>
         <div class="rv-flip"><div class="rv-back">${reel(plan.options)}<span class="rv-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="rv-face"><span class="rv-move">${escHtml(plan.ai)}</span></div></div>
+        <div class="rv-face" aria-hidden="true"><span class="rv-move">${escHtml(plan.ai)}</span></div></div>
       </div>
     </div>
     ${gain}
