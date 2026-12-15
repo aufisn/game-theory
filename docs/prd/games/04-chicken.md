@@ -70,23 +70,25 @@ The game ends after round 8.
 | --- | --- | --- | --- | --- |
 | Textbook | Textbook | Never commits | Swerve | Straight with probability 0.10 |
 | Typical driver | Human-like | Commit with probability 0.20 | Swerve with probability 0.85 | Straight with probability 0.35 |
-| Bully | Named | Commit with probability 0.50 | Swerve with probability 0.90 | Straight with probability 0.80 |
+| Bully | Named | Commit in odd rounds | Swerve | Straight |
 | Turn-taker | Named | Never commits | Swerve | Straight in odd rounds, swerve in even rounds |
 | Adaptive | Adaptive | Below | Swerve | Below |
 
-The human-like and named probabilities are starting values to tune.
+The human-like probabilities are starting values to tune. Named and adaptive personalities use no coin flips, so the same play always gets the same answer.
 
 ### 8.1 Adaptive
 
 - Let k be the number of free choices in which you went straight and n the number of free choices so far. If n < 2, estimate q = 0.35. Otherwise q = k / n.
-- Free choice: go straight with probability 0.90 if q < 0.10, otherwise with probability 0.05.
-- Commit phase: never in rounds 1 and 2. From round 3: never commit if you have ever gone straight against an AI commitment or committed in the same round as the AI. Otherwise commit with probability 0.30.
+- Free choice: go straight if q < 0.30, otherwise swerve.
+- Commit phase: never in rounds 1 and 2. From round 3: never commit once you have called its bluff (gone straight against an AI commitment, or committed in the same round as the AI). Otherwise commit if you swerved in at least half of your own choices so far (choices where the AI had not committed), and don't commit if not.
 
 ## 9. Benchmarks
 
 - Textbook seat: never commits, swerves when the AI committed, otherwise goes straight with probability 0.10.
 - Typical seat: the typical driver rules.
-- 1,000 simulations against the same AI personality.
+- 400 simulations against the same AI personality.
+- Par seats for the rating (01-app-wide.md, 8.4): always commit (commit every round, go straight in free choices, swerve against a commitment); firm (never commit, always straight unless the AI committed); always swerve; commit in even rounds (otherwise swerve).
+- Deterministic seats: the four par seats. Deterministic personalities: bully, turn-taker, adaptive.
 
 ## 10. Coach me content
 

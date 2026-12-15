@@ -30,7 +30,10 @@ const fairDecide = (v) => {
   return v.offer >= 30 ? 'accept' : 'reject';
 };
 
-/** The minimum offer the adaptive responder accepts, or null to use the typical rule. */
+/** The adaptive responder's threshold before you have proposed (no randomness). */
+export const ADAPTIVE_START = 30;
+
+/** The minimum offer the adaptive responder accepts, or null before you have proposed. */
 export function adaptiveThreshold(view) {
   const theirs = view.history.filter((h) => h.proposer === 'opp').map((h) => h.offer);
   if (!theirs.length) return null;
@@ -54,8 +57,7 @@ export function adaptiveOffer(view) {
 const adaptiveDecide = (v, rng) => {
   if (v.kind === 'propose') return adaptiveOffer(v);
   const t = adaptiveThreshold(v);
-  if (t === null) return chance(rng, typicalAccept(v.offer)) ? 'accept' : 'reject';
-  return v.offer >= t ? 'accept' : 'reject';
+  return v.offer >= (t === null ? ADAPTIVE_START : t) ? 'accept' : 'reject';
 };
 
 export const personalities = {
@@ -70,10 +72,26 @@ export const personalities = {
   adaptive: {
     category: 'adaptive',
     name: 'Adaptive',
-    rule: 'As responder, holds out for more if you have offered little before. As proposer, starts at 30 and homes in on the least you will accept.',
+    rule: 'As responder, accepts 30 or more until you have proposed, then holds out for more if you have offered little before. As proposer, starts at 30 and homes in on the least you will accept.',
     decide: adaptiveDecide,
   },
 };
 
 export const textbookSeat = textbookDecide;
 export const typicalSeat = typicalDecide;
+
+/** A seat that gives nothing as dictator, offers a fixed amount and accepts at least min. */
+const seat = (offer, min) => (v) => {
+  if (v.kind === 'gift') return 0;
+  if (v.kind === 'propose') return offer;
+  return v.offer >= min ? 'accept' : 'reject';
+};
+
+/** Standard strategies for the rating (01-app-wide.md, 8.4). */
+export const parSeats = {
+  'offer-20-accept-any': seat(20, 1),
+  'offer-30-accept-any': seat(30, 1),
+  'offer-40-accept-20': seat(40, 20),
+  'offer-50-accept-30': seat(50, 30),
+  'offer-30-accept-40': seat(30, 40),
+};

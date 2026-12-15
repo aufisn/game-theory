@@ -14,4 +14,7 @@ export default {
   personalities: ai.personalities,
   textbookSeat: ai.textbookSeat,
   typicalSeat: ai.typicalSeat,
+  parSeats: ai.parSeats,
+  deterministicSeats: ['textbook', 'never-bid', 'bid-once', 'up-to-50', 'up-to-95', 'up-to-150'],
+  deterministicPersonalities: ['quitter', 'escalator', 'adaptive'],
 };

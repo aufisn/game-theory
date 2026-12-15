@@ -13,4 +13,7 @@ export default {
   personalities: ai.personalities,
   textbookSeat: ai.textbookSeat,
   typicalSeat: ai.typicalSeat,
+  parSeats: ai.parSeats,
+  deterministicSeats: ['textbook', 'take-10', 'take-10-grab-at-end', 'match-last', 'take-15'],
+  deterministicPersonalities: ['greedy', 'sustainable', 'conditional', 'adaptive'],
 };

@@ -372,14 +372,25 @@ export function debriefHtml(app, e, { forDetail = false } = {}) {
   const outcomeKey = e.outcome === 'na' ? 'na' : e.outcome;
   const db = game.debrief(e.state, { personality: p, benchmarks: e.benchmarks, entry: e });
   const tp = game.turningPoint(e.state);
+  const bm = e.benchmarks || {};
+  const hasRating = typeof e.rating === 'number';
+  const seatName = bm.bestSeat ? (game.seatNames && game.seatNames[bm.bestSeat]) || bm.bestSeat.replace(/-/g, ' ') : null;
+  const headline = hasRating
+    ? `<p class="outcome grade-${esc(e.grade)}">${esc(D.ratingLine(e.rating, D.grade[e.grade]))}</p><div class="meter" aria-hidden="true"><span style="width:${e.rating}%"></span></div>`
+    : `<p class="outcome outcome-${esc(outcomeKey)}">${esc(D.outcome[outcomeKey])}${outcomeKey === 'na' && db.naNote ? `. ${esc(db.naNote)}` : ''}</p>`;
+  const youPts = hasRating ? e.ratingPoints : e.score.you;
+  const vsAi = outcomeKey === 'na'
+    ? `<p class="vs-line">${esc(db.aiLabel || D.ai)}: <strong>${fmt(e.score.ai)}</strong></p>`
+    : `<p class="vs-line">${esc(D.vsAi(D.outcome[outcomeKey], fmt(e.score.you), fmt(e.score.ai)))}</p>`;
   let h = `<section class="db-part" aria-labelledby="db1"><h2 id="db1">${esc(D.yourResult)}</h2>
-    <p class="outcome outcome-${esc(outcomeKey)}">${esc(D.outcome[outcomeKey])}${outcomeKey === 'na' && db.naNote ? `. ${esc(db.naNote)}` : ''}</p>
+    ${headline}
     <div class="trio">
-      <div class="num-card you"><span class="num-label">${esc(db.youLabel || D.you)}</span><span class="num">${fmt(e.score.you)}</span></div>
-      <div class="num-card"><span class="num-label">${esc(D.textbook)}</span><span class="num">${fmt(e.benchmarks.textbook)}</span></div>
-      <div class="num-card"><span class="num-label">${esc(D.typical)}</span><span class="num">${fmt(e.benchmarks.typical)}</span></div>
+      <div class="num-card you"><span class="num-label">${esc(db.youLabel || D.you)}</span><span class="num">${fmt(youPts)}</span></div>
+      ${hasRating ? `<div class="num-card"><span class="num-label">${esc(D.best)}</span><span class="num">${fmt(bm.best)}</span></div>` : `<div class="num-card"><span class="num-label">${esc(D.textbook)}</span><span class="num">${fmt(bm.textbook)}</span></div>`}
+      <div class="num-card"><span class="num-label">${esc(D.typical)}</span><span class="num">${fmt(hasRating && bm.seats ? bm.seats.typical : bm.typical)}</span></div>
     </div>
-    <p class="vs-line">${esc(db.aiLabel || D.ai)}: <strong>${fmt(e.score.ai)}</strong></p>
+    ${vsAi}
+    ${hasRating ? `<p class="muted small">${esc(D.ratingNote)}${game.ratingScore ? ' ' + esc(D.expectedNote) : ''}${seatName ? ' ' + esc(D.bestSeat(seatName)) : ''}</p>` : ''}
     <p class="muted small">${esc(D.typicalNote)}</p>
     ${db.details}</section>
   <section class="db-part" aria-labelledby="db2"><h2 id="db2">${esc(D.opponent)}</h2>

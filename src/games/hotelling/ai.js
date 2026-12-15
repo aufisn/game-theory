@@ -92,3 +92,21 @@ export const personalities = {
 
 export const textbookSeat = textbook;
 export const typicalSeat = typical;
+
+const eqOr = (v, fallback) => {
+  const eq = priceEquilibrium(v.mySpot, v.oppSpot);
+  return eq ? eq[0] : fallback;
+};
+
+/** Standard strategies the rating compares you with. */
+export const parSeats = {
+  'middle-medium-price': (v) => (v.step === 'spot' ? 5 : 2),
+  'middle-then-step-aside': (v) => {
+    if (v.step === 'price') return eqOr(v, 2);
+    if (v.phase === 1 || !v.history.length) return 5;
+    const o = last(v).opp;
+    return o <= 5 ? Math.min(10, o + 2) : Math.max(0, o - 2);
+  },
+  copy: copycat,
+  'edge-high-price': (v) => (v.step === 'spot' ? 0 : 3),
+};

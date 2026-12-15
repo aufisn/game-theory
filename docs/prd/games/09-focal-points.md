@@ -95,8 +95,8 @@ The game ends after puzzle 10.
 | Obvious | Textbook | Rank 1 every time |
 | Typical player | Human-like | Rank 1, 2 or 3 with probabilities 0.60, 0.25, 0.15 |
 | Second-guesser | Named | Rank 2 every time |
-| Random | Named | Any option, uniformly. For puzzle 2, a whole number from 1 to 100; for puzzle 6, a claim from 0 to 10 |
-| Adaptive | Adaptive | Puzzle 1 of the game: rank 1. Later: count how often your pick was the AI's rank 1 and rank 2 so far. If rank 2 is strictly more common, pick rank 2; otherwise rank 1 |
+| Random | Retired | No longer drawn as an opponent: matching a coin-flip partner is luck, not judgment. Kept so older saved games still show its name |
+| Adaptive | Adaptive | Thinks one step past the obvious: picks rank 2, and switches to rank 1 only once you have picked rank 1 at least twice more often than rank 2 so far. To match it you have to work out how it thinks |
 
 For a puzzle with only two options, rank 3 means rank 2.
 
@@ -104,7 +104,9 @@ For a puzzle with only two options, rank 3 means rank 2.
 
 - Textbook seat: rank 1 every time.
 - Typical seat: the typical player rule.
-- Same ten puzzles, same AI personality; 1,000 simulations.
+- Same ten puzzles, same AI personality; 400 simulations.
+- Par seats for the rating (01-app-wide.md, 8.4): always rank 2; follow the AI's last pick's rank (rank 1 in puzzle 1); rank 1 first, then follow the AI.
+- Deterministic seats: textbook and all three par seats. Deterministic personalities: obvious, second-guesser, adaptive.
 
 ## 11. Coach me content
 

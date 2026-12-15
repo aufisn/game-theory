@@ -13,4 +13,7 @@ export default {
   personalities: ai.personalities,
   textbookSeat: ai.textbookSeat,
   typicalSeat: ai.typicalSeat,
+  parSeats: ai.parSeats,
+  deterministicSeats: ['always-commit', 'firm', 'always-swerve', 'commit-in-even-rounds'],
+  deterministicPersonalities: ['bully', 'turn-taker', 'adaptive'],
 };

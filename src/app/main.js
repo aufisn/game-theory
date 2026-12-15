@@ -344,6 +344,8 @@ function renderProgress() {
       h += `<p class="stat-head">${esc(S.progress.statsFor(S.mode[s.mode], optionText(g, s.options)))}</p><dl class="stats">
         <div><dt>${esc(S.progress.played)}</dt><dd>${s.played}</dd></div>
         <div><dt>${esc(S.progress.completed)}</dt><dd>${s.completed}</dd></div>
+        <div><dt>${esc(S.progress.bestRating)}</dt><dd>${s.bestRating === null ? '–' : s.bestRating + '%'}</dd></div>
+        <div><dt>${esc(S.progress.avgRating)}</dt><dd>${s.avgRating === null ? '–' : Math.round(s.avgRating) + '%'}</dd></div>
         <div><dt>${esc(S.progress.best)}</dt><dd>${fmt(s.best)}</dd></div>
         <div><dt>${esc(S.progress.average)}</dt><dd>${fmt(s.average)}</dd></div>
         <div><dt>${esc(S.progress.vsTextbook)}</dt><dd>${s.vsTextbook === null ? '–' : (s.vsTextbook > 0 ? '+' : '') + fmt(s.vsTextbook)}</dd></div></dl>`;
@@ -358,7 +360,7 @@ function renderProgress() {
       const g = byId[e.gameId];
       const tag = e.status === 'abandoned' ? `<span class="badge abandoned">${esc(S.progress.abandoned)}</span>` : '';
       const coach = e.mode === 'coach' ? `<span class="badge">${esc(S.progress.coached)}</span>` : '';
-      const score = e.score ? `${fmt(e.score.you)} – ${fmt(e.score.ai)}` : '';
+      const score = e.score ? (typeof e.rating === "number" ? `${e.rating}%` : `${fmt(e.score.you)} – ${fmt(e.score.ai)}`) : "";
       h += `<li><button type="button" class="history-item" data-action="detail" data-id="${esc(e.id)}"><span class="hi-title">${esc(g ? g.title : e.gameId)}</span> ${tag}${coach}<span class="hi-meta">${esc(localTime(e.endedAt || e.startedAt))}</span><span class="hi-score">${esc(score)}</span></button></li>`;
     }
     h += '</ul>';

@@ -43,10 +43,11 @@ These are fixed for version 1 and must not be reopened during the build.
 | Game | One complete play of one of the ten games, from setup to debrief |
 | Round | One decision cycle inside a game. Some games call it a season, a deal, an offer or an auction; each game file says which. |
 | Personality | One AI decision rule, such as tit-for-tat |
-| Difficulty | Easy, Normal or Hard. It decides which personalities can be drawn. |
+| Difficulty | Easy, Normal or Hard. Each level has its own kind of opponent: textbook, a well-known fixed strategy, or one that adapts to you. |
 | Mode | Play to win, or Coach me |
 | Seed | A 32-bit integer that fixes every random draw in a game, so a game can be resumed or replayed exactly |
-| Benchmark | A reference score shown in the debrief: the textbook score and the typical person's score |
+| Benchmark | A reference score shown in the debrief: the best standard strategy against this opponent and the typical person's score |
+| Rating | Your score as a percentage between the worst and the best standard strategy against this opponent, with a grade |
 | Lesson check | One multiple-choice question shown after the debrief |
 | Starting value | A number chosen as a first guess, to be tuned in testing |
 

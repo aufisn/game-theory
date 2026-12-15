@@ -120,13 +120,18 @@ export function statsFor(history, gameId) {
   for (const e of history) {
     if (e.gameId !== gameId) continue;
     const key = `${e.mode}|${JSON.stringify(e.options || {})}`;
-    const g = (groups[key] ||= { mode: e.mode, options: e.options || {}, played: 0, completed: 0, best: null, total: 0, diffTotal: 0, diffCount: 0 });
+    const g = (groups[key] ||= { mode: e.mode, options: e.options || {}, played: 0, completed: 0, best: null, total: 0, diffTotal: 0, diffCount: 0, bestRating: null, ratingTotal: 0, ratingCount: 0 });
     g.played++;
     if (e.status !== 'completed') continue;
     g.completed++;
     const s = e.score.you;
     g.best = g.best === null ? s : Math.max(g.best, s);
     g.total += s;
+    if (isNum(e.rating)) {
+      g.bestRating = g.bestRating === null ? e.rating : Math.max(g.bestRating, e.rating);
+      g.ratingTotal += e.rating;
+      g.ratingCount++;
+    }
     if (e.benchmarks && isNum(e.benchmarks.textbook)) {
       g.diffTotal += s - e.benchmarks.textbook;
       g.diffCount++;
@@ -140,6 +145,8 @@ export function statsFor(history, gameId) {
     best: g.best,
     average: g.completed ? g.total / g.completed : null,
     vsTextbook: g.diffCount ? g.diffTotal / g.diffCount : null,
+    bestRating: g.bestRating,
+    avgRating: g.ratingCount ? g.ratingTotal / g.ratingCount : null,
   }));
 }
 

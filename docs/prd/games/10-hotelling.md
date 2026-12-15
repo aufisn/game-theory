@@ -96,7 +96,9 @@ The human-like probabilities are starting values to tune.
 
 - Textbook seat: the textbook rules from your side.
 - Typical seat: the typical seller rules.
-- 1,000 simulations against the same AI personality.
+- 400 simulations against the same AI personality.
+- Par seats for the rating (01-app-wide.md, 8.4): middle at Medium (spot 5, price Medium every round); middle then step aside (spot 5 in phase 1; in phase 2, two steps from the AI's last spot (to its right if it was at 5 or below, otherwise to its left), at the price equilibrium); copy (the copycat rules from your side); edge at High (spot 0, price High).
+- Deterministic seats: textbook and all four par seats. Deterministic personalities: textbook, copycat, adaptive. No personality change was needed.
 
 ## 10. Coach me content
 

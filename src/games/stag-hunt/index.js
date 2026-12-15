@@ -13,4 +13,7 @@ export default {
   personalities: ai.personalities,
   textbookSeat: ai.textbookSeat,
   typicalSeat: ai.typicalSeat,
+  parSeats: ai.parSeats,
+  deterministicSeats: ['textbook', 'always-stag', 'mirror', 'stag-until-let-down'],
+  deterministicPersonalities: ['cautious', 'mirror', 'adaptive'],
 };

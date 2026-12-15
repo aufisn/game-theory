@@ -44,7 +44,7 @@ Rules for navigation:
 
 ### 2.1 Difficulty
 
-Difficulty decides which AI personalities can be drawn (section 3.2). It never changes the rules, payoffs or hidden values of a game. The last difficulty used for each game is remembered and preselected next time. Default for a game never played: Easy.
+Difficulty decides which kind of AI opponent you face (section 3.2): Easy is the textbook opponent, Normal a well-known fixed strategy, Hard an opponent that reads your play and punishes mistakes. It never changes the rules, payoffs or hidden values of a game. The last difficulty used for each game is remembered and preselected next time. Default for a game never played: Easy.
 
 ### 2.2 Modes
 
@@ -84,12 +84,15 @@ Every personality belongs to one category:
 | Human-like | Plays the way typical people play in experiments, using probabilities from the game file |
 | Named | A well-known fixed strategy, such as tit-for-tat |
 | Adaptive | Watches the human during the game and responds to their pattern |
+| Retired | No longer drawn; kept only so older saved games still show the opponent's name |
 
 | Difficulty | Pool |
 | --- | --- |
-| Easy | Textbook and Human-like personalities |
-| Normal | Easy pool plus Named personalities |
-| Hard | Normal pool plus Adaptive personalities |
+| Easy | Textbook personalities only |
+| Normal | Named personalities only |
+| Hard | Adaptive personalities only |
+
+Each level has its own kind of opponent, so moving up a level always means a different, harder opponent, never a random draw that may be easier. Human-like personalities are never drawn as opponents: they play too randomly for your choices to show, so they are used only for the "Typical player (simulated)" benchmark. If a game has no personality in a level's category, the pool falls back to the categories of the levels below it. Named and Adaptive personalities should react to your play without coin flips wherever the game allows, so the same play gets the same answer; a game file lists which personalities are fully deterministic.
 
 When a game starts, one personality is drawn uniformly from the pool. If the pool has more than one personality, the personality used in the previous game of the same title and difficulty is excluded from the draw. Each game file lists its personalities with their category. A game file may state that difficulty does not apply (game 6).
 
@@ -121,7 +124,7 @@ Coach me has a "Reveal opponent" button in the Play menu. It asks for confirmati
 
 Every debrief has the same four parts, in this order. Each game file defines the content.
 
-1. **Your result:** your score, the AI's score, the outcome against the AI (won, drew, lost, or "not comparable" where the game file says so) and the two benchmarks: "Textbook player" and "Typical player (simulated)". The three numbers you, textbook and typical appear side by side. Below them, a round-by-round strip.
+1. **Your result:** the rating and grade (section 8.4) with a bar, then three numbers side by side: your score, "Best possible" (the best standard strategy against this opponent) and "Typical player (simulated)". Below them: your score against the AI's, a note on how the rating is measured, and the name of the best standard strategy. Below them, a round-by-round strip.
 2. **The opponent:** the personality's name, category and one-line rule, plus one sentence on how it played against you.
 3. **The turning point:** the round chosen by the game file's turning point rule, with one or two sentences on what happened.
 4. **The lesson:** two to four sentences on the idea the game teaches and one everyday or historical example from the game file. No examples from energy, oil, gas, mining, government ministries or the owner's work.
@@ -179,15 +182,28 @@ At the end of a game the app computes two benchmark scores by simulation:
 - **Textbook player:** the game file's textbook strategy plays in the human's seat.
 - **Typical player (simulated):** the game file's human-like model plays in the human's seat.
 
-For each benchmark, run 1,000 simulated games against the same AI personality, with the same hidden values and the same game length as the real game. Each simulation uses its own seed derived from the game seed and the simulation index. The benchmark is the mean score, to one decimal place. In games where nothing is random once both strategies and hidden values are fixed, one simulation is enough and gives the same result.
+For each benchmark, run 400 simulated games against the same AI personality, with the same hidden values and the same game length as the real game. Each simulation uses its own seed derived from the game seed and the simulation index. The benchmark is the mean score, to one decimal place. In games where nothing is random once both strategies and hidden values are fixed, one simulation is enough and gives the same result.
 
-Performance budget: both benchmarks together must finish in under 500 ms on the target phone. If a game cannot meet that, it may use 200 simulations, and its game file must say so.
+Performance budget: all benchmarks together (section 8.4 adds the par seats and the coin-flip seat) must finish in under 1 second on the target phone, behind a short "Finishing" message. If a game cannot meet that, it may use 200 simulations, and its game file must say so.
 
 The debrief labels the typical player as simulated, because the human-like models are built from published averages and starting values, not from data about this player.
 
 ### 8.3 Best scores and averages
 
-Per game, per mode and per option value: games played, games completed, best score, average score, and average score minus textbook benchmark. Abandoned games count in "games played" only.
+Per game, per mode and per option value: games played, games completed, best rating, average rating, best score, average score, and average score minus textbook benchmark. Abandoned games count in "games played" only.
+
+### 8.4 Rating and grade
+
+Winning against the AI's total is a poor measure: in several games (the prisoner's dilemma against tit-for-tat, for example) the best play can only tie, and the result is mostly luck. So every game is rated by how well you did against the best you could have done against this opponent.
+
+- **Standard strategies:** the textbook seat, the typical seat, the game file's list of par seats (simple, well-known ways to play the game), and a coin-flip seat that picks uniformly among the legal answers (in a number input with a Pass button, Pass or the smallest number with equal chance).
+- Each is simulated against the same personality on the same hidden deal, as in section 8.2. Deterministic pairings (a deterministic seat against a deterministic personality, with no mistakes option) need one simulation.
+- **Best possible** is the highest mean among the textbook, typical and par seats. **Worst** is the lowest mean of all of them, the coin-flip seat included.
+- **Rating** = (your score − worst) ÷ (best − worst), as a whole percentage, clamped to 0 to 100. If best and worst are equal, the rating is 100 when you reach it and 0 otherwise.
+- **Grade:** 90 or more Excellent, 70 or more Good, 40 or more Fair, otherwise Poor.
+- A game file may rate on another measure than the score (game 6 rates on expected points, so the luck of the hidden values does not decide the rating). The debrief then says so.
+
+The won, drew or lost result against the AI is still shown, as a line under the rating.
 
 ## 9. Lesson checks and progress
 
@@ -413,6 +429,9 @@ export default {
   score(state) -> { you, ai, outcome },
   textbookSeat(view, rng) -> move,         // for benchmarks
   typicalSeat(view, rng) -> move,          // for benchmarks
+  parSeats: { [id]: (view, rng) -> move }, // standard strategies for the rating (8.4)
+  deterministicSeats, deterministicPersonalities, // ids needing one simulation
+  ratingScore(state) -> number,            // optional: rate on this instead of score.you
   timeoutMove(state) -> move,
   hints(state) -> string[],
   turningPoint(state) -> { round, text },
@@ -431,6 +450,8 @@ export default {
 6. Every invalid input listed in the game file is rejected with the right message, and every boundary value listed as valid is accepted.
 7. End conditions trigger exactly as stated, including the earliest and latest possible end.
 8. Benchmarks finish within the time budget.
+10. Each difficulty draws only its own category; for every opponent, the best standard strategy scores clearly above the worst, so your choices move the rating.
+11. Personalities the game file lists as deterministic give the same result for the same play whatever the seed.
 9. The game file's own acceptance tests.
 
 ### 20.5 App acceptance criteria

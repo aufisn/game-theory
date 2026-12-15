@@ -93,6 +93,8 @@ Starting values in the human-like and named rows are to be tuned in testing.
 - Textbook seat: plays the textbook strategy with full knowledge of both costs. This is a reference, so it may use the AI's hidden cost.
 - Typical seat: the typical negotiator rules.
 - Same costs, same opener, same AI personality. The textbook personality is deterministic, so one simulation is exact when both seats are deterministic.
+- Par seats for the rating (01-app-wide.md, 8.4), none of which uses the AI's hidden cost: quick deal (keep 50, accept 40 or more), firm then fair (start at 60 and come down 5 a round to 50; accept 45 or more until round 4, then 35), hold out (start at 70 and come down to 55; accept 50 or more until round 6, then 30), and take the first offer (keep 50, accept anything).
+- No personality change was needed: the named and adaptive negotiators already answer your offers by rule, so the rating spread comes from your offers and your acceptances.
 
 ## 10. Coach me content
 

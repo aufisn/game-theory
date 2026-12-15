@@ -60,7 +60,7 @@ The game ends after round 7.
 | Textbook | Textbook | Accept any offer of 1 or more; reject 0 |
 | Typical person | Human-like | Accept with the probability in the table below |
 | Fair-minded | Named | Accept 30 or more; reject below 30 |
-| Adaptive | Adaptive | Round 2: typical-person rule. Later: if every offer you made so far was 30 or more, accept 20 or more; otherwise accept only offers of at least min(your previous offer + 10, 40) |
+| Adaptive | Adaptive | Round 2 (before you have proposed): accept 30 or more. Later: if every offer you made so far was 30 or more, accept 20 or more; otherwise accept only offers of at least min(your previous offer + 10, 40) |
 
 Typical-person acceptance (starting values, shaped by published ultimatum studies; to be tuned):
 
@@ -86,7 +86,9 @@ Typical-person acceptance (starting values, shaped by published ultimatum studie
 
 - Textbook seat: offers 1, accepts any offer of 1 or more, gives 0 in the dictator round.
 - Typical seat: as proposer offers 40, 45 or 50 (0.3, 0.3, 0.4); as responder uses the acceptance table; gives 28 in the dictator round.
-- 1,000 simulations against the same AI personality.
+- 400 simulations against the same AI personality.
+- Par seats for the rating (01-app-wide.md, 8.4), each giving 0 in the dictator round: offer 20 and accept anything; offer 30 and accept anything; offer 40 and accept 20 or more; offer 50 and accept 30 or more; offer 30 and accept 40 or more.
+- The adaptive responder's first round used to be the typical person's coin flip; it is now a fixed rule, so a lowball offer is always punished the same way.
 - The debrief also shows a fixed reference for the dictator round: in a review of more than 100 dictator experiments, people gave about 28% of the pie on average (Engel, 2011).
 
 ## 10. Coach me content

@@ -5,20 +5,27 @@ import { makeRng, streamSeed, simSeed, pick } from '../lib/rng.js';
 import { clone, round1 } from '../lib/util.js';
 
 export const APP_VERSION = '1.0.0';
-export const SIMULATIONS = 1000;
+export const SIMULATIONS = 400;
 
-const POOLS = {
-  easy: ['textbook', 'human'],
-  normal: ['textbook', 'human', 'named'],
-  hard: ['textbook', 'human', 'named', 'adaptive'],
+// Each level has its own opponents, so a harder level is always a harder
+// opponent and never a random draw that can land on an easy one (3.2). The
+// human-like personality is too random to play against: it stays as the
+// simulated "typical player" benchmark only.
+export const POOLS = {
+  easy: ['textbook'],
+  normal: ['named'],
+  hard: ['adaptive'],
 };
+const LADDER = ['easy', 'normal', 'hard'];
 
 /** Personality ids that can be drawn at this difficulty (01-app-wide.md, 3.2). */
 export function personalityPool(game, difficulty) {
-  const cats = POOLS[difficulty] || POOLS.easy;
-  return Object.entries(game.personalities)
-    .filter(([, p]) => cats.includes(p.category))
-    .map(([id]) => id);
+  const ids = (cats) => Object.entries(game.personalities).filter(([, p]) => cats.includes(p.category)).map(([id]) => id);
+  const pool = ids(POOLS[difficulty] || POOLS.easy);
+  if (pool.length) return pool;
+  // A game without opponents of this level falls back to every level up to it.
+  const upTo = LADDER.slice(0, LADDER.indexOf(difficulty) + 1).flatMap((d) => POOLS[d]);
+  return ids(upTo.length ? upTo : POOLS.easy);
 }
 
 /** Draw a personality, excluding the last one used at this title and difficulty. */
@@ -117,8 +124,13 @@ export function commitHuman(game, rec, value, { timedOut = false } = {}) {
   return runAi(game, next);
 }
 
-/** Simulate one game with a scripted seat in place of the human. Returns the seat's score. */
-export function simulateOnce(game, hidden, options, personalityId, seatFn, seed) {
+/** The score used for the rating: expected points where luck would swamp the decision (8.4). */
+export function ratingPoints(game, state) {
+  return game.ratingScore ? game.ratingScore(state) : game.score(state).you;
+}
+
+/** Simulate one game with a scripted seat in place of the human. Returns the final state. */
+export function simulateState(game, hidden, options, personalityId, seatFn, seed) {
   let state = game.initialState(clone(hidden), options);
   const aiRng = makeRng(streamSeed(seed, 'ai'));
   const noiseRng = makeRng(streamSeed(seed, 'noise'));
@@ -138,20 +150,81 @@ export function simulateOnce(game, hidden, options, personalityId, seatFn, seed)
     }
     state = game.apply(state, move, noiseRng);
   }
-  return game.score(state).you;
+  return state;
 }
 
-/** Benchmarks: mean score of the textbook and typical seats (01-app-wide.md, 8.2). */
+/** Simulate one game with a scripted seat. Returns the seat's score. */
+export function simulateOnce(game, hidden, options, personalityId, seatFn, seed) {
+  return game.score(simulateState(game, hidden, options, personalityId, seatFn, seed)).you;
+}
+
+/**
+ * The coin-flip seat: picks uniformly among the legal answers, and in a
+ * number input with a fallback button (Pass), picks that button or the
+ * smallest number with equal chance. It is one of the standard strategies (8.4).
+ */
+export function randomSeat(game) {
+  return (view, rng, state) => {
+    const inp = game.currentDecision(state).input;
+    if (inp.type === 'buttons' || inp.type === 'select') return inp.options[Math.floor(rng() * inp.options.length)].value;
+    if (inp.alt && inp.alt.length) return rng() < 0.5 ? inp.alt[0].value : inp.min;
+    const steps = Math.floor((inp.max - inp.min) / (inp.step || 1));
+    return inp.min + Math.floor(rng() * (steps + 1)) * (inp.step || 1);
+  };
+}
+
+/** True when a seat and an opponent never use chance, so one simulation is exact. */
+function isDeterministic(game, rec, kind) {
+  return (game.deterministicSeats || []).includes(kind) && (game.deterministicPersonalities || []).includes(rec.personality) && !(rec.options && rec.options.mistakes === 'on');
+}
+
+/**
+ * Benchmarks (01-app-wide.md, 8.2 and 8.4): mean score of the textbook and
+ * typical seats; best, the best mean of the standard strategies (textbook,
+ * typical and the game's parSeats); and worst, the lowest mean of those and
+ * the coin-flip seat. All are against this exact opponent and this exact deal; best and
+ * worst are in rating points.
+ */
 export function benchmarks(game, rec, n = game.benchmarkSims || SIMULATIONS) {
-  const out = {};
-  for (const [kind, fn] of [['textbook', game.textbookSeat], ['typical', game.typicalSeat]]) {
+  const seats = [['textbook', game.textbookSeat], ['typical', game.typicalSeat], ...Object.entries(game.parSeats || {}), ['random', randomSeat(game)]];
+  const out = { seats: {} };
+  for (const [kind, fn] of seats) {
+    const runs = isDeterministic(game, rec, kind) ? 1 : n;
     let total = 0;
-    for (let i = 0; i < n; i++) {
-      total += simulateOnce(game, rec.hidden, rec.options, rec.personality, fn, simSeed(rec.seed, kind, i));
+    let totalR = 0;
+    for (let i = 0; i < runs; i++) {
+      const st = simulateState(game, rec.hidden, rec.options, rec.personality, fn, simSeed(rec.seed, kind, i));
+      total += game.score(st).you;
+      totalR += ratingPoints(game, st);
     }
-    out[kind] = round1(total / n);
+    if (kind === 'textbook' || kind === 'typical') out[kind] = round1(total / runs);
+    out.seats[kind] = round1(totalR / runs);
   }
+  const skill = Object.entries(out.seats).filter(([k]) => k !== 'random');
+  out.best = Math.max(...skill.map(([, v]) => v));
+  out.bestSeat = skill.find(([, v]) => v === out.best)[0];
+  out.worst = Math.min(...Object.values(out.seats));
   return out;
+}
+
+/**
+ * Rating (8.4): where your score sits between the worst (0%) and the best
+ * (100%) standard strategy against this opponent, clamped to 0..100.
+ */
+export function rating(points, bm) {
+  if (!bm || typeof bm.best !== 'number') return null;
+  if (bm.best - bm.worst < 1e-9) return points >= bm.best - 1e-9 ? 100 : 0; // coin-flipping is as good as anything
+  const r = (points - bm.worst) / (bm.best - bm.worst);
+  return Math.max(0, Math.min(100, Math.round(r * 100)));
+}
+
+/** Grade band for a rating (8.4). */
+export function grade(r) {
+  if (r === null || r === undefined) return null;
+  if (r >= 90) return 'excellent';
+  if (r >= 70) return 'good';
+  if (r >= 40) return 'fair';
+  return 'poor';
 }
 
 /** Number of completed rounds, for the resume card and history. */
@@ -162,6 +235,8 @@ export function roundsPlayed(rec) {
 /** Build the history entry for a finished or abandoned game. */
 export function toHistory(game, rec, { status, abandonReason = null, benchmarks: bm = null, lessonCheck = null, now }) {
   const sc = status === 'completed' ? game.score(rec.state) : null;
+  const pts = sc ? round1(ratingPoints(game, rec.state)) : null;
+  const rt = sc ? rating(pts, bm) : null;
   return {
     id: rec.id,
     gameId: rec.gameId,
@@ -182,6 +257,9 @@ export function toHistory(game, rec, { status, abandonReason = null, benchmarks:
     score: sc ? { you: round1(sc.you), ai: round1(sc.ai) } : null,
     outcome: sc ? sc.outcome : null,
     benchmarks: bm,
+    ratingPoints: pts,
+    rating: rt,
+    grade: grade(rt),
     revealed: !!rec.revealed,
     revealedRound: rec.revealedRound,
     resumed: !!rec.resumed,

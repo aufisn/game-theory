@@ -14,4 +14,7 @@ export default {
   personalities: ai.personalities,
   textbookSeat: ai.textbookSeat,
   typicalSeat: ai.typicalSeat,
+  parSeats: ai.parSeats,
+  deterministicSeats: ['textbook', 'always-cooperate', 'tit-for-tat', 'grim-trigger', 'tit-for-two-tats'],
+  deterministicPersonalities: ['always-defect', 'tit-for-tat', 'grim-trigger'],
 };

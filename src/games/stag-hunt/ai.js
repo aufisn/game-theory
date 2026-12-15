@@ -13,8 +13,8 @@ export function adaptiveP(view) {
   return (stags + 1) / (view.opp.length + 2);
 }
 
-export function adaptive(view, rng) {
-  if (view.round === 1) return chance(rng, 0.5) ? 'S' : 'H';
+/** Adaptive (no randomness): hunts stag only when at least 75% sure you will; with no history that is 50%, so it starts with hare. */
+export function adaptive(view) {
   return adaptiveP(view) >= 0.75 ? 'S' : 'H';
 }
 
@@ -31,10 +31,17 @@ export const personalities = {
   adaptive: {
     category: 'adaptive',
     name: 'Adaptive',
-    rule: 'Estimates how likely you are to hunt stag from your choices so far, and hunts stag only when it is at least 75% sure of you.',
+    rule: 'Estimates how likely you are to hunt stag from your choices so far, and hunts stag only when it is at least 75% sure of you. With nothing to go on it starts with hare.',
     decide: adaptive,
   },
 };
 
 export const textbookSeat = () => 'H';
 export const typicalSeat = typical;
+
+/** Standard strategies for the rating (01-app-wide.md, 8.4). */
+export const parSeats = {
+  'always-stag': () => 'S',
+  mirror: (v) => (v.round === 1 ? 'S' : last(v.opp)),
+  'stag-until-let-down': (v) => (v.opp.includes('H') && v.round > 1 && last(v.opp) === 'H' && v.opp.filter((m) => m === 'H').length >= 2 ? 'H' : 'S'),
+};

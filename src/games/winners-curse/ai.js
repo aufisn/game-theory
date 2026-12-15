@@ -13,3 +13,9 @@ export const personalities = {
 
 export const textbookSeat = () => 0;
 export const typicalSeat = (v, rng) => randInt(rng, 50, 75);
+
+/** Standard strategies the rating compares you with. */
+export const parSeats = {
+  'offer-25': () => 25,
+  'offer-50': () => 50,
+};

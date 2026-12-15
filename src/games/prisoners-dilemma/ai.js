@@ -26,26 +26,46 @@ export function grim(view) {
   return view.opp.includes('D') ? 'D' : 'C';
 }
 
-/** Classify the player for the adaptive personality (section 8.2). */
+export const WINDOW = 6;
+export const PROBE_ROUND = 4;
+
+/**
+ * Classify the player for the adaptive personality (section 8.2), from the
+ * last WINDOW rounds only, so a change of style is noticed.
+ */
 export function classify(view) {
-  const n = view.opp.length;
-  const defects = view.opp.filter((m) => m === 'D').length;
+  const start = Math.max(0, view.opp.length - WINDOW);
+  const opp = view.opp.slice(start);
+  const my = view.my.slice(start);
+  const n = opp.length;
+  const defects = opp.filter((m) => m === 'D').length;
   if (defects / n >= 0.6) return 'defector';
-  const coops = n - defects;
-  let coopAfterAiDefect = 0;
-  for (let i = 1; i < n; i++) if (view.my[i - 1] === 'D' && view.opp[i] === 'C') coopAfterAiDefect++;
-  if (coops / n >= 0.8 && coopAfterAiDefect >= 2) return 'pushover';
+  // How the player answered the AI's defections inside the window.
+  let forgave = 0;
+  let hitBack = 0;
+  for (let i = 1; i < n; i++) {
+    if (my[i - 1] !== 'D') continue;
+    if (opp[i] === 'C') forgave++;
+    else hitBack++;
+  }
+  if (forgave >= 1 && hitBack === 0) return 'pushover';
   let matched = 0;
-  for (let i = 1; i < n; i++) if (view.opp[i] === view.my[i - 1]) matched++;
+  for (let i = 1; i < n; i++) if (opp[i] === my[i - 1]) matched++;
   if (n >= 2 && matched / (n - 1) >= 0.75) return 'reciprocator';
   return 'other';
 }
 
+/** True in the probe round if the player has never defected and neither has the AI. */
+export function probes(view) {
+  return view.round === PROBE_ROUND && !view.opp.includes('D') && !view.my.includes('D');
+}
+
 export function adaptive(view, rng) {
-  if (view.round <= 3) return titForTat(view);
+  if (view.round < PROBE_ROUND) return titForTat(view);
+  if (probes(view)) return 'D';
   const c = classify(view);
   if (c === 'defector') return 'D';
-  if (c === 'pushover') return chance(rng, 0.3) ? 'D' : 'C';
+  if (c === 'pushover') return chance(rng, 0.5) ? 'D' : 'C';
   if (c === 'reciprocator') return generousTft(view, rng);
   return titForTat(view);
 }
@@ -84,10 +104,18 @@ export const personalities = {
   adaptive: {
     category: 'adaptive',
     name: 'Adaptive',
-    rule: 'Plays tit-for-tat for three rounds, then sizes you up every round: punishes defectors, exploits pushovers and forgives reciprocators.',
+    rule: 'Plays tit-for-tat for three rounds, then defects once in round 4 to test you if you have only cooperated. From then on it reads your last six rounds: it punishes defectors, exploits you half the time if you let its defections go, and cooperates with players who hit back once and then forgive.',
     decide: adaptive,
   },
 };
 
 export const textbookSeat = () => 'D';
+
+/** Standard strategies for the rating (01-app-wide.md, 8.4). */
+export const parSeats = {
+  'always-cooperate': () => 'C',
+  'tit-for-tat': titForTat,
+  'grim-trigger': grim,
+  'tit-for-two-tats': (v) => (v.opp.length >= 2 && v.opp.slice(-2).every((m) => m === 'D') ? 'D' : 'C'),
+};
 export const typicalSeat = typical;

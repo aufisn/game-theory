@@ -77,17 +77,19 @@ On its turn, with h the current high bid (0 if none):
 
 ### 8.2 Adaptive
 
-- Auction 1: typical bidder.
+- Auction 1: value bidder (no randomness): raise by 5 while the new bid would be at most 100, the prize; otherwise pass.
 - Auctions 2 and 3: look at your behaviour in earlier auctions.
-  - If you passed every time before the high bid passed 50, it escalates: raise by 5 until its bid would exceed 120, then pass.
-  - If you ever bid above 100, it plays Quitter.
-  - Otherwise: typical bidder.
+  - If you ever bid above 100, it fights: it plays Escalator, raising by 5 up to 200. Bidding past the prize is punished, which is the lesson. (It used to quit here, which rewarded escalation.)
+  - Otherwise, if you passed every time before the high bid passed 50, it escalates: raise by 5 until its bid would exceed 120, then pass.
+  - Otherwise: value bidder.
 
 ## 9. Benchmarks
 
 - Textbook seat: Quitter.
 - Typical seat: the typical bidder rules.
-- Same first bidder order and the same AI personality; 1,000 simulations.
+- Same first bidder order and the same AI personality; 400 simulations.
+- Par seats for the rating (01-app-wide.md, 8.4): never bid; bid 5 once if nobody has bid, then pass; raise by 5 up to 50; up to 95; up to 150.
+- Deterministic seats: textbook and all five par seats.
 - The debrief also shows "points paid by both bidders" for each auction against the prize of 100.
 
 ## 10. Coach me content

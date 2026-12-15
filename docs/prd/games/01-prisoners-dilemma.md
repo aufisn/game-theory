@@ -97,20 +97,23 @@ Probability of cooperating, by the previous round's executed moves (player, AI).
 
 ### 8.2 Adaptive
 
-Rounds 1 to 3: play tit-for-tat. From round 4, classify the player using rounds 1 to the last completed round, checking these in order:
+Rounds 1 to 3: play tit-for-tat. Round 4: if neither side has defected yet, defect once as a probe, to test whether the player lets it go. From then on, classify the player using only the last six completed rounds (so a change of style is noticed), checking these in order:
 
-1. **Defector:** the player defected in 60% or more of rounds. Then defect.
-2. **Pushover:** the player cooperated in 80% or more of rounds, and at least twice cooperated in the round right after the AI defected. Then defect with probability 0.30, otherwise cooperate.
-3. **Reciprocator:** in rounds 2 onward, the player's move matched the AI's previous move in 75% or more of rounds. Then play generous tit-for-tat (forgive with probability 0.10).
+1. **Defector:** the player defected in 60% or more of those rounds. Then defect.
+2. **Pushover:** at least once the player cooperated in the round right after the AI defected, and never defected right after an AI defection. Then defect with probability 0.50, otherwise cooperate.
+3. **Reciprocator:** the player's move matched the AI's previous move in 75% or more of those rounds. Then play generous tit-for-tat (forgive with probability 0.10).
 4. Otherwise: tit-for-tat.
 
-Reclassify every round.
+Reclassify every round. Hard always plays this personality (01-app-wide.md, 3.2).
 
 ## 9. Benchmarks
 
 - Textbook seat: always defect.
 - Typical seat: the human-like model in section 8.1, applied from the player's side.
-- Same L, same Mistakes setting, same AI personality. 1,000 simulations.
+- Same L, same Mistakes setting, same AI personality. 400 simulations.
+- Par seats for the rating (01-app-wide.md, 8.4): always cooperate, tit-for-tat, grim trigger, and tit-for-two-tats (defect only after the AI defected twice in a row).
+- Deterministic seats: textbook and all four par seats. Deterministic personalities: always defect, tit-for-tat, grim trigger.
+- Against the adaptive opponent the best standard strategy is tit-for-tat; always cooperating scores far lower, because the round-4 probe finds it out.
 
 ## 10. Coach me content
 

@@ -50,3 +50,13 @@ export const personalities = {
 
 export const textbookSeat = (v) => (v.phase === 'message' ? 'none' : 20);
 export const typicalSeat = typical;
+
+const take = (fn) => (v) => (v.phase === 'message' ? 'ten' : fn(v));
+
+/** Standard strategies for the rating (01-app-wide.md, 8.4). */
+export const parSeats = {
+  'take-10': take(() => 10),
+  'take-10-grab-at-end': take((v) => (v.season >= 12 ? 20 : 10)),
+  'match-last': take((v) => (v.history.length ? lastOpp(v) : 10)),
+  'take-15': take(() => 15),
+};

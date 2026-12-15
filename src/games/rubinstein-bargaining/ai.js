@@ -77,3 +77,17 @@ export const personalities = {
 
 export const textbookSeat = textbook;
 export const typicalSeat = typical;
+
+/** A seat that proposes from a schedule and accepts shares of at least min(n). Uses no hidden costs. */
+const seat = (keepAt, minAt) => (v) => {
+  if (v.kind === 'propose') return keepAt(ownOffers(v).length, v.n);
+  return yesNo(v.n >= MAX_OFFERS ? v.share > 0 : v.share >= minAt(v.n));
+};
+
+/** Standard strategies for the rating (01-app-wide.md, 8.4). */
+export const parSeats = {
+  'quick-deal': seat(() => 50, () => 40),
+  'firm-then-fair': seat((k) => Math.max(50, 60 - 5 * k), (n) => (n <= 4 ? 45 : 35)),
+  'hold-out': seat((k) => Math.max(55, 70 - 5 * k), (n) => (n <= 6 ? 50 : 30)),
+  'take-first-offer': seat(() => 50, () => 0),
+};

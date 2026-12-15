@@ -70,7 +70,10 @@ One only: **Seller** (category Textbook). Accept if the offer is at least V; oth
 
 - Textbook seat: offers 0 every deal. Its score is exactly 0 in every game.
 - Typical seat: offers a whole number drawn uniformly from 50 to 75 each deal, reflecting that most people in the classic experiment offered between 50 and 75 (Samuelson and Bazerman; figure noted as likely, from secondary sources).
-- Same eight values as the real game; 1,000 simulations.
+- Same eight values as the real game; 400 simulations.
+- Par seats for the rating (01-app-wide.md, 8.4): offer 25 every deal; offer 50 every deal.
+- **Rating on expected points:** the rating uses the expected result of each offer before the value is known (section 4: −b(b + 1) ÷ 404), summed over the deals, not the points actually won. Otherwise a lucky high value could rate a bad offer well. Offering 0 every deal rates 100%, offering 25 about 85%, offering 50 about 40%, and offers in the typical 50 to 75 range near 0%. The debrief says the rating uses expected points.
+- Difficulty does not apply: there is one seller.
 
 ## 10. Coach me content
 

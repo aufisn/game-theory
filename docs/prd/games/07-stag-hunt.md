@@ -55,7 +55,7 @@ The game ends after round 10.
 | Typical hunter | Human-like | Round 1: stag with probability 0.60. Later: stag with probability 0.90 if your last choice was stag, 0.30 if it was hare |
 | Trusting | Named | Stag every round, except hare with probability 0.05 |
 | Mirror | Named | Round 1: stag. Later: your last choice |
-| Adaptive | Adaptive | Round 1: stag with probability 0.50. Later: let p = (your stag choices + 1) / (rounds played + 2). Choose stag if p ≥ 0.75, otherwise hare |
+| Adaptive | Adaptive | Let p = (your stag choices + 1) / (rounds played + 2). Choose stag if p ≥ 0.75, otherwise hare. With no history p is 0.5, so it starts with hare: you have to show it you'll hunt stag. No randomness |
 
 The human-like and trusting probabilities are starting values to tune.
 
@@ -63,7 +63,9 @@ The human-like and trusting probabilities are starting values to tune.
 
 - Textbook seat: hare every round, which scores exactly 30.
 - Typical seat: the typical hunter rules.
-- 1,000 simulations against the same AI personality.
+- 400 simulations against the same AI personality.
+- Par seats for the rating (01-app-wide.md, 8.4): always stag; mirror (stag in round 1, then the AI's last choice); stag until let down (switch to hare after the AI has chosen hare twice, the latest last round).
+- Deterministic seats: textbook and all three par seats.
 
 ## 10. Coach me content
 

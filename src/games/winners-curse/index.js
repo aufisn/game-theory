@@ -2,6 +2,7 @@
 import * as rules from './rules.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
+import { round1, sum } from '../../lib/util.js';
 
 export default {
   id: 'winners-curse',
@@ -14,4 +15,9 @@ export default {
   personalities: ai.personalities,
   textbookSeat: ai.textbookSeat,
   typicalSeat: ai.typicalSeat,
+  parSeats: ai.parSeats,
+  deterministicSeats: ['textbook', 'offer-25', 'offer-50'],
+  deterministicPersonalities: ['seller'],
+  // Rated on expected points, so the luck of the hidden values doesn't decide the rating.
+  ratingScore: (state) => round1(sum(state.rounds.map((r) => (r.offer === null ? 0 : rules.expected(r.offer))))),
 };

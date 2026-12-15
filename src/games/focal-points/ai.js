@@ -30,8 +30,13 @@ export function oppRank(h) {
   return rankOf(h.puzzle, v);
 }
 
+/**
+ * Adaptive (no randomness): a partner who thinks one step past the obvious.
+ * It picks the second most obvious answer until you have picked the most
+ * obvious one at least twice more often than the second, then switches to the
+ * most obvious, and back again if that changes.
+ */
 export function adaptive(v) {
-  if (!v.history.length) return rank(v.puzzle, 1);
   let r1 = 0;
   let r2 = 0;
   for (const h of v.history) {
@@ -39,21 +44,31 @@ export function adaptive(v) {
     if (r === 1) r1++;
     if (r === 2) r2++;
   }
-  return rank(v.puzzle, r2 > r1 ? 2 : 1);
+  return rank(v.puzzle, r1 >= r2 + 2 ? 1 : 2);
 }
 
 export const personalities = {
   obvious: { category: 'textbook', name: 'Obvious', rule: 'Always picks the most obvious answer.', decide: obvious },
   typical: { category: 'human', name: 'Typical player', rule: 'Usually picks the most obvious answer, sometimes the second or third.', decide: typical },
   second: { category: 'named', name: 'Second-guesser', rule: 'Always picks the second most obvious answer.', decide: second },
-  random: { category: 'named', name: 'Random', rule: 'Picks any option at random.', decide: random },
+  // Retired: a random partner makes every pick a coin flip. Kept so old history entries still show.
+  random: { category: 'retired', name: 'Random', rule: 'Picks any option at random.', decide: random },
   adaptive: {
     category: 'adaptive',
     name: 'Adaptive',
-    rule: 'Starts with the most obvious answer, then switches to the second most obvious if that is what you keep picking.',
+    rule: 'Thinks one step past the obvious: picks the second most obvious answer, and switches to the most obvious only once you have picked that at least twice more often than the second.',
     decide: adaptive,
   },
 };
 
 export const textbookSeat = obvious;
 export const typicalSeat = typical;
+
+const lastRank = (v) => (v.history.length ? oppRank(v.history[v.history.length - 1]) || 1 : 1);
+
+/** Standard strategies for the rating (01-app-wide.md, 8.4). */
+export const parSeats = {
+  'always-second': second,
+  'follow-their-last': (v) => rank(v.puzzle, lastRank(v)),
+  'most-obvious-then-follow': (v) => rank(v.puzzle, v.history.length ? lastRank(v) : 1),
+};

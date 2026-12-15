@@ -66,13 +66,14 @@ test('6. typical picks rank 1 0.60 ± 0.005 over 100,000', () => {
   assert.ok(Math.abs(r2 - 0.4) <= 0.02);
 });
 
-test('adaptive switches to rank 2 only when you pick rank 2 strictly more often', () => {
+test('adaptive plays rank 2, and rank 1 only once you pick rank 1 at least twice more than rank 2', () => {
   const h = (picks) => picks.map(([id, opp]) => ({ puzzle: byPuzzleId[id], opp }));
-  assert.equal(adaptive({ puzzle: byPuzzleId[7], history: [] }), 'Red');
+  assert.equal(adaptive({ puzzle: byPuzzleId[7], history: [] }), 'Blue');
+  // One more rank-1 pick than rank-2 is not enough.
+  assert.equal(adaptive({ puzzle: byPuzzleId[7], history: h([[8, 'A'], [9, 'Monday'], [10, 'December']]) }), 'Blue');
+  // Two more rank-1 picks than rank-2 switches it to rank 1.
+  assert.equal(adaptive({ puzzle: byPuzzleId[7], history: h([[8, 'A'], [9, 'Monday']]) }), 'Red');
   assert.equal(adaptive({ puzzle: byPuzzleId[7], history: h([[8, 'Z'], [9, 'Sunday'], [10, 'January']]) }), 'Blue');
-  assert.equal(adaptive({ puzzle: byPuzzleId[7], history: h([[8, 'Z'], [10, 'January']]) }), 'Red');
-  // Coins: claiming 6 matches the AI's rank-2 claim of 4.
-  assert.equal(adaptive({ puzzle: byPuzzleId[7], history: h([[6, 6]]) }), 'Blue');
 });
 
 test('timeout scores 0 and is marked, outcome not comparable', () => {

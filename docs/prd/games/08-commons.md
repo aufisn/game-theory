@@ -87,7 +87,9 @@ The game ends after season 12, or as soon as the stock collapses. After a collap
 
 - Textbook seat: take 20 every season, no messages.
 - Typical seat: the typical fisher rules, with its own season 1 message rule.
-- 1,000 simulations against the same AI personality.
+- 400 simulations against the same AI personality.
+- Par seats for the rating (01-app-wide.md, 8.4), each sending "Let's each take 10": take 10 every season; take 10, then 20 in season 12; match the AI's last take (10 in season 1); take 15 every season.
+- Deterministic seats: textbook and all four par seats. No personality change was needed: the named and adaptive fishers already answer your takes by rule.
 
 The debrief also shows the two reference totals: 120 (both take 10 throughout) and 130 (best joint plan).
 
