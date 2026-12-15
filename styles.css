@@ -531,3 +531,12 @@ dialog.dlg::backdrop { background: var(--scrim); }
 .notice { padding-top: 20vh; text-align: center; }
 .notice h1 { font-size: var(--fs-xl); }
 .notice .actions { justify-content: center; }
+
+/* ---- Refinements ---------------------------------------------------------------------- */
+.board > p:first-child { color: var(--text-2); font-size: var(--fs-sm); }
+.board .payoff, .db-part .payoff { width: 100%; table-layout: fixed; }
+.board .payoff th[scope='row'], .board .payoff tbody th { text-align: left; }
+.board .strip-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s2) var(--s3); margin: var(--s3) 0; }
+.choice-group:not(:has(.radio-help)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--s2); }
+.choice-group:not(:has(.radio-help)) > .radio + .radio { margin-top: 0; }
+.choice-group:not(:has(.radio-help)) .radio { min-height: var(--tap); }
