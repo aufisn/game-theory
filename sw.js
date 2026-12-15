@@ -1,0 +1,82 @@
+// Service worker: cache-first for every app file, so the app works offline
+// after the first successful load (01-app-wide.md, section 13).
+const VERSION = '1.0.0';
+const BUILD = '0db2b6c4b9';
+const CACHE = `gtt-${VERSION}-${BUILD}`;
+const ASSETS = [
+  "./",
+  "boot.js",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+  "index.html",
+  "manifest.webmanifest",
+  "src/app/engine.js",
+  "src/app/main.js",
+  "src/app/play.js",
+  "src/app/registry.js",
+  "src/app/storage.js",
+  "src/app/ui.js",
+  "src/games/chicken/ai.js",
+  "src/games/chicken/content.js",
+  "src/games/chicken/index.js",
+  "src/games/chicken/rules.js",
+  "src/games/dollar-auction/ai.js",
+  "src/games/dollar-auction/content.js",
+  "src/games/dollar-auction/index.js",
+  "src/games/dollar-auction/rules.js",
+  "src/games/prisoners-dilemma/ai.js",
+  "src/games/prisoners-dilemma/content.js",
+  "src/games/prisoners-dilemma/index.js",
+  "src/games/prisoners-dilemma/rules.js",
+  "src/games/rubinstein-bargaining/ai.js",
+  "src/games/rubinstein-bargaining/content.js",
+  "src/games/rubinstein-bargaining/index.js",
+  "src/games/rubinstein-bargaining/rules.js",
+  "src/games/shared.js",
+  "src/games/stag-hunt/ai.js",
+  "src/games/stag-hunt/content.js",
+  "src/games/stag-hunt/index.js",
+  "src/games/stag-hunt/rules.js",
+  "src/games/ultimatum/ai.js",
+  "src/games/ultimatum/content.js",
+  "src/games/ultimatum/index.js",
+  "src/games/ultimatum/rules.js",
+  "src/lib/rng.js",
+  "src/lib/util.js",
+  "src/strings/en.js",
+  "styles.css"
+];
+
+self.addEventListener('install', (event) => {
+  // Install in the background and wait; the app shows "An update is ready".
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('gtt-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((hit) => {
+      if (hit) return hit;
+      // Any page address inside the app's scope opens the app (no deep links).
+      if (req.mode === 'navigate') return caches.match('./index.html').then((r) => r || fetch(req));
+      return fetch(req);
+    }),
+  );
+});

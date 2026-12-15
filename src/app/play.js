@@ -1,0 +1,464 @@
+// Play, Debrief and Lesson check screens.
+import S from '../strings/en.js';
+import { esc, fmt, tpl } from '../lib/util.js';
+import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
+import { byId } from './registry.js';
+import { commitHuman, benchmarks, toHistory, decision } from './engine.js';
+import { $, $$, dialog, setScreen, announce, reduceMotion, dialogOpen, onDialogChange } from './ui.js';
+import { go, save, setInProgress, addHistory, confirmQuit, findHistory, abandonInProgress } from './main.js';
+
+const REVEAL_MS = 600;
+const DEFAULT_TIMER = 15;
+
+// Per-screen state that is not saved: the typed value, hint panel state, timer.
+const ui = {
+  draft: null, // { key, raw }
+  hintOpen: false,
+  busy: false,
+  timer: null,
+  unsubDialog: null,
+  lastAnnounced: null,
+};
+
+export function stopPlay() {
+  stopTimer();
+  if (ui.unsubDialog) ui.unsubDialog();
+  ui.unsubDialog = null;
+}
+
+function rec(app) {
+  return app.store.data && app.store.data.inProgress;
+}
+
+function decisionKey(r) {
+  // A key that changes whenever a new decision starts.
+  return `${r.id}:${JSON.stringify(r.state).length}:${(r.state.rounds || []).length}:${JSON.stringify(r.state.phase || '')}:${JSON.stringify(r.state.step || '')}`;
+}
+
+// ---- Hints --------------------------------------------------------------------
+
+function hintsHtml(game, r, draft) {
+  if (r.mode !== 'coach') return '';
+  const lines = game.hints(r.state, draft, r) || [];
+  let h = lines
+    .map((l) => `<p class="hint"><strong>${esc(S.play.hintLabels[l.label] || l.label)}:</strong> ${esc(l.text)}</p>`)
+    .join('');
+  if (r.revealed) {
+    const p = game.personalities[r.personality];
+    h += `<p class="hint revealed">${esc(S.play.opponentIs(p.name, p.rule))}</p>`;
+  }
+  return h;
+}
+
+function updateHints(game, r) {
+  const draft = ui.draft ? ui.draft.raw : null;
+  const html = hintsHtml(game, r, draft);
+  $$('.hint-body').forEach((el) => {
+    el.innerHTML = html;
+  });
+}
+
+// ---- Controls ---------------------------------------------------------------------
+
+function controlsHtml(game, r, d) {
+  const inp = d.input;
+  let h = `<div class="controls" role="group" aria-labelledby="prompt">`;
+  h += `<p id="prompt" class="prompt">${esc(d.prompt)}</p>`;
+  if (d.note) h += `<p class="muted small">${esc(d.note)}</p>`;
+  if (inp.type === 'buttons') {
+    h += `<div class="choice-buttons">${inp.options
+      .map((o) => `<button type="button" class="btn big choice" data-commit="${esc(JSON.stringify(o.value))}">${esc(o.label)}${o.sub ? `<span class="sub">${esc(o.sub)}</span>` : ''}</button>`)
+      .join('')}</div>`;
+  } else if (inp.type === 'select') {
+    const sel = ui.draft && ui.draft.key === decisionKey(r) && ui.draft.raw !== null ? ui.draft.raw : inp.preselect !== undefined ? inp.preselect : null;
+    if (!ui.draft || ui.draft.key !== decisionKey(r)) ui.draft = { key: decisionKey(r), raw: sel };
+    const layout = inp.layout || 'list';
+    h += `<div class="select-group layout-${layout}" role="radiogroup" aria-label="${esc(d.prompt)}">`;
+    inp.options.forEach((o) => {
+      const on = JSON.stringify(o.value) === JSON.stringify(sel);
+      h += `<button type="button" class="opt" role="radio" aria-checked="${on}" data-select="${esc(JSON.stringify(o.value))}">${esc(o.label)}${o.sub ? `<span class="sub">${esc(o.sub)}</span>` : ''}</button>`;
+    });
+    h += `</div><div class="commit-row"><button type="button" class="btn primary big" id="commit"${sel === null ? ' disabled' : ''}>${esc(inp.confirmLabel || S.play.lockIn)}</button></div>`;
+  } else if (inp.type === 'number') {
+    const key = decisionKey(r);
+    if (!ui.draft || ui.draft.key !== key) ui.draft = { key, raw: inp.start !== undefined && inp.start !== null ? String(inp.start) : '' };
+    const raw = ui.draft.raw;
+    const v = game.validate(r.state, raw);
+    h += `<div class="number-row"><label for="num" class="num-label">${esc(inp.label || d.prompt)}</label>
+      <div class="stepper"><button type="button" class="btn step" data-step="-1" aria-label="${esc(S.play.minus)}">−</button>
+      <input id="num" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${esc(raw)}" aria-describedby="num-msg num-extra">
+      <button type="button" class="btn step" data-step="1" aria-label="${esc(S.play.plus)}">+</button></div>
+      <p id="num-msg" class="field-msg" aria-live="polite">${v.ok ? '' : esc(v.message || '')}</p>
+      <p id="num-extra" class="muted small">${esc(inp.extra ? inp.extra(raw) : '')}</p></div>
+      <div class="commit-row"><button type="button" class="btn primary big" id="commit"${v.ok ? '' : ' disabled'}>${esc(inp.confirmLabel || S.play.commit)}</button>
+      ${(inp.alt || []).map((a) => `<button type="button" class="btn big" data-commit="${esc(JSON.stringify(a.value))}">${esc(a.label)}</button>`).join('')}</div>`;
+  }
+  h += '</div>';
+  return h;
+}
+
+// ---- Timer -------------------------------------------------------------------------
+
+function stopTimer() {
+  if (ui.timer && ui.timer.id) clearInterval(ui.timer.id);
+  ui.timer = null;
+}
+
+function startTimer(app, game, r) {
+  stopTimer();
+  if (!r.timer) return;
+  const total = game.timerSeconds || DEFAULT_TIMER;
+  const t = { total, left: total, last: performance.now(), warned: false };
+  ui.timer = t;
+  const paint = () => {
+    const bar = $('#timer-bar');
+    const num = $('#timer-num');
+    if (bar) bar.style.width = `${Math.max(0, (100 * t.left) / total)}%`;
+    if (num) num.textContent = String(Math.ceil(t.left));
+  };
+  paint();
+  t.id = setInterval(() => {
+    const now = performance.now();
+    const dt = (now - t.last) / 1000;
+    t.last = now;
+    if (document.visibilityState === 'hidden' || dialogOpen() || ui.busy) return;
+    t.left -= dt;
+    if (!t.warned && t.left <= 5) {
+      t.warned = true;
+      announce(S.play.secondsLeft(5));
+    }
+    paint();
+    if (t.left <= 0) {
+      stopTimer();
+      const cur = rec(app);
+      if (cur) doCommit(app, game, game.timeoutMove(cur.state), true);
+    }
+  }, 100);
+}
+
+// ---- Play screen -----------------------------------------------------------------------
+
+export function renderPlay(app) {
+  const r = rec(app);
+  if (!r) return go('home', {}, { replace: true });
+  const game = byId[r.gameId];
+  if (!game || game.rulesVersion !== r.rulesVersion) return go('home', {}, { replace: true });
+  if (game.isOver(r.state)) return finishGame(app, game, r);
+  if (!ui.unsubDialog) ui.unsubDialog = onDialogChange(() => {});
+  const d = decision(game, r);
+  const roundNo = game.roundNumber ? game.roundNumber(r.state) : (r.state.rounds || []).length + 1;
+  const total = game.totalRounds ? game.totalRounds(r.state) : null;
+  const sc = game.score(r.state);
+  const coach = r.mode === 'coach';
+  const boardHtml = game.board(r.state, { record: r });
+  const histHtml = game.historyHtml ? game.historyHtml(r.state) : '';
+  const hint = coach
+    ? `<div class="hint-collapsible narrow-only"><button type="button" class="btn hint-toggle" aria-expanded="${ui.hintOpen}" aria-controls="hint-narrow" data-hint-toggle>${esc(ui.hintOpen ? S.play.hideHint : S.play.showHint)}</button><div id="hint-narrow" class="hint-body"${ui.hintOpen ? '' : ' hidden'}></div></div>`
+    : '';
+  const timer = r.timer
+    ? `<div class="timer" aria-hidden="true"><div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div><span id="timer-num" class="timer-num"></span></div>`
+    : '';
+  const side = coach
+    ? `<aside class="side wide-only" aria-label="${esc(S.play.hints)}"><h2 class="h3">${esc(S.play.hints)}</h2><div class="hint-body"></div>${histHtml ? `<div class="side-history">${histHtml}</div>` : ''}</aside>`
+    : `<aside class="side" aria-label="${esc(S.play.history)}">${histHtml ? `<h2 class="h3">${esc(S.play.history)}</h2>${histHtml}` : ''}</aside>`;
+  const html = `<section class="screen play">
+    <header class="playbar">
+      <div class="pb-left"><h1 class="pb-title">${esc(game.title)}</h1><span class="pb-round">${esc(S.play.round(game.roundWord || 'Round', roundNo, total))}</span></div>
+      <div class="pb-scores" aria-label="Scores"><span>${esc(S.play.you)} <strong>${fmt(sc.you)}</strong></span><span>${esc(S.play.ai)} <strong>${fmt(sc.ai)}</strong></span></div>
+      <button type="button" class="btn" id="menu-btn" aria-haspopup="dialog">${esc(S.play.menu)}</button>
+    </header>
+    ${timer}
+    <div class="panes${coach ? ' coach' : ''}">
+      <div class="main-pane"><div class="board">${boardHtml}</div>${coach ? '' : ''}${hint}${controlsHtml(game, r, d)}${coach && histHtml ? `<div class="narrow-only">${histHtml}</div>` : ''}</div>
+      ${side}
+    </div>
+    <div id="reveal" class="reveal" hidden><div class="reveal-box"><p>${esc(S.play.revealing)}</p><p class="small">${esc(S.play.tapToSkip)}</p></div></div>
+  </section>`;
+  const key = decisionKey(r);
+  const firstRender = ui.renderedKey !== key;
+  ui.renderedKey = key;
+  setScreen(html, { focus: firstRender && !ui.lastWasCommit });
+  ui.lastWasCommit = false;
+  if (coach) updateHints(game, r);
+  bindPlay(app, game, r, d);
+  // Announce the latest round result once.
+  const res = $('.last-result');
+  if (res && ui.lastAnnounced !== key) {
+    ui.lastAnnounced = key;
+    announce(res.textContent);
+  }
+  if (firstRender) startTimer(app, game, r);
+}
+
+function bindPlay(app, game, r, d) {
+  const screen = $('.screen.play');
+  $('#menu-btn').addEventListener('click', () => openMenu(app, game));
+  screen.addEventListener('click', (e) => {
+    if (ui.busy) return;
+    const c = e.target.closest('[data-commit]');
+    if (c) return doCommit(app, game, JSON.parse(c.dataset.commit), false);
+    const s = e.target.closest('[data-select]');
+    if (s) {
+      ui.draft = { key: decisionKey(r), raw: JSON.parse(s.dataset.select) };
+      $$('[data-select]').forEach((b) => b.setAttribute('aria-checked', String(b === s)));
+      const btn = $('#commit');
+      if (btn) btn.disabled = false;
+      if (r.mode === 'coach') updateHints(game, r);
+      return;
+    }
+    const st = e.target.closest('[data-step]');
+    if (st) return step(game, r, d, Number(st.dataset.step));
+    const ht = e.target.closest('[data-hint-toggle]');
+    if (ht) {
+      ui.hintOpen = !ui.hintOpen;
+      ht.setAttribute('aria-expanded', String(ui.hintOpen));
+      ht.textContent = ui.hintOpen ? S.play.hideHint : S.play.showHint;
+      $('#hint-narrow').hidden = !ui.hintOpen;
+      return;
+    }
+    if (e.target.id === 'commit') {
+      const v = currentValue(game, r, d);
+      if (v.ok) doCommit(app, game, v.value, false);
+    }
+  });
+  const num = $('#num');
+  if (num) {
+    num.addEventListener('input', () => {
+      ui.draft = { key: decisionKey(r), raw: num.value };
+      refreshNumber(game, r, d);
+    });
+    num.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const v = currentValue(game, r, d);
+        if (v.ok && !ui.busy) doCommit(app, game, v.value, false);
+      }
+    });
+  }
+}
+
+function currentValue(game, r, d) {
+  if (d.input.type === 'select') {
+    const raw = ui.draft ? ui.draft.raw : null;
+    return raw === null ? { ok: false } : game.validate(r.state, raw);
+  }
+  if (d.input.type === 'number') return game.validate(r.state, ui.draft ? ui.draft.raw : '');
+  return { ok: false };
+}
+
+function refreshNumber(game, r, d) {
+  const raw = ui.draft.raw;
+  const v = game.validate(r.state, raw);
+  const msg = $('#num-msg');
+  if (msg) msg.textContent = v.ok ? '' : v.message || '';
+  const btn = $('#commit');
+  if (btn) btn.disabled = !v.ok;
+  const extra = $('#num-extra');
+  if (extra && d.input.extra) extra.textContent = d.input.extra(raw);
+  if (r.mode === 'coach') updateHints(game, r);
+}
+
+function step(game, r, d, dir) {
+  const inp = d.input;
+  const s = inp.step || 1;
+  const raw = ui.draft ? ui.draft.raw : '';
+  let n = parseInt(String(raw).trim(), 10);
+  if (!Number.isFinite(n)) n = inp.start !== undefined ? inp.start - (dir > 0 ? s : -s) : inp.min;
+  n += dir * s;
+  if (s > 1) n = Math.round(n / s) * s;
+  n = Math.max(inp.min, Math.min(inp.max, n));
+  ui.draft = { key: decisionKey(r), raw: String(n) };
+  const el = $('#num');
+  if (el) el.value = String(n);
+  refreshNumber(game, r, d);
+}
+
+async function doCommit(app, game, value, timedOut) {
+  if (ui.busy) return;
+  const r = rec(app);
+  if (!r) return;
+  const v = game.validate(r.state, value);
+  if (!v.ok && !timedOut) return;
+  ui.busy = true;
+  stopTimer();
+  // Disable every control at once, so a double tap can never commit twice.
+  $$('.controls button, .controls input').forEach((b) => {
+    b.disabled = true;
+  });
+  const before = r.state;
+  const next = commitHuman(game, r, timedOut ? value : v.value, { timedOut });
+  ui.draft = null;
+  setInProgress(next);
+  if (timedOut) announce(S.play.timeout);
+  // Reveal animation: the result is already saved; this only paces the display.
+  const showReveal = game.revealAfter ? game.revealAfter(before, next.state) : true;
+  const ms = reduceMotion(app.store.data && app.store.data.settings) ? 0 : REVEAL_MS;
+  if (showReveal && ms > 0) {
+    const ov = $('#reveal');
+    if (ov) {
+      ov.hidden = false;
+      await new Promise((res) => {
+        const done = () => {
+          clearTimeout(t);
+          ov.removeEventListener('pointerdown', skip, true);
+          res();
+        };
+        const skip = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          done();
+        };
+        const t = setTimeout(done, ms);
+        ov.addEventListener('pointerdown', skip, true);
+      });
+    }
+  }
+  ui.busy = false;
+  ui.lastWasCommit = true;
+  // Taps during the reveal are swallowed by the overlay; the new screen starts clean.
+  renderPlay(app);
+}
+
+async function openMenu(app, game) {
+  const r = rec(app);
+  const buttons = [{ label: S.play.rules, value: 'rules' }];
+  if (r.mode === 'coach' && !r.revealed) buttons.push({ label: S.play.reveal, value: 'reveal' });
+  buttons.push({ label: S.play.quit, value: 'quit', style: 'danger' });
+  buttons.push({ label: S.play.close, value: 'close', style: 'primary' });
+  const v = await dialog({ title: S.play.menu, body: '', html: true, buttons });
+  if (v === 'rules') {
+    await dialog({ title: game.title, body: game.rulesSummary, buttons: [{ label: S.play.close, value: 'ok', style: 'primary' }] });
+  } else if (v === 'reveal') {
+    const ok = await dialog({
+      body: S.play.revealConfirm,
+      buttons: [
+        { label: S.play.cancel, value: 'no' },
+        { label: S.play.revealYes, value: 'yes', style: 'primary' },
+      ],
+    });
+    if (ok === 'yes') {
+      const cur = rec(app);
+      cur.revealed = true;
+      cur.revealedRound = game.roundNumber ? game.roundNumber(cur.state) : (cur.state.rounds || []).length + 1;
+      save();
+      updateHints(game, cur);
+    }
+  } else if (v === 'quit') {
+    confirmQuit();
+  }
+}
+
+// ---- Finishing ---------------------------------------------------------------------------
+
+function finishGame(app, game, r) {
+  stopTimer();
+  setScreen(`<section class="screen narrow"><h1>${esc(game.title)}</h1><p>${esc(S.play.finishing)}</p></section>`, { focus: false });
+  // Let the message paint, then compute benchmarks.
+  setTimeout(() => {
+    const bm = benchmarks(game, r);
+    const entry = toHistory(game, r, { status: 'completed', benchmarks: bm });
+    app.store.data.inProgress = null;
+    addHistory(entry);
+    go('debrief', { historyId: entry.id }, { replace: true });
+  }, 20);
+}
+
+// ---- Debrief -------------------------------------------------------------------------------
+
+export function debriefHtml(app, e, { forDetail = false } = {}) {
+  const game = byId[e.gameId];
+  const p = game.personalities[e.personality];
+  const D = S.debrief;
+  const outcomeKey = e.outcome === 'na' ? 'na' : e.outcome;
+  const db = game.debrief(e.state, { personality: p, benchmarks: e.benchmarks, entry: e });
+  const tp = game.turningPoint(e.state);
+  let h = `<section class="db-part" aria-labelledby="db1"><h2 id="db1">${esc(D.yourResult)}</h2>
+    <p class="outcome outcome-${esc(outcomeKey)}">${esc(D.outcome[outcomeKey])}${outcomeKey === 'na' && db.naNote ? `. ${esc(db.naNote)}` : ''}</p>
+    <div class="trio">
+      <div class="num-card you"><span class="num-label">${esc(db.youLabel || D.you)}</span><span class="num">${fmt(e.score.you)}</span></div>
+      <div class="num-card"><span class="num-label">${esc(D.textbook)}</span><span class="num">${fmt(e.benchmarks.textbook)}</span></div>
+      <div class="num-card"><span class="num-label">${esc(D.typical)}</span><span class="num">${fmt(e.benchmarks.typical)}</span></div>
+    </div>
+    <p class="small">${esc(db.aiLabel || D.ai)}: <strong>${fmt(e.score.ai)}</strong></p>
+    <p class="muted small">${esc(D.typicalNote)}</p>
+    ${db.details}</section>
+  <section class="db-part" aria-labelledby="db2"><h2 id="db2">${esc(D.opponent)}</h2>
+    <p><strong>${esc(p.name)}</strong> (${esc(S.category[p.category])}): ${esc(p.rule)} ${esc(db.opponentPlay || '')}</p>
+    ${e.revealed ? `<p class="muted">${esc(D.revealedNote(e.revealedRound || 1))}</p>` : ''}</section>
+  <section class="db-part" aria-labelledby="db3"><h2 id="db3">${esc(D.turning)}</h2>
+    ${tp.round ? `<p class="tp-round">${esc(game.roundWord || D.round)} ${esc(tp.round)}</p>` : ''}<p>${esc(tp.text)}</p></section>
+  <section class="db-part" aria-labelledby="db4"><h2 id="db4">${esc(D.lesson)}</h2>
+    <p>${esc(game.lesson)}</p><p><strong>${esc(D.example)}:</strong> ${esc(game.example)}</p></section>`;
+  return h;
+}
+
+export function renderDebrief(app, id) {
+  const e = findHistory(id);
+  if (!e) return go('home', {}, { replace: true });
+  const game = byId[e.gameId];
+  setScreen(`<section class="screen debrief narrow"><h1>${esc(S.debrief.title)}: ${esc(game.title)}</h1>
+    ${debriefHtml(app, e)}
+    <div class="actions"><button type="button" class="btn primary" id="to-lesson">${esc(S.debrief.continue)}</button></div></section>`);
+  $('#to-lesson').addEventListener('click', () => go('lesson', { historyId: id }));
+}
+
+// ---- Lesson check ---------------------------------------------------------------------------
+
+export function lessonOrder(game, seed) {
+  const rng = makeRng(streamSeed(seed, 'lesson'));
+  return shuffle(rng, Object.keys(game.lessonCheck.options));
+}
+
+export function renderLesson(app, id) {
+  const e = findHistory(id);
+  if (!e) return go('home', {}, { replace: true });
+  const game = byId[e.gameId];
+  const lc = game.lessonCheck;
+  const order = lessonOrder(game, e.seed);
+  const letters = ['A', 'B', 'C', 'D'];
+  const shownLetter = (orig) => letters[order.indexOf(orig)];
+  let h = `<section class="screen lesson narrow"><h1>${esc(S.lesson.title)}</h1><p class="question">${esc(lc.question)}</p>`;
+  if (!e.lessonCheck) {
+    h += `<div class="lesson-options">${order
+      .map((k, i) => `<button type="button" class="btn opt-answer" data-answer="${k}"><span class="letter">${letters[i]}</span> ${esc(lc.options[k])}</button>`)
+      .join('')}</div>`;
+  } else {
+    h += '<ol class="lesson-review" type="A">';
+    order.forEach((k) => {
+      const cls = k === lc.correct ? 'correct' : k === e.lessonCheck.answered ? 'chosen' : '';
+      const tag = k === lc.correct ? ' <span class="badge status-passed">Right answer</span>' : k === e.lessonCheck.answered ? ' <span class="badge abandoned">Your answer</span>' : '';
+      h += `<li class="${cls}">${esc(lc.options[k])}${tag}</li>`;
+    });
+    h += '</ol>';
+    h += `<p class="verdict" role="status"><strong>${esc(e.lessonCheck.correct ? S.lesson.right : S.lesson.wrong(shownLetter(lc.correct)))}</strong> ${esc(lc.explanation)}</p>
+      <div class="actions"><button type="button" class="btn primary" id="again">${esc(S.lesson.playAgain)}</button><button type="button" class="btn" id="home">${esc(S.lesson.home)}</button></div>`;
+  }
+  h += '</section>';
+  setScreen(h, { focus: !e.lessonCheck });
+  if (!e.lessonCheck) {
+    $$('[data-answer]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (e.lessonCheck) return;
+        const k = b.dataset.answer;
+        // Stored as the option's letter in the game file, so it survives reshuffles.
+        e.lessonCheck = { answered: k, correct: k === lc.correct };
+        save();
+        renderLesson(app, id);
+        const v = $('.verdict');
+        if (v) {
+          v.setAttribute('tabindex', '-1');
+          v.focus();
+        }
+      }),
+    );
+  } else {
+    $('#again').addEventListener('click', async () => {
+      const { beginGame } = await import('./main.js');
+      const last = app.store.data.settings.lastSetup[game.id] || {};
+      beginGame(game, { difficulty: e.difficulty === 'none' ? 'none' : e.difficulty, mode: e.mode, options: e.options || last.options || {} });
+    });
+    $('#home').addEventListener('click', () => go('home', {}, { replace: true }));
+  }
+}
+
+window.__gttPlay = { debriefHtml };

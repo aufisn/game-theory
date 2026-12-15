@@ -1,0 +1,10 @@
+{
+  "name": "game-theory-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Play ten classic two-player games against a rule-based AI.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

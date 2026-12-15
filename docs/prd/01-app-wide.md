@@ -1,0 +1,451 @@
+# 01 · App-wide requirements
+
+Everything in this file applies to all ten games unless a game file says otherwise.
+
+## 1. Screens and flow
+
+```
+First launch only: Welcome
+        |
+       Home ----------------------> Progress and history
+        |                                   |
+  Choose a game  ------------------->  Game detail (past games)
+        |
+  Setup (difficulty, mode, game options)
+        |
+      Play (rounds)
+        |
+     Debrief
+        |
+   Lesson check
+        |
+  Saved to history  -> "Play again" (same game, same settings) or "Home"
+```
+
+| Screen | Contents | Ways out |
+| --- | --- | --- |
+| Welcome | One paragraph on what the app does, the two modes, that all data stays on this device, an Install button when available (section 14), "Start" | Start goes to Home |
+| Home | Resume card if a game is in progress, the ten game tiles (title, one-line lesson, status badge), Progress, Settings, update banner if waiting (section 13) | Any tile, Progress, Settings |
+| Setup | Game title, rules summary (under 80 words), difficulty (Easy, Normal, Hard), mode (Play to win, Coach me), game options if the game has any, "Start game" | Start, Back to Home |
+| Play | Round counter, scores so far, the game board, input controls, the commit button, in Coach me the hint panel, a menu with Rules and Quit | Debrief when the game ends, Home after Quit |
+| Debrief | Four parts: Your result, The opponent, The turning point, The lesson (section 5) | Continue to lesson check |
+| Lesson check | One multiple-choice question, then the right answer and a one-paragraph explanation | Play again, Home |
+| Progress | Grid of the ten games with status, per-game stats, history list | Game detail, Home |
+| Game detail | Round-by-round record of one past game and its debrief | Back |
+| Settings | Turn timer, reduce motion, theme, install, export, import, clear all data, about (version, rules versions) | Back |
+
+Rules for navigation:
+
+- The Android back button and the browser back gesture move one screen back, except on Play. On Play, back opens the Quit dialog (section 7.4) instead of leaving.
+- Deep links are not supported. Any address inside the app's scope opens Home (or Welcome on first launch).
+- Only one game can be in progress at a time. Starting a new game while one is in progress first asks: "You have an unfinished game of {title}. Abandon it and start a new one?" with "Resume it" and "Abandon and start".
+
+## 2. Setup and modes
+
+### 2.1 Difficulty
+
+Difficulty decides which AI personalities can be drawn (section 3.2). It never changes the rules, payoffs or hidden values of a game. The last difficulty used for each game is remembered and preselected next time. Default for a game never played: Easy.
+
+### 2.2 Modes
+
+| | Play to win | Coach me |
+| --- | --- | --- |
+| Goal | Score as high as you can | Learn while playing |
+| Hints during play | None | Hint panel before every decision (section 4) |
+| Opponent identity | Hidden until the debrief | Hidden, with a "Reveal opponent" button (section 4.3) |
+| Debrief | Full | Full |
+| Counts toward best scores | Yes | No (stored and shown separately) |
+
+The mode is chosen on Setup and is fixed for the whole game. There is no control anywhere on Play that changes the mode. This is a settled decision, not a missing feature.
+
+Default mode for a game never played: Coach me. After that, the last mode used for each game is preselected.
+
+### 2.3 Game options
+
+Some games have an option on Setup (for example mistakes on or off in the prisoner's dilemma). Options are fixed for the whole game and recorded with it. Best scores are kept separately for each option value.
+
+## 3. The AI opponent
+
+### 3.1 Principles
+
+1. Every AI decision is made by a pure function: `decide(view, rng) -> move`.
+2. `view` contains only what the AI is allowed to know: the public rules, the full history of executed moves, any public messages, and the AI's own private values. It never contains the human's move for the current round, the human's private values, or the human's intended move when noise changed it.
+3. In simultaneous games the human commits first and the AI decides afterwards, but the AI's function is called with a view that excludes the human's committed move. A test must prove this for every game (section 20).
+4. The AI never cheats, never changes personality during a game, and never takes more time to decide based on the human's choice. The reveal delay is the same every round.
+5. All random draws use the game's seeded generator (section 6).
+
+### 3.2 Personality categories and difficulty pools
+
+Every personality belongs to one category:
+
+| Category | Meaning |
+| --- | --- |
+| Textbook | Plays what standard theory recommends for a selfish, fully rational player |
+| Human-like | Plays the way typical people play in experiments, using probabilities from the game file |
+| Named | A well-known fixed strategy, such as tit-for-tat |
+| Adaptive | Watches the human during the game and responds to their pattern |
+
+| Difficulty | Pool |
+| --- | --- |
+| Easy | Textbook and Human-like personalities |
+| Normal | Easy pool plus Named personalities |
+| Hard | Normal pool plus Adaptive personalities |
+
+When a game starts, one personality is drawn uniformly from the pool. If the pool has more than one personality, the personality used in the previous game of the same title and difficulty is excluded from the draw. Each game file lists its personalities with their category. A game file may state that difficulty does not apply (game 6).
+
+### 3.3 Reveal timing
+
+After the human commits, the AI's move appears after a fixed 600 ms reveal animation (0 ms when reduce motion is on). Tapping anywhere during the reveal skips the animation. Taps during the reveal are never read as a move for the next round.
+
+## 4. Coach me mode
+
+### 4.1 Hint panel
+
+Before every decision the hint panel shows up to three short lines, each 30 words or fewer:
+
+1. **The textbook says:** what the textbook strategy would do now and why, in one sentence.
+2. **People usually:** what typical players do at this point.
+3. **So far this opponent has:** a factual summary of the AI's executed moves in this game, for example "cooperated in 4 of 5 rounds and copied your last move every time". No line 3 before the AI has made a move.
+
+Lines are generated from templates in the game file using the current state. The coach never chooses for the player and never highlights a button as the right one.
+
+### 4.2 Hint panel placement
+
+Below 600 px wide the panel is collapsed into a "Show hint" bar above the controls. Its open or closed state is remembered for the session. At 600 px and wider it is always open in the side pane.
+
+### 4.3 Reveal opponent
+
+Coach me has a "Reveal opponent" button in the Play menu. It asks for confirmation, then shows the personality's name and one-line rule for the rest of the game. The game is marked `revealed: true` in history and its debrief says the opponent was revealed in round n.
+
+## 5. Debrief
+
+Every debrief has the same four parts, in this order. Each game file defines the content.
+
+1. **Your result:** your score, the AI's score, the outcome against the AI (won, drew, lost, or "not comparable" where the game file says so) and the two benchmarks: "Textbook player" and "Typical player (simulated)". The three numbers you, textbook and typical appear side by side. Below them, a round-by-round strip.
+2. **The opponent:** the personality's name, category and one-line rule, plus one sentence on how it played against you.
+3. **The turning point:** the round chosen by the game file's turning point rule, with one or two sentences on what happened.
+4. **The lesson:** two to four sentences on the idea the game teaches and one everyday or historical example from the game file. No examples from energy, oil, gas, mining, government ministries or the owner's work.
+
+Debrief text is built from templates. No text is generated at runtime by a language model.
+
+## 6. Randomness and seeds
+
+- Use a small, documented 32-bit generator (recommended: mulberry32).
+- At game start, draw a 32-bit seed from `crypto.getRandomValues`. Store it in the game state.
+- Derive three independent streams from the seed: `setup` (hidden values and game length), `ai` (AI decisions) and `noise` (mistakes and other chance events). Derive each stream's seed by mixing the game seed with a fixed constant per stream (for example XOR with `0x9E3779B9`, `0x85EBCA6B`, `0xC2B2AE35`, then one round of a hash mixer).
+- All hidden values (game length, costs, company values, puzzle selection, who moves first) are drawn from `setup` at game start and stored in the game state, so they never change on reload.
+- The `ai` and `noise` streams are stored as their current internal state after every saved step, so a reload continues the exact same sequence. Reloading can never be used to reroll an AI decision or a hidden value.
+- Benchmark simulations (section 8) use their own seeds derived from the game seed and never touch the game's streams.
+
+## 7. Saving, resuming and quitting
+
+### 7.1 What is saved, and when
+
+The in-progress game is written to storage:
+
+- when the game starts (after Setup),
+- after every resolved round,
+- after every committed move in games where players move in turn (bargaining offers, auction bids, chicken commit phase),
+- when the page is hidden (`visibilitychange` to hidden) or `pagehide` fires.
+
+A move typed or selected but not committed is not saved. After a reload the input is empty.
+
+### 7.2 Resume
+
+On launch, if an in-progress game exists, Home shows a resume card: game title, round reached, mode, difficulty and "Resume" or "Abandon". Resuming restores the exact state, including the turn timer value (if on) reset to full for the current decision. Resumed games count normally; they are marked `resumed: true` in history.
+
+### 7.3 Rules changed by an update
+
+Each game has a `rulesVersion` integer. If a stored in-progress game has a different `rulesVersion` from the current code, it cannot be resumed. The resume card says "This game was started on an older version and can't be resumed" and offers only "Discard". The game is then saved to history as abandoned with reason `rules-changed`.
+
+### 7.4 Quit
+
+Quit is in the Play menu, and is also opened by the back button on Play. The dialog says "Quit this game? It will be saved as abandoned." with "Keep playing" and "Quit". Abandoned games are stored in history with the rounds played, are shown in the history list with an "Abandoned" label, and are excluded from best scores, averages and progress status.
+
+### 7.5 Two windows
+
+The app uses a `BroadcastChannel` named `gtt` (with a `storage` event fallback). If a second window or tab opens while another is active, the newer one shows "The trainer is open in another window" with "Use it here". Choosing "Use it here" tells the other window to switch to the same notice. Only the window that holds control can write the in-progress game.
+
+## 8. Scoring and benchmarks
+
+### 8.1 Your score
+
+Each game file defines how points are earned. The final score is stored to one decimal place.
+
+### 8.2 Benchmarks
+
+At the end of a game the app computes two benchmark scores by simulation:
+
+- **Textbook player:** the game file's textbook strategy plays in the human's seat.
+- **Typical player (simulated):** the game file's human-like model plays in the human's seat.
+
+For each benchmark, run 1,000 simulated games against the same AI personality, with the same hidden values and the same game length as the real game. Each simulation uses its own seed derived from the game seed and the simulation index. The benchmark is the mean score, to one decimal place. In games where nothing is random once both strategies and hidden values are fixed, one simulation is enough and gives the same result.
+
+Performance budget: both benchmarks together must finish in under 500 ms on the target phone. If a game cannot meet that, it may use 200 simulations, and its game file must say so.
+
+The debrief labels the typical player as simulated, because the human-like models are built from published averages and starting values, not from data about this player.
+
+### 8.3 Best scores and averages
+
+Per game, per mode and per option value: games played, games completed, best score, average score, and average score minus textbook benchmark. Abandoned games count in "games played" only.
+
+## 9. Lesson checks and progress
+
+- Each game file has one lesson check: a question, four options, the correct option and an explanation of at most 60 words.
+- Option order is shuffled using the game seed.
+- The player answers once per game. The answer and whether it was right are saved with the game. There is no retry inside the same game.
+- Progress status for each game: "Not played", "Played" (at least one completed game), "Lesson passed" (lesson check answered correctly at least once).
+
+## 10. Storage
+
+### 10.1 Location and format
+
+All data is in `localStorage` under one key, `gtt.v1`, as JSON. On first launch the app calls `navigator.storage.persist()` once and records the result; it does not ask again and works the same if persistence is refused.
+
+```json
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-15T10:00:00.000Z",
+  "settings": {
+    "turnTimer": false,
+    "reduceMotion": "system",
+    "theme": "system",
+    "lastSetup": { "prisoners-dilemma": { "difficulty": "easy", "mode": "coach", "options": {} } }
+  },
+  "inProgress": null,
+  "history": [],
+  "lastPersonality": { "prisoners-dilemma:easy": "tit-for-tat" }
+}
+```
+
+A history entry:
+
+```json
+{
+  "id": "uuid",
+  "gameId": "prisoners-dilemma",
+  "rulesVersion": 1,
+  "appVersion": "1.0.0",
+  "startedAt": "ISO time",
+  "endedAt": "ISO time",
+  "status": "completed | abandoned",
+  "abandonReason": "quit | rules-changed | null",
+  "mode": "win | coach",
+  "difficulty": "easy | normal | hard",
+  "options": {},
+  "seed": 123456789,
+  "personality": "tit-for-tat",
+  "hidden": {},
+  "rounds": [],
+  "score": { "you": 0, "ai": 0 },
+  "benchmarks": { "textbook": 0, "typical": 0 },
+  "revealed": false,
+  "resumed": false,
+  "lessonCheck": { "answered": "B", "correct": true }
+}
+```
+
+Times are stored in UTC and shown in the device's local time.
+
+### 10.2 Limits
+
+- Keep at most 500 games in history. When a new game would make 501, delete the oldest abandoned game first, then the oldest completed game. Best scores and averages are recomputed from what remains.
+- If a write fails with a quota error, keep the game in memory, show "Storage is full. Export a backup, then clear old games." with "Export now", and retry the write after the next round. The game itself carries on.
+
+### 10.3 Corrupt or unreadable data
+
+If `gtt.v1` fails to parse or fails validation, the app copies the raw text to `gtt.corrupt.<timestamp>`, starts with empty data, and shows a one-time notice: "Your saved data couldn't be read. A copy was kept so it can be recovered from a backup." If `schemaVersion` is higher than the app knows, the app shows "Your data was saved by a newer version. Reload to update." and does not write anything.
+
+## 11. Export, import and clear
+
+### 11.1 Export
+
+Settings > Export backup downloads `game-theory-trainer-backup-YYYY-MM-DD.json` containing the full `gtt.v1` object. If the Web Share API supports files, a "Share backup" option is also offered.
+
+### 11.2 Import
+
+Settings > Import backup opens a file picker for `.json`.
+
+- The file must parse, have `schemaVersion` the app knows, and pass validation of every history entry. If anything fails, nothing is changed and the app says what was wrong in one sentence.
+- History is merged by `id`. Entries already present are skipped. The 500 limit applies after merging.
+- Settings and the in-progress game from the file are ignored.
+- The app reports "Imported n games, skipped m already here."
+
+### 11.3 Clear all data
+
+Settings > Clear all data:
+
+1. First dialog: "Delete all games, progress and settings on this device? Export a backup first if you want to keep them." with "Export first", "Cancel" and "Continue".
+2. Second dialog: "This can't be undone." with "Cancel" and "Delete everything".
+
+Clearing removes `gtt.v1` and any `gtt.corrupt.*` keys. It does not remove the offline cache, so the app still works offline. After clearing, the app shows Welcome.
+
+### 11.4 Data loss outside the app
+
+Uninstalling the Android app or clearing Chrome's site data can delete all saved games. Welcome and Settings both say: "Your games are saved only on this device. Export a backup from time to time."
+
+## 12. First launch
+
+- Shows Welcome. Nothing else is written until the player taps Start, except the `persist()` call.
+- If storage is not available at all (for example a private window that blocks it), the app still runs, shows "Games won't be saved in this window" on Home, and keeps state in memory only.
+
+## 13. Offline use and updates
+
+- A service worker caches every file the app needs on install: HTML, CSS, JavaScript modules, fonts, icons and the manifest. No file is loaded from another domain. No web fonts from external services.
+- Strategy: cache first for app files, with the cache name including the app version (for example `gtt-1.0.0`).
+- After the first successful load the app works with no network at all, including first launch of the installed app in airplane mode.
+- When a new version is found, the new service worker installs in the background and waits. Home shows a banner "An update is ready" with "Update now". The banner never appears on Setup, Play, Debrief or Lesson check. Tapping it activates the new version and reloads at Home. If the player never taps it, the update applies the next time all app windows are closed and the app is opened again.
+- Old caches are deleted when the new service worker activates.
+- If the very first load fails part way (no network), the app shows "The app needs one connection to finish setting up" and retries when the connection returns.
+
+## 14. Installing on Android
+
+- `manifest.webmanifest` with: `name` "Game Theory Trainer", `short_name` "Game Theory", `start_url` "./", `scope` "./", `display` "standalone", `orientation` omitted (the app follows the device), `background_color` and `theme_color` matching the light theme, icons at 192 and 512 px, and a 512 px maskable icon.
+- Every path in the app, the manifest and the service worker is relative, because GitHub Pages serves the site from a subpath such as `https://<user>.github.io/<repo>/`.
+- If the browser fires `beforeinstallprompt`, the app stores the event and shows an "Install app" button on Welcome and in Settings. Tapping it calls `prompt()`. After `appinstalled`, the button disappears.
+- If the event never fires (other browsers, or Chrome decided not to offer it), Settings shows instructions instead: "In Chrome, open the menu (three dots) and choose Add to home screen or Install app."
+- When the app is already running installed (`display-mode: standalone`), no install button or instructions are shown.
+- The installed app shows the name and icon on the Android home screen and in the app switcher, and opens without the browser's address bar.
+
+## 15. Layout and screen sizes
+
+### 15.1 Target devices
+
+Primary: Samsung Galaxy Z Fold (folded cover screen and unfolded inner screen). Secondary: any phone, tablet or laptop browser.
+
+### 15.2 Breakpoints
+
+| Viewport width | Layout |
+| --- | --- |
+| Under 600 CSS px | One column: status bar, board, controls; hint panel collapsible; debrief parts stacked |
+| 600 CSS px and wider | Two panes: board and controls on the left (about 60%), hint panel or round history on the right |
+
+The app must work at every width from 320 to 1920 CSS px and every height from 560 CSS px up. Content may scroll vertically on short screens; the commit button must always be reachable without horizontal scrolling.
+
+Test sizes (likely close to the Fold, but measure on the real phone during testing): 360 x 780 and 412 x 915 for the folded cover screen, 700 x 840 and 840 x 700 for the unfolded inner screen in each orientation, plus 320 x 568 and 1280 x 800.
+
+### 15.3 Folding, unfolding, rotation and split screen
+
+- Folding, unfolding, rotating and resizing a split-screen window are all treated as a viewport resize. The app never reloads on resize.
+- The game state, the current screen, any value typed but not committed, the scroll position of the history list and open dialogs are all kept through a resize.
+- The layout switches between one and two panes as the width crosses 600 px, with no animation if reduce motion is on.
+- Half-folded (Flex) posture needs no special layout; the app uses the viewport it is given.
+- The app respects safe-area insets (`env(safe-area-inset-*)`) so nothing sits under the camera cut-out or the gesture bar.
+
+## 16. Accessibility and readability
+
+- Tap targets at least 44 x 44 CSS px, with at least 8 px between neighbouring targets.
+- Text at least 16 px for body copy; the app still works with the system font size at 200%.
+- Colour is never the only signal: every outcome also has a word or icon (for example "Crash" with an icon, not only red).
+- Contrast meets WCAG AA in both light and dark themes.
+- All controls have accessible names. Round results are announced through an `aria-live="polite"` region.
+- Reduce motion: follows the system setting by default and can be forced on in Settings.
+
+## 17. Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Turn timer | Off, On | Off |
+| Reduce motion | Follow system, On | Follow system |
+| Theme | Follow system, Light, Dark | Follow system |
+| Install app | Button or instructions (section 14) | |
+| Export backup, Import backup, Clear all data | Section 11 | |
+| About | App version, each game's rules version, link-free text saying the app is open source | |
+
+## 18. Turn timer
+
+- When on, each decision has 15 seconds unless the game file sets another length (the dollar auction uses 10 seconds).
+- The timer is a visible countdown bar and number. At 5 seconds left it says "5 seconds left" through the live region.
+- On timeout, the game file's timeout move is committed for the player, and the round record marks it `timedOut: true`.
+- The timer pauses only when the page is hidden or a dialog is open. It does not pause while the hint panel is open. It restarts at full length after a reload.
+- Turning the timer on or off in Settings takes effect from the next game.
+
+## 19. Input rules that apply to every game
+
+- Whole numbers only. Inputs use a stepper (minus and plus buttons) and a numeric text field with `inputmode="numeric"`.
+- Empty input, decimals, negative numbers, letters, and numbers outside the allowed range disable the commit button and show one line under the field saying the allowed range, for example "Enter a whole number from 0 to 100."
+- Leading zeros are accepted and removed ("007" becomes 7). Spaces around the number are ignored. Pasted text follows the same rules.
+- The commit button is disabled as soon as it is tapped and stays disabled until the next decision, so a double tap can never commit twice.
+- The AI's move is never shown before the player commits, in any layout or state.
+
+## 20. Engineering recommendations and tests
+
+These are recommendations, not decisions. The owner decides when the build prompts are written.
+
+### 20.1 Stack
+
+- Plain HTML, CSS and JavaScript ES modules with no build step, so GitHub Pages can serve the repository directly.
+- No runtime dependencies. Tests may use Node's built-in test runner (`node --test`) and, for layout checks, Playwright.
+
+### 20.2 Repository layout
+
+```
+/index.html
+/manifest.webmanifest
+/sw.js
+/icons/
+/src/app/          screens, router, storage, timer, layout
+/src/lib/rng.js    seeded generator and stream derivation
+/src/strings/en.js every piece of user-facing text
+/src/games/<id>/rules.js    setup, validation, resolution, scoring
+/src/games/<id>/ai.js       personalities
+/src/games/<id>/content.js  hints, debrief templates, lesson check
+/tests/
+/docs/prd/         these requirement files
+```
+
+### 20.3 Game module interface
+
+Every game exports one object with this shape, so the app shell stays the same for all ten:
+
+```js
+export default {
+  id, title, rulesVersion,
+  options,                                 // Setup options, if any
+  setup(setupRng, options) -> hidden,      // all hidden values for the game
+  initialState(hidden, options) -> state,
+  currentDecision(state) -> { who, kind, inputSpec },
+  validate(state, input) -> { ok, message },
+  aiView(state) -> view,                   // what the AI may see
+  personalities: { [id]: { category, name, rule, decide(view, aiRng) } },
+  apply(state, move, noiseRng) -> state,   // pure
+  isOver(state) -> boolean,
+  score(state) -> { you, ai, outcome },
+  textbookSeat(view, rng) -> move,         // for benchmarks
+  typicalSeat(view, rng) -> move,          // for benchmarks
+  timeoutMove(state) -> move,
+  hints(state) -> string[],
+  turningPoint(state) -> { round, text },
+  debrief(state, benchmarks) -> {...},
+  lessonCheck: { question, options, correct, explanation }
+}
+```
+
+### 20.4 Tests every game must pass
+
+1. Payoff and scoring tables match the game file exactly.
+2. With a fixed seed, `setup` returns the same hidden values every time.
+3. `aiView` for the current round never contains the human's current move or private values.
+4. Every personality's `decide` is deterministic for a given view and generator state.
+5. A game saved after any step and reloaded produces the same remaining AI moves as an uninterrupted game with the same human moves.
+6. Every invalid input listed in the game file is rejected with the right message, and every boundary value listed as valid is accepted.
+7. End conditions trigger exactly as stated, including the earliest and latest possible end.
+8. Benchmarks finish within the time budget.
+9. The game file's own acceptance tests.
+
+### 20.5 App acceptance criteria
+
+1. Installs from Chrome on the Fold, opens standalone, and plays every game in airplane mode.
+2. Folding or unfolding mid-round keeps the round, the typed value and the screen.
+3. Killing the app mid-game and reopening it offers Resume, and resuming continues correctly.
+4. Export, Clear all data, then Import restores the same history and progress.
+5. No network request leaves the device after the first load (checked in Chrome DevTools).
+6. No text anywhere mentions energy, oil, gas, mining, ministries or the owner's work.
+
+## 21. Build order (recommended)
+
+1. App shell, storage, seeds, Settings, install and offline, plus game 1 (prisoner's dilemma) end to end.
+2. Games 7 (stag hunt), 4 (chicken) and 3 (ultimatum).
+3. Games 5 (dollar auction) and 2 (Rubinstein bargaining).
+4. Games 6 (winner's curse), 8 (commons), 9 (focal points) and 10 (Hotelling).
+5. Progress screen, lesson checks across all games, layout polish on the real Fold, tuning of human-like starting values.
