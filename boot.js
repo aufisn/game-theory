@@ -1,15 +1,30 @@
-// If the app's modules could not load (for example the very first load was
-// cut off by a lost connection), show a message and retry when back online.
+// Shows the "needs one connection" message only when the first load really
+// failed: a file did not load, or the device is offline. A slow first load on a
+// phone is not a failure, so the message waits much longer in that case, and it
+// hides again as soon as the app starts.
 (function () {
-  function check() {
+  var failed = false;
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (t && t !== window && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) failed = true;
+  }, true);
+  window.addEventListener('unhandledrejection', function () { failed = true; });
+
+  function show() {
     if (window.__gttBooted) return;
     var el = document.getElementById('boot-fail');
     if (el) el.hidden = false;
-    window.addEventListener('online', function () {
-      location.reload();
-    });
   }
+  function check(final) {
+    if (window.__gttBooted) return;
+    if (final || failed || navigator.onLine === false) show();
+  }
+  window.addEventListener('online', function () {
+    if (!window.__gttBooted) location.reload();
+  });
   window.addEventListener('load', function () {
-    setTimeout(check, 3000);
+    setTimeout(function () { check(false); }, 4000);
+    setTimeout(function () { check(false); }, 8000);
+    setTimeout(function () { check(true); }, 20000);
   });
 })();

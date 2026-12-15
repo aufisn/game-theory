@@ -10,6 +10,7 @@ import { $, $$, dialog, setScreen, download, applyAppearance, closeAllDialogs, a
 import { renderPlay, stopPlay, renderDebrief, renderLesson } from './play.js';
 
 window.__gttBooted = true;
+{ const bf = document.getElementById('boot-fail'); if (bf) bf.hidden = true; }
 
 const store = createStore(GAME_ORDER);
 export const app = {
