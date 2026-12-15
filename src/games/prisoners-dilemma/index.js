@@ -1,5 +1,6 @@
 // Game 1 · Repeated prisoner's dilemma. Assembles the game module (01-app-wide.md, 20.3).
 import * as rules from './rules.js';
+import { REVEALS } from '../reveals.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
 
@@ -10,6 +11,7 @@ export default {
   totalRounds: () => null,
   ...rules,
   ...content,
+  reveal: (before, after) => REVEALS['prisoners-dilemma'](before, after),
   aiView: (state) => rules.view(state, 'ai'),
   personalities: ai.personalities,
   textbookSeat: ai.textbookSeat,

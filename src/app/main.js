@@ -7,7 +7,7 @@ import { createStore, askPersist, statusFor, statsFor, parseBackup, mergeHistory
 import { gameList, byId, GAME_ORDER } from './registry.js';
 import { APP_VERSION, startGame, toHistory, roundsPlayed } from './engine.js';
 import { $, $$, icon, dialog, setScreen, download, applyAppearance, closeAllDialogs, announce } from './ui.js';
-import { renderPlay, stopPlay, renderDebrief, renderLesson } from './play.js';
+import { renderPlay, stopPlay, renderDebrief, renderLesson, queueIntro } from './play.js';
 
 window.__gttBooted = true;
 { const bf = document.getElementById('boot-fail'); if (bf) bf.hidden = true; }
@@ -301,6 +301,7 @@ export async function beginGame(g, { difficulty, mode, options }) {
   rec.timer = !!store.data.settings.turnTimer;
   store.data.lastPersonality[lpKey] = rec.personality;
   setInProgress(rec);
+  queueIntro();
   go('play', {}, { replace: app.route.screen === 'setup' });
 }
 
@@ -412,6 +413,7 @@ function renderSettings() {
     <form id="settings-form" class="settings-form">
       <div class="field"><label for="set-turnTimer">${esc(S.settings.timer)}</label>${sel('turnTimer', [['off', S.settings.off], ['on', S.settings.on]], s.turnTimer ? 'on' : 'off')}<p class="muted small">${esc(S.settings.timerHelp)}</p></div>
       <div class="field"><label for="set-reduceMotion">${esc(S.settings.reduceMotion)}</label>${sel('reduceMotion', [['system', S.settings.followSystem], ['on', S.settings.on]], s.reduceMotion)}</div>
+      <div class="field"><label for="set-animations">${esc(S.settings.animations)}</label>${sel('animations', [['full', S.settings.animFull], ['off', S.settings.off]], s.animations || 'full')}<p class="muted small">${esc(S.settings.animationsHelp)}</p></div>
       <div class="field"><label for="set-theme">${esc(S.settings.theme)}</label>${sel('theme', [['system', S.settings.followSystem], ['light', S.settings.light], ['dark', S.settings.dark]], s.theme)}</div>
     </form>
     <h2>${esc(S.settings.install)}</h2>${installBlock('settings')}
@@ -434,6 +436,7 @@ function renderSettings() {
     const t = e.target;
     if (t.name === 'turnTimer') s.turnTimer = t.value === 'on';
     if (t.name === 'reduceMotion') s.reduceMotion = t.value;
+    if (t.name === 'animations') s.animations = t.value;
     if (t.name === 'theme') s.theme = t.value;
     save();
     applyAppearance(s);
@@ -713,7 +716,7 @@ function createMemoryData() {
   return {
     schemaVersion: 1,
     createdAt: new Date().toISOString(),
-    settings: { turnTimer: false, reduceMotion: 'system', theme: 'system', lastSetup: {} },
+    settings: { turnTimer: false, reduceMotion: 'system', animations: 'full', theme: 'system', lastSetup: {} },
     inProgress: null,
     history: [],
     lastPersonality: {},

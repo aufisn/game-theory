@@ -4,10 +4,10 @@ import { esc, fmt, tpl } from '../lib/util.js';
 import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
 import { byId } from './registry.js';
 import { commitHuman, benchmarks, toHistory, decision } from './engine.js';
-import { $, $$, dialog, setScreen, announce, reduceMotion, dialogOpen, onDialogChange, icon } from './ui.js';
+import { $, $$, dialog, setScreen, announce, dialogOpen, onDialogChange, icon } from './ui.js';
+import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, INTRO_TIMING } from './reveal.js';
 import { go, save, setInProgress, addHistory, confirmQuit, findHistory, abandonInProgress } from './main.js';
 
-const REVEAL_MS = 600;
 const DEFAULT_TIMER = 15;
 
 // Per-screen state that is not saved: the typed value, hint panel state, timer.
@@ -18,6 +18,7 @@ const ui = {
   timer: null,
   unsubDialog: null,
   lastAnnounced: null,
+  intro: false,
 };
 
 export function stopPlay() {
@@ -172,7 +173,7 @@ export function renderPlay(app) {
       <div class="main-pane"><div class="board">${boardHtml}</div>${coach ? '' : ''}${hint}${controlsHtml(game, r, d)}${coach && histHtml ? `<div class="narrow-only">${histHtml}</div>` : ''}</div>
       ${side}
     </div>
-    <div id="reveal" class="reveal" hidden><div class="reveal-box"><p>${esc(S.play.revealing)}</p><p class="small">${esc(S.play.tapToSkip)}</p></div></div>
+    <div id="reveal" class="reveal" role="dialog" aria-modal="true" aria-label="${esc(S.play.revealing)}" hidden></div>
   </section>`;
   const key = decisionKey(r);
   const firstRender = ui.renderedKey !== key;
@@ -186,6 +187,13 @@ export function renderPlay(app) {
   if (res && ui.lastAnnounced !== key) {
     ui.lastAnnounced = key;
     announce(res.textContent);
+  }
+  if (ui.intro) {
+    ui.intro = false;
+    if (motionOn(app)) {
+      playIntro(app, r).then(() => firstRender && startTimer(app, game, r));
+      return;
+    }
   }
   if (firstRender) startTimer(app, game, r);
 }
@@ -273,6 +281,55 @@ function step(game, r, d, dir) {
   refreshNumber(game, r, d);
 }
 
+const systemReduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const motionOn = (app) => animationsOn(app.store.data && app.store.data.settings, systemReduce());
+
+/** Show the overlay, run the timeline, and let a tap or a key skip straight to the end. */
+async function playOverlay(html, timing) {
+  const ov = $('#reveal');
+  if (!ov) return;
+  ov.innerHTML = html;
+  ov.hidden = false;
+  const box = ov.firstElementChild;
+  const sig = skipSignal();
+  const onTap = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    sig.skip();
+  };
+  const onKey = (e) => {
+    if (['Enter', ' ', 'Escape'].includes(e.key)) {
+      e.preventDefault();
+      sig.skip();
+    }
+  };
+  ov.addEventListener('pointerdown', onTap, true);
+  document.addEventListener('keydown', onKey, true);
+  await runTimeline((stage) => box && (box.dataset.stage = stage), { sleep: sleepWithSkip, signal: sig, timing });
+  ov.removeEventListener('pointerdown', onTap, true);
+  document.removeEventListener('keydown', onKey, true);
+  ov.hidden = true;
+  ov.innerHTML = '';
+}
+
+/** Ask for the opponent card on the next render of a game that has just started. */
+export function queueIntro() {
+  ui.intro = true;
+}
+
+async function playIntro(app, r) {
+  ui.busy = true;
+  const none = r.difficulty === 'none' || !S.difficultyHelp[r.difficulty];
+  const html = introHtml({
+    title: S.play.yourOpponent,
+    level: none ? S.play.introNoLevel : S.difficulty[r.difficulty],
+    help: none ? S.play.introNoLevelHelp : S.difficultyHelp[r.difficulty],
+    skipLabel: S.play.tapToSkip,
+  });
+  await playOverlay(html, INTRO_TIMING);
+  ui.busy = false;
+}
+
 async function doCommit(app, game, value, timedOut) {
   if (ui.busy) return;
   const r = rec(app);
@@ -290,28 +347,10 @@ async function doCommit(app, game, value, timedOut) {
   ui.draft = null;
   setInProgress(next);
   if (timedOut) announce(S.play.timeout);
-  // Reveal animation: the result is already saved; this only paces the display.
-  const showReveal = game.revealAfter ? game.revealAfter(before, next.state) : true;
-  const ms = reduceMotion(app.store.data && app.store.data.settings) ? 0 : REVEAL_MS;
-  if (showReveal && ms > 0) {
-    const ov = $('#reveal');
-    if (ov) {
-      ov.hidden = false;
-      await new Promise((res) => {
-        const done = () => {
-          clearTimeout(t);
-          ov.removeEventListener('pointerdown', skip, true);
-          res();
-        };
-        const skip = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          done();
-        };
-        const t = setTimeout(done, ms);
-        ov.addEventListener('pointerdown', skip, true);
-      });
-    }
+  // Suspense reveal: the result is already decided and saved; this only paces the display.
+  const plan = motionOn(app) ? revealPlan(game, before, next.state) : null;
+  if (plan) {
+    await playOverlay(revealHtml(plan, { youLabel: S.play.you, skipLabel: S.play.tapToSkip, deciding: S.play.deciding }), TIMING);
   }
   ui.busy = false;
   ui.lastWasCommit = true;

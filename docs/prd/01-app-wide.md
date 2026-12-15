@@ -32,7 +32,7 @@ First launch only: Welcome
 | Lesson check | One multiple-choice question, then the right answer and a one-paragraph explanation | Play again, Home |
 | Progress | Grid of the ten games with status, per-game stats, history list | Game detail, Home |
 | Game detail | Round-by-round record of one past game and its debrief | Back |
-| Settings | Turn timer, reduce motion, theme, install, export, import, clear all data, about (version, rules versions) | Back |
+| Settings | Turn timer, reduce motion, animations, theme, install, export, import, clear all data, about (version, rules versions) | Back |
 
 Rules for navigation:
 
@@ -96,9 +96,21 @@ Each level has its own kind of opponent, so moving up a level always means a dif
 
 When a game starts, one personality is drawn uniformly from the pool. If the pool has more than one personality, the personality used in the previous game of the same title and difficulty is excluded from the draw. Each game file lists its personalities with their category. A game file may state that difficulty does not apply (game 6).
 
-### 3.3 Reveal timing
+### 3.3 Reveal timing and animation
 
-After the human commits, the AI's move appears after a fixed 600 ms reveal animation (0 ms when reduce motion is on). Tapping anywhere during the reveal skips the animation. Taps during the reveal are never read as a move for the next round.
+The AI's move is decided and saved the moment the human commits; the reveal only paces the display, so it can never show the AI's move early, and a reload mid-reveal resumes on the next decision with the result already in place.
+
+With Animations set to Full (section 17), the reveal is a short overlay of about 1.45 seconds:
+
+1. **AI deciding (650 ms):** the human's move sits on its card on the left. The AI's card on the right is face down, its possible moves rolling past like a reel, with three pulsing dots and a soft accent ring.
+2. **Turn over (350 ms):** the AI's card flips to show its move.
+3. **Result (450 ms):** each side's points from this step appear as small chips (accent colour for a gain), with one line where it helps, such as "You matched", "Crash" or the owner's value in the winner's curse.
+
+What each game reveals: the move or message in the matrix games and the commons; the commit, then swerve or straight, in chicken; accept or reject and the AI's next offer in the ultimatum and bargaining games; the AI's bid or pass in the dollar auction; the owner's answer in the winner's curse; spots and prices in Hotelling. A step with no AI action (for example your reply to the AI's offer that ends the game) shows no reveal.
+
+When a game starts, a short card (about 1.7 seconds) turns over to show "Your opponent" with the difficulty level and its one-line description. It never shows the opponent's name or rule, which stay hidden until the debrief (section 4.3 for Coach me).
+
+Tapping anywhere, or Enter, Space or Escape, skips straight to the final state. Taps during the reveal are never read as a move for the next round. The turn timer starts after the opening card. With Animations Off, or reduce motion on (the app setting or the phone's), there is no overlay: the result shows at once. The delay is the same whatever the AI chose (3.1, rule 4). CSS transitions and keyframes only, no libraries.
 
 ## 4. Coach me mode
 
@@ -225,6 +237,7 @@ All data is in `localStorage` under one key, `gtt.v1`, as JSON. On first launch 
   "settings": {
     "turnTimer": false,
     "reduceMotion": "system",
+    "animations": "full",
     "theme": "system",
     "lastSetup": { "prisoners-dilemma": { "difficulty": "easy", "mode": "coach", "options": {} } }
   },
@@ -363,6 +376,7 @@ Test sizes (likely close to the Fold, but measure on the real phone during testi
 | --- | --- | --- |
 | Turn timer | Off, On | Off |
 | Reduce motion | Follow system, On | Follow system |
+| Animations | Full, Off (section 3.3) | Full |
 | Theme | Follow system, Light, Dark | Follow system |
 | Install app | Button or instructions (section 14) | |
 | Export backup, Import backup, Clear all data | Section 11 | |
@@ -432,6 +446,7 @@ export default {
   parSeats: { [id]: (view, rng) -> move }, // standard strategies for the rating (8.4)
   deterministicSeats, deterministicPersonalities, // ids needing one simulation
   ratingScore(state) -> number,            // optional: rate on this instead of score.you
+  reveal(before, after) -> { you, ai, aiName?, options, then? } | null, // what the reveal shows (3.3)
   timeoutMove(state) -> move,
   hints(state) -> string[],
   turningPoint(state) -> { round, text },
@@ -452,6 +467,7 @@ export default {
 8. Benchmarks finish within the time budget.
 10. Each difficulty draws only its own category; for every opponent, the best standard strategy scores clearly above the worst, so your choices move the rating.
 11. Personalities the game file lists as deterministic give the same result for the same play whatever the seed.
+12. reveal(before, after) is null when nothing changed and names the AI's move only from settled records after the commit.
 9. The game file's own acceptance tests.
 
 ### 20.5 App acceptance criteria
