@@ -400,7 +400,9 @@ table { border-collapse: separate; border-spacing: 0; }
 .data th { color: var(--text-3); font-weight: 600; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; background: transparent; }
 .data tr:last-child td { border-bottom: 0; }
 .round-pic { margin: var(--s2) 0; }
-.facts { margin: var(--s2) 0; }
+.facts { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); display: grid; gap: var(--s1); }
+.facts p { margin: 0; font-size: var(--fs-sm); color: var(--text-2, var(--muted)); }
+.facts p strong { color: var(--text); font-weight: 600; }
 
 /* Street (Hotelling) */
 .street { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; margin: var(--s2) 0; }
@@ -545,3 +547,5 @@ dialog.dlg::backdrop { background: var(--scrim); }
   .opt-answer:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
   .history-item:hover { background: var(--surface-2); }
 }
+.vs-line { margin: var(--s2) 0 var(--s1); font-size: var(--fs-sm); color: var(--text-2); }
+.vs-line strong { color: var(--text); }

@@ -379,7 +379,7 @@ export function debriefHtml(app, e, { forDetail = false } = {}) {
       <div class="num-card"><span class="num-label">${esc(D.textbook)}</span><span class="num">${fmt(e.benchmarks.textbook)}</span></div>
       <div class="num-card"><span class="num-label">${esc(D.typical)}</span><span class="num">${fmt(e.benchmarks.typical)}</span></div>
     </div>
-    <p class="small">${esc(db.aiLabel || D.ai)}: <strong>${fmt(e.score.ai)}</strong></p>
+    <p class="vs-line">${esc(db.aiLabel || D.ai)}: <strong>${fmt(e.score.ai)}</strong></p>
     <p class="muted small">${esc(D.typicalNote)}</p>
     ${db.details}</section>
   <section class="db-part" aria-labelledby="db2"><h2 id="db2">${esc(D.opponent)}</h2>

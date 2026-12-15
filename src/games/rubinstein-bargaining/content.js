@@ -28,8 +28,8 @@ export function board(state) {
   const last = state.rounds[state.rounds.length - 1];
   let h = '';
   if (last) h += lastResult(`Offer ${last.n} was ${last.accepted ? 'accepted' : 'rejected'}.`, last.accepted ? 'good' : 'neutral');
-  const turn = proposerAt(state.opener, n) === 'human' ? 'Your offer' : "The AI's offer";
-  h += `<div class="facts"><p><strong>Offer:</strong> ${n} of ${MAX_OFFERS} (${turn.toLowerCase()})</p><p><strong>Your cost of delay:</strong> ${pct(state.costs.human)} per rejection</p><p>Each point is now worth ${worth(state.costs.human, n)} to you.</p></div>`;
+  const turn = proposerAt(state.opener, n) === 'human' ? 'your offer' : "the AI's offer";
+  h += `<div class="facts"><p><strong>Offer:</strong> ${n} of ${MAX_OFFERS} (${turn})</p><p><strong>Your cost of delay:</strong> ${pct(state.costs.human)} per rejection</p><p>Each point is now worth ${worth(state.costs.human, n)} to you.</p></div>`;
   if (n >= 8) h += `<p class="warnline">Offer ${MAX_OFFERS} is the last. If it is rejected, you both get 0.</p>`;
   h += historyHtml(state);
   return h;

@@ -19,7 +19,7 @@ function resultText(a) {
   if (!r.winner) return `Auction ${a.n}: nobody bid, so the prize went unsold. You both scored 0.`;
   const loser = r.winner === 'human' ? 'ai' : 'human';
   const lb = lastBid(a, loser);
-  let t = `Auction ${a.n}: ${name(r.winner).toLowerCase()} won at ${a.high}. `;
+  let t = `Auction ${a.n}: ${r.winner === 'human' ? 'you' : 'the AI'} won at ${a.high}. `;
   if (r.capped) t += `${r.winner === 'human' ? "The AI couldn't" : "You couldn't"} bid more than ${BUDGET}. `;
   t += `${name(loser)} ${lb ? `paid ${lb} for nothing` : 'never bid and paid nothing'}. You scored ${fmt(r.pay[0])}, the AI ${fmt(r.pay[1])}.`;
   return t.charAt(0).toUpperCase() + t.slice(1);
