@@ -78,12 +78,36 @@ export function turningPoint(state) {
   return { round: last ? last.n : 1, text: 'No offer was accepted, so you both got 0.' };
 }
 
+/** What missing the deadline cost each side. The 0 for both is kept on purpose as the lesson (PRD 3, rule 5). */
+export function noDealCost(state) {
+  const best = (who, cost) => {
+    let top = null;
+    for (const r of state.rounds) {
+      if (r.accepted || r.proposer === who) continue;
+      const v = payoffFor(PIE - r.keep, cost, r.n);
+      if (!top || v > top.value) top = { value: v, n: r.n };
+    }
+    return top;
+  };
+  return { you: best('human', state.costs.human), ai: best('ai', state.costs.ai) };
+}
+
+function noDealHtml(state) {
+  const { you, ai } = noDealCost(state);
+  const parts = [];
+  if (you && you.value > 0) parts.push(`you turned down an offer at offer ${you.n} that was worth ${fmt(you.value)} to you then`);
+  if (ai && ai.value > 0) parts.push(`the AI turned down your offer at offer ${ai.n}, which was worth ${fmt(ai.value)} to it then`);
+  const lost = parts.length ? ` Holding out cost you both: ${parts.join(', and ')}.` : '';
+  return `<p><strong>Why you both scored 0:</strong> no offer was accepted by offer ${MAX_OFFERS}, so the whole pie was lost.${lost} The 0 is what makes the deadline a real threat. Each side was betting the other would give in first, and when neither did, both ended with nothing. Almost any deal would have beaten no deal.</p>`;
+}
+
 export function debrief(state, ctx = {}) {
   const keep = keepFor(state);
   const s = state.deal ? state.deal.pay[0] + state.deal.pay[1] : 0;
   let details = historyHtml(state);
   details += `<p>Value lost to delay: <strong>${fmt(round1(PIE - s))}</strong> of ${PIE} points.</p>`;
   details += `<p>Costs: yours ${pct(state.costs.human)}, the AI's ${pct(state.costs.ai)}.</p>`;
+  if (!state.deal) details += noDealHtml(state);
   const openerName = state.opener === 'human' ? 'you' : 'the AI';
   const dOpen = 1 - state.costs[state.opener];
   const dOther = 1 - state.costs[state.opener === 'human' ? 'ai' : 'human'];

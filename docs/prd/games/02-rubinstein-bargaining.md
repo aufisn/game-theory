@@ -25,6 +25,8 @@ When every rejected offer costs both sides, the more patient side gets the bigge
 4. If rejected, the other side becomes proposer for the next offer.
 5. If offer 10 is rejected, the game ends and both get 0.
 
+**Decision (16 Dec 2026, Salim): keep the 0 as a lesson.** Missing the deadline scores 0 for both sides, and there is no automatic settlement at the deadline. The 0 is what gives the deadline its force: if failing to agree cost nothing, neither side would have a reason to concede and the game would turn into a waiting contest. The debrief explains why holding out cost both sides (section 11).
+
 The board shows the offer number, whose turn it is, the current value of 1 point to you ("Each point is now worth 0.81 to you" after two rejections at 10%), both sides' past offers, and the warning "Offer 10 is the last. If it is rejected, you both get 0." from offer 8 onward.
 
 ## 4. Payoffs
@@ -109,6 +111,7 @@ Starting values in the human-like and named rows are to be tuned in testing.
 - **Your result:** payoffs, outcome, benchmarks, the offer-by-offer list, and "value lost to delay": 100 minus the sum of both payoffs.
 - **The opponent:** the AI's cost is revealed here, for example "Hardliner with a 20% cost of delay. It asked for 70 and came down slowly."
 - **Reference values:** the textbook split for this exact game, and the classic Rubinstein split for an unlimited number of offers: the opener keeps `(1 − d_other) / (1 − d_open × d_other)` of the pie, where d = 1 − cost. One line explains that the 10-offer limit gives the side making offer 10 extra power.
+- **No deal (only when no offer was accepted):** inside Your result, a paragraph that starts "Why you both scored 0:". It says that no offer was accepted by offer 10, so the whole pie was lost; names the best offer you turned down and what it was worth to you then, and your best offer the AI turned down and what it was worth to the AI then (each left out if there was none or it was worth 0); and explains that the 0 is what makes the deadline a real threat: each side bet the other would give in first, and when neither did, both ended with nothing.
 - **Turning point rule:** the first rejection after which you finally received less than the offer you rejected was worth at that time. If there was none, use the offer that was accepted.
 - **The lesson:** "Each rejection shrinks the pie for both sides, so patience is power: the side that loses less by waiting can hold out for more. Good negotiators settle quickly, because a slightly smaller share today often beats a bigger share later."
 - **Example:** "A seller who must move house next week usually accepts a lower price than one who can wait months. Buyers can often sense that, and offer less."
@@ -135,3 +138,4 @@ Starting values in the human-like and named rows are to be tuned in testing.
 6. Rejection at offer 10 ends the game with both at 0.
 7. Inputs "", "50.5", "-1", "101" and "abc" are rejected; "0" and "100" are accepted.
 8. The AI's cost does not appear anywhere on Play, in the DOM or in accessible names, until the debrief.
+9. If offer 10 is rejected, there is no automatic settlement: both score 0, and the debrief shows the "Why you both scored 0" paragraph with the best offer each side turned down. A game that ends in a deal shows no such paragraph.

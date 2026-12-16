@@ -101,3 +101,25 @@ test('8. the AI cost never appears on Play (board, hints, prompts, notes, rules)
     assert.ok(!/25%|0\.25\b/.test(t.replace(/5% to 25%/g, '')), t.slice(0, 200));
   }
 });
+
+test('9. no deal by offer 10: debrief explains the 0 for both, and there is no automatic settlement', () => {
+  let s = initialState({ costs: { human: 0.1, ai: 0.2 }, opener: 'human' });
+  for (let n = 1; n <= 10; n++) {
+    s = apply(s, n % 2 ? { human: 90 } : { ai: 90 });
+    s = apply(s, n % 2 ? { ai: 'reject' } : { human: 'reject' });
+  }
+  assert.equal(s.deal, null);
+  assert.deepEqual(rb.score(s), { you: 0, ai: 0, outcome: 'drew' });
+  const html = rb.debrief(s).details;
+  assert.match(html, /Why you both scored 0/);
+  // Best offer you turned down: the AI kept 90 at offer 2, giving you 10, worth 10 x 0.9 = 9.
+  assert.match(html, /you turned down an offer at offer 2 that was worth 9 to you then/);
+  // Your best offer the AI turned down: you kept 90 at offer 1, giving it 10, worth 10.
+  assert.match(html, /the AI turned down your offer at offer 1, which was worth 10 to it then/);
+});
+
+test('9b. a game that ends in a deal has no no-deal note', () => {
+  let s = initialState({ costs: { human: 0.1, ai: 0.2 }, opener: 'human' });
+  s = apply(apply(s, { human: 50 }), { ai: 'accept' });
+  assert.doesNotMatch(rb.debrief(s).details, /Why you both scored 0/);
+});
