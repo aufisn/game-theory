@@ -4,7 +4,7 @@ import S from '../strings/en.js';
 import { esc, fmt } from '../lib/util.js';
 import { freshSeed, makeRng, streamSeed, shuffle } from '../lib/rng.js';
 import { createStore, askPersist, statusFor, statsFor, tileStats, parseBackup, mergeHistory, prune } from './storage.js';
-import { artSvg } from '../games/art.js';
+import { artSvg, HUE } from '../games/art.js';
 import { gameList, byId, GAME_ORDER } from './registry.js';
 import { APP_VERSION, startGame, toHistory, roundsPlayed } from './engine.js';
 import { $, $$, icon, dialog, setScreen, download, applyAppearance, closeAllDialogs, announce } from './ui.js';
@@ -220,7 +220,7 @@ function renderHome() {
         })
         .join('');
       const meta = ts.finished ? `<span class="tile-played">${esc(S.home.finished(ts.finished, shortDate(ts.last)))}</span>` : '';
-      return `<li><button type="button" class="tile" data-action="choose" data-game="${g.id}">${artSvg(g.id)}
+      return `<li><button type="button" class="tile" style="--hue: ${HUE[g.id] ?? 215}" data-action="choose" data-game="${g.id}">${artSvg(g.id)}
         <span class="tile-head"><span class="tile-num">${GAME_ORDER.indexOf(g.id) + 1}</span><span class="tile-title">${esc(g.title)}</span>${icon('chev', 'tile-chev')}</span>
         <span class="tile-lesson">${esc(g.tile)}</span>
         <span class="tile-foot"><span class="tile-cap">${esc(S.home.bestRating)}</span><span class="tile-levels${g.noDifficulty ? ' one' : ''}">${levels}</span>

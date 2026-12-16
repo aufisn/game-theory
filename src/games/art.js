@@ -1,6 +1,21 @@
 // Soft background drawings for the home cards (01-app-wide.md, 9.1). Simple
 // original line art, one per game, drawn in currentColor on a 200 x 200 box.
 // The card shows them at low opacity so the text on top stays easy to read.
+// A calm hue per game for the card's soft tint (0-360). Neighbours on the
+// home grid get clearly different hues.
+export const HUE = {
+  'prisoners-dilemma': 215,
+  'rubinstein-bargaining': 35,
+  ultimatum: 180,
+  chicken: 5,
+  'dollar-auction': 145,
+  'winners-curse': 270,
+  'stag-hunt': 50,
+  commons: 100,
+  'focal-points': 330,
+  hotelling: 195,
+};
+
 export const ART = {
   // Two cells side by side, each with bars.
   'prisoners-dilemma': `<rect x="18" y="50" width="72" height="110" rx="10"/><rect x="110" y="50" width="72" height="110" rx="10"/>

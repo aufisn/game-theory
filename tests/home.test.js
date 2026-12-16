@@ -41,3 +41,13 @@ test('home card text', () => {
   assert.equal(S.home.finished(3, ''), '3 games');
   assert.equal(S.home.level.none, 'Best');
 });
+
+test('every game card has its own soft tint', async () => {
+  const { HUE } = await import('../src/games/art.js');
+  for (const id of GAME_ORDER) assert.ok(Number.isInteger(HUE[id]) && HUE[id] >= 0 && HUE[id] < 360, id);
+  // Cards side by side on the unfolded screen get hues at least 30 degrees apart.
+  for (let i = 0; i < GAME_ORDER.length; i += 2) {
+    const d = Math.abs(HUE[GAME_ORDER[i]] - HUE[GAME_ORDER[i + 1]]);
+    assert.ok(Math.min(d, 360 - d) >= 30, `${GAME_ORDER[i]} vs ${GAME_ORDER[i + 1]}`);
+  }
+});
