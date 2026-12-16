@@ -23,19 +23,20 @@ export const ART = {
   // A closed box with a question mark: you can't see what's inside.
   'winners-curse': `<path d="M40 80l60-28 60 28v76l-60 28-60-28z"/><path d="M40 80l60 28 60-28M100 108v76"/>
     <path d="M86 30a14 14 0 1 1 20 12c-4 3-6 6-6 10"/><circle cx="100" cy="62" r="1.5"/>`,
-  // Antlers above, a small hare below.
-  'stag-hunt': `<path d="M100 120V80M100 80c-10-20-30-30-50-34M70 52l-12-22M60 50L34 38M100 80c10-20 30-30 50-34M130 52l12-22M140 50l26-12"/>
-    <path d="M86 120h28l-6 24h-16z"/><ellipse cx="60" cy="168" rx="18" ry="12"/><path d="M52 158l-6-26M60 157l2-26"/><circle cx="160" cy="168" r="3"/>`,
+  // A stag's head with antlers, and a small hare to one side.
+  'stag-hunt': `<path d="M84 96c0 26 6 44 16 52 10-8 16-26 16-52z"/><path d="M84 98l-14-8M116 98l14-8"/>
+    <path d="M90 92C78 70 66 56 46 46M68 64L58 40M58 54L34 50M110 92c12-22 24-36 44-46M132 64l10-24M142 54l24-4"/>
+    <ellipse cx="160" cy="168" rx="16" ry="11"/><circle cx="174" cy="156" r="7"/><path d="M172 150l-4-18M178 150l4-17"/>`,
   // A field with a few trees and a pond.
   commons: `<path d="M10 150c40-16 140-16 180 0"/><ellipse cx="128" cy="172" rx="40" ry="10"/>
     <path d="M50 140V112M50 112l-18 0 18-34 18 34z"/><path d="M90 136V116M90 116l-14 0 14-26 14 26z"/><path d="M160 140V114M160 114l-16 0 16-30 16 30z"/>`,
   // A target: the spot that stands out.
   'focal-points': `<circle cx="100" cy="100" r="74"/><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="26"/><circle cx="100" cy="100" r="6"/>
     <path d="M150 50l-38 38M150 50h-16M150 50v16"/>`,
-  // A beach with two umbrellas near the middle.
+  // A beach with two umbrellas close to the middle.
   hotelling: `<path d="M10 160h180"/><path d="M14 176h172" stroke-dasharray="4 10"/>
-    <path d="M78 160V92M48 92a30 22 0 0 1 60 0z"/><path d="M122 160V92M92 92a30 22 0 0 1 60 0z"/>
-    <path d="M20 150v10M40 152v8M160 152v8M180 150v10"/>`,
+    <path d="M70 160V96M44 96a26 20 0 0 1 52 0z"/><path d="M130 160V96M104 96a26 20 0 0 1 52 0z"/>
+    <path d="M100 150v10"/>`,
 };
 
 /** The drawing for a game as an SVG string, or '' if it has none. */
