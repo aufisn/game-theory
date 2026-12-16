@@ -13,7 +13,7 @@ test('1. payoff table matches section 4', () => {
   assert.deepEqual(payoff('D', 'D'), [1, 1]);
 });
 
-test('2. game length L: 5..30, P(L=5)≈0.10, mean≈13.35', () => {
+test('2. game length L: 5..30, P(L=5)≈0.25, mean≈8.0', () => {
   const rng = makeRng(2024);
   const N = 100000;
   let five = 0;
@@ -28,8 +28,8 @@ test('2. game length L: 5..30, P(L=5)≈0.10, mean≈13.35', () => {
     max = Math.max(max, L);
   }
   assert.ok(min >= 5 && max <= 30);
-  assert.ok(Math.abs(five / N - 0.1) <= 0.005, `P(L=5)=${five / N}`);
-  assert.ok(Math.abs(total / N - 13.35) <= 0.1, `mean=${total / N}`);
+  assert.ok(Math.abs(five / N - 0.25) <= 0.005, `P(L=5)=${five / N}`);
+  assert.ok(Math.abs(total / N - 8.0) <= 0.05, `mean=${total / N}`);
 });
 
 test('setup is deterministic for a fixed seed', () => {

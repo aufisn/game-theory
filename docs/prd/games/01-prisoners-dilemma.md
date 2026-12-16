@@ -12,7 +12,7 @@ In a one-off prisoner's dilemma, defecting is always better for you. When the ga
 | --- | --- |
 | Rounds | Hidden length L, drawn at setup (section 3.1) |
 | Minimum rounds | 5 |
-| Chance the game ends after each round from round 5 on | 10% |
+| Chance the game ends after each round from round 5 on | 25% (was 10% until 16 Dec) |
 | Maximum rounds | 30 (not shown to the player) |
 | Setup option: Mistakes | Off (default) or On. On means each executed move is flipped with probability 5%. |
 
@@ -29,9 +29,9 @@ while L < 30:
     L = L + 1
 ```
 
-So the game always has at least 5 rounds, ends after round 5 with probability 10%, and so on, with a hard cap of 30. Expected length is about 13.4 rounds (14 without the cap). L is stored in the hidden state and never shown during play.
+So the game always has at least 5 rounds, ends after round 5 with probability 25%, and so on, with a hard cap of 30. Expected length is about 8 rounds. Raised from 10% on 16 Dec because games ran long. 25% keeps the chance of another round at 75%, above the 2 in 3 that tit-for-tat needs with these points, so cooperating still pays; above about 33% one-off defection would pay against tit-for-tat, and above 50% always defecting wins against every opponent. L is stored in the hidden state and never shown during play.
 
-The player is told: "No fixed number of rounds. You play at least 5, and from round 5 on, each round has a 10% chance of being the last." The header shows the round with a status, never a total: "Round 3 · at least 5 rounds" before round 5, and "Round 13 · could end any round now" from round 5 on. (Wording changed 16 Dec after "1 in 10" was misread as "round 1 of 10".) The cap of 30 is not shown, because a known last round changes the game.
+The player is told: "No fixed number of rounds. You play at least 5, and from round 5 on, each round has a 25% chance of being the last." The header shows the round with a status, never a total: "Round 3 · at least 5 rounds" before round 5, and "Round 13 · could end any round now" from round 5 on. (Wording changed 16 Dec after "1 in 10" was misread as "round 1 of 10".) The cap of 30 is not shown, because a known last round changes the game.
 
 ### 3.2 Each round
 
@@ -123,7 +123,7 @@ Reclassify every round. Hard always plays this personality (01-app-wide.md, 3.2)
 | People usually | Round 1: "About half of people cooperate in the first round." After mutual cooperation: "Most people keep cooperating after a round where both cooperated." After the AI defected: "Many people hit back once, then try cooperating again." |
 | So far this opponent has | "cooperated in {c} of {n} rounds" plus, if true, "and copied your last move every time" or "and never cooperated after you defected" |
 
-Extra coach line from round 5: "Each round from now has a 10% chance of being the last, so on average the game still has several rounds to go."
+Extra coach line from round 5: "Each round from now has a 25% chance of being the last, so on average about 3 more rounds are left."
 
 ## 11. Debrief
 
@@ -147,7 +147,7 @@ Extra coach line from round 5: "Each round from now has a 10% chance of being th
 ## 13. Acceptance tests
 
 1. Payoff table matches section 4 for all four combinations.
-2. Over 100,000 setup draws, L is never below 5 or above 30; P(L = 5) is 0.10 ± 0.005; mean L is 13.35 ± 0.1.
+2. Over 100,000 setup draws, L is never below 5 or above 30; P(L = 5) is 0.25 ± 0.005; mean L is 8.0 ± 0.05.
 3. Tit-for-tat against the sequence C, D, D, C plays C, C, D, D.
 4. Grim trigger never cooperates after the first player defection.
 5. With Mistakes On, over 100,000 simulated moves the flip rate is 0.05 ± 0.003; with Mistakes Off it is exactly 0.

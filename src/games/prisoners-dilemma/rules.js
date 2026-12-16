@@ -9,7 +9,7 @@ export const PAYOFF = {
 };
 export const MIN_ROUNDS = 5;
 export const MAX_ROUNDS = 30;
-export const END_CHANCE = 0.1;
+export const END_CHANCE = 0.25;
 export const FLIP_CHANCE = 0.05;
 
 /** Points for (you, AI) given executed moves. */

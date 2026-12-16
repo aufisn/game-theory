@@ -306,4 +306,5 @@ test('prisoner\'s dilemma header says the game has no fixed length', async () =>
   const { startGame } = await import('../src/app/engine.js');
   const rec = startGame(pd, { seed: 1, difficulty: 'normal', mode: 'win' });
   assert.ok(!/1 in 10/.test(pd.board(rec.state)) && /No fixed number of rounds/.test(pd.board(rec.state)));
+  assert.ok(/25% chance/.test(pd.board(rec.state)) && !/10% chance/.test(pd.board(rec.state)));
 });
