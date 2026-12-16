@@ -222,7 +222,7 @@ h1:focus { outline: none; }
   width: 100%; aspect-ratio: 1 / 1; text-align: left; display: flex; flex-direction: column; gap: var(--s2);
   /* Each game gets a soft tint of its own hue (set inline as --hue). */
   --tile-bg: hsl(var(--hue, 215) 60% 95%); --tile-line: hsl(var(--hue, 215) 35% 84%);
-  --tile-ink: hsl(var(--hue, 215) 45% 38%); --tile-cell: rgba(255, 255, 255, 0.62);
+  --tile-ink: hsl(var(--hue, 215) 45% 38%); --tile-cell: rgba(255, 255, 255, 0.5);
   background: var(--tile-bg); color: var(--text); border: 1px solid var(--tile-line); border-radius: var(--r-lg);
   padding: var(--s4); font: inherit; cursor: pointer; min-height: var(--tap); box-shadow: var(--shadow-1);
   transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
@@ -230,20 +230,21 @@ h1:focus { outline: none; }
 .tile:active { transform: scale(0.99); }
 /* The drawing sits behind the text, faint enough not to fight with it. */
 .tile-art {
-  position: absolute; z-index: -1; right: 5%; top: 22%; width: 54%; height: auto;
-  color: var(--tile-ink); opacity: 0.16; pointer-events: none;
+  position: absolute; z-index: -1; left: 50%; top: 50%; width: 112%; height: auto;
+  transform: translate(-50%, -50%); stroke-width: 3;
+  color: var(--tile-ink); opacity: 0.13; pointer-events: none;
 }
 :root[data-theme='dark'] .tile {
   --tile-bg: hsl(var(--hue, 215) 28% 15%); --tile-line: hsl(var(--hue, 215) 26% 25%);
-  --tile-ink: hsl(var(--hue, 215) 65% 74%); --tile-cell: rgba(0, 0, 0, 0.22);
+  --tile-ink: hsl(var(--hue, 215) 65% 74%); --tile-cell: rgba(0, 0, 0, 0.16);
 }
-:root[data-theme='dark'] .tile-art { opacity: 0.2; }
+:root[data-theme='dark'] .tile-art { opacity: 0.17; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .tile {
     --tile-bg: hsl(var(--hue, 215) 28% 15%); --tile-line: hsl(var(--hue, 215) 26% 25%);
-    --tile-ink: hsl(var(--hue, 215) 65% 74%); --tile-cell: rgba(0, 0, 0, 0.22);
+    --tile-ink: hsl(var(--hue, 215) 65% 74%); --tile-cell: rgba(0, 0, 0, 0.16);
   }
-  :root:not([data-theme='light']) .tile-art { opacity: 0.2; }
+  :root:not([data-theme='light']) .tile-art { opacity: 0.17; }
 }
 .tile-head { display: grid; grid-template-columns: 40px 1fr auto; gap: var(--s3); align-items: center; }
 .tile-num {

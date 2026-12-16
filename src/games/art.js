@@ -54,9 +54,19 @@ export const ART = {
     <path d="M100 150v10"/>`,
 };
 
+// Vertical nudges that bring each drawing's middle to the middle of the
+// 200x200 box, so it sits centred in the card.
+const NUDGE_Y = {
+  'rubinstein-bargaining': 10,
+  chicken: -44,
+  'stag-hunt': -10,
+  commons: -30,
+  hotelling: -26,
+};
+
 /** The drawing for a game as an SVG string, or '' if it has none. */
 export function artSvg(id, cls = 'tile-art') {
   const a = ART[id];
   if (!a) return '';
-  return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${a}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${NUDGE_Y[id] ? `<g transform="translate(0 ${NUDGE_Y[id]})">${a}</g>` : a}</svg>`;
 }
