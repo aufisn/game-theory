@@ -37,7 +37,7 @@ test('every game has its own soft card drawing', () => {
 });
 
 test('home card text', () => {
-  assert.equal(S.home.finished(1, '14 Dec'), '1 game played, last 14 Dec');
-  assert.equal(S.home.finished(3, ''), '3 games played');
+  assert.equal(S.home.finished(1, '14 Dec'), '1 game, last 14 Dec');
+  assert.equal(S.home.finished(3, ''), '3 games');
   assert.equal(S.home.level.none, 'Best');
 });

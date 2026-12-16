@@ -227,7 +227,7 @@ h1:focus { outline: none; }
 .tile:active { transform: scale(0.99); }
 /* The drawing sits behind the text, faint enough not to fight with it. */
 .tile-art {
-  position: absolute; z-index: -1; right: -6%; top: 26%; width: 64%; height: auto;
+  position: absolute; z-index: -1; right: 5%; top: 22%; width: 54%; height: auto;
   color: var(--accent); opacity: 0.11; pointer-events: none;
 }
 :root[data-theme='dark'] .tile-art { opacity: 0.17; }

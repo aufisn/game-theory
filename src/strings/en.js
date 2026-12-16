@@ -25,7 +25,7 @@ export default {
     bestRating: 'Best rating',
     level: { easy: 'Easy', normal: 'Normal', hard: 'Hard', none: 'Best' },
     coachedOnly: 'coached',
-    finished: (n, last) => `${n} game${n === 1 ? '' : 's'} played${last ? `, last ${last}` : ''}`,
+    finished: (n, last) => `${n} game${n === 1 ? '' : 's'}${last ? `, last ${last}` : ''}`,
     progress: 'Progress',
     settings: 'Settings',
     update: 'An update is ready',
