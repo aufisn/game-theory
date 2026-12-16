@@ -173,7 +173,7 @@ export function renderPlay(app) {
     </header>
     ${timer}
     <div class="panes${coach ? ' coach' : ''}">
-      <div class="main-pane"><div class="board">${boardHtml}</div>${coach ? '' : ''}${hint}${controlsHtml(game, r, d)}${coach && histHtml ? `<div class="narrow-only">${histHtml}</div>` : ''}</div>
+      <div class="main-pane"><div class="board">${boardHtml}</div>${hint}${controlsHtml(game, r, d)}</div>
       ${side}
     </div>
     <div id="confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden></div>
