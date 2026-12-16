@@ -125,7 +125,7 @@ export const EQUILIBRIA = {
     return {
       what: 'Stag hunt has two Nash equilibria in plain moves: both hunt stag (4 each, the better one) and both hunt hare (3 each, the safe one). There is also a mixed one. Neither side gains by switching alone from either, so which one you land on comes down to trust.',
       yours: `You hunted stag in ${stag} of ${rs.length} rounds. You and the AI landed on an equilibrium in ${ss + hh} rounds: ${ss} on stag and ${hh} on hare.`,
-      bench: 'always hunting hare, the safe equilibrium',
+      bench: 'always hunting hare (the safe equilibrium)',
     };
   },
 

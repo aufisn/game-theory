@@ -82,7 +82,7 @@ The human-like and trusting probabilities are starting values to tune.
 - **Turning point rule:** the first round where one player chose stag and the other hare. If none, round 1.
 - **The lesson:** "Nobody gains by cheating here; the risk is being let down. When trust is uncertain, both sides drift to the safe, worse outcome. Signals of commitment and a history of showing up are what move a group to the better one."
 - **Example:** "A group of neighbours agrees to clean up a shared park on Saturday. If enough show up, the job is quick and the park is lovely; if you go alone, you waste your morning. Many stay home unless they're sure the others will come."
-- **Nash equilibrium:** "Stag hunt has two Nash equilibria in plain moves: both hunt stag (4 each, the better one) and both hunt hare (3 each, the safe one). There is also a mixed one. Neither side gains by switching alone from either, so which one you land on comes down to trust." Then how the player compared with it, and the score of always hunting hare, the safe equilibrium against the same opponent (01-app-wide.md, section 5).
+- **Nash equilibrium:** "Stag hunt has two Nash equilibria in plain moves: both hunt stag (4 each, the better one) and both hunt hare (3 each, the safe one). There is also a mixed one. Neither side gains by switching alone from either, so which one you land on comes down to trust." Then how the player compared with it, and the score of always hunting hare (the safe equilibrium) against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

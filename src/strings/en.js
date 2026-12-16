@@ -118,7 +118,7 @@ export default {
     turning: 'The turning point',
     equilibrium: 'Nash equilibrium',
     eqCompare: (bench, t, y, d) => {
-      const base = `Playing ${bench} against this same opponent would have scored about ${t}. You scored ${y}`;
+      const base = `The textbook equilibrium play here, ${bench}, would have scored about ${t} against this same opponent. You scored ${y}`;
       if (Math.abs(d) < 0.5) return `${base}, about the same.`;
       return `${base}, ${Math.round(Math.abs(d) * 10) / 10} ${d > 0 ? 'more' : 'fewer'}.`;
     },

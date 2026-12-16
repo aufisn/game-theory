@@ -75,7 +75,7 @@ test('hotelling counts the middle in phase 1 and equilibrium prices in phase 2',
 
 test('score comparison line: more, fewer, about the same', () => {
   const f = S.debrief.eqCompare;
-  assert.equal(f('always defecting', '9', '14', 5), 'Playing always defecting against this same opponent would have scored about 9. You scored 14, 5 more.');
+  assert.equal(f('always defecting', '9', '14', 5), 'The textbook equilibrium play here, always defecting, would have scored about 9 against this same opponent. You scored 14, 5 more.');
   assert.match(f('x', '20', '12.5', -7.5), /You scored 12.5, 7.5 fewer\.$/);
   assert.match(f('x', '10', '10.2', 0.2), /about the same\.$/);
 });
