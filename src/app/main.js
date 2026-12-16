@@ -221,7 +221,7 @@ function renderHome() {
         .join('');
       const meta = ts.finished ? `<span class="tile-played">${esc(S.home.finished(ts.finished, shortDate(ts.last)))}</span>` : '';
       return `<li><button type="button" class="tile" style="--hue: ${HUE[g.id] ?? 215}" data-action="choose" data-game="${g.id}">${artSvg(g.id)}
-        <span class="tile-head"><span class="tile-num">${GAME_ORDER.indexOf(g.id) + 1}</span><span class="tile-title">${esc(g.title)}</span>${icon('chev', 'tile-chev')}</span>
+        <span class="tile-head"><span class="tile-title">${esc(g.title)}</span></span>
         <span class="tile-lesson">${esc(g.tile)}</span>
         <span class="tile-foot"><span class="tile-cap">${esc(S.home.bestRating)}</span><span class="tile-levels${g.noDifficulty ? ' one' : ''}">${levels}</span>
         <span class="tile-meta"><span class="badge status-${st}">${esc(S.status[st])}</span>${meta}</span></span></button></li>`;
