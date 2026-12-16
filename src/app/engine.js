@@ -218,6 +218,19 @@ export function rating(points, bm) {
   return Math.max(0, Math.min(100, Math.round(r * 100)));
 }
 
+/**
+ * True when the textbook equilibrium play scores clearly below the best
+ * standard strategy against this opponent (01-app-wide.md, 5.3): this fixed
+ * opponent doesn't play its equilibrium part, so the equilibrium isn't the
+ * best reply to it, and the debrief says why its score is low.
+ */
+export function eqLow(t, bm, hasRating, personality) {
+  if (personality === 'textbook') return false; // Easy plays its equilibrium part, so a low score there has another cause
+  if (!hasRating || !bm || !bm.seats || typeof t !== 'number' || typeof bm.best !== 'number') return false;
+  const range = bm.best - bm.worst;
+  return bm.best - t >= Math.max(0.5, 0.2 * range);
+}
+
 /** Grade band for a rating (8.4). */
 export function grade(r) {
   if (r === null || r === undefined) return null;

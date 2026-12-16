@@ -4,7 +4,7 @@ import { esc, fmt, tpl } from '../lib/util.js';
 import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
 import { byId } from './registry.js';
 import { EQUILIBRIA, DEFINITION } from '../games/equilibria.js';
-import { commitHuman, benchmarks, toHistory, decision } from './engine.js';
+import { commitHuman, benchmarks, toHistory, decision, eqLow } from './engine.js';
 import { $, $$, dialog, setScreen, announce, dialogOpen, onDialogChange, icon } from './ui.js';
 import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, INTRO_TIMING, confirmOn, confirmHtml } from './reveal.js';
 import { go, save, setInProgress, addHistory, confirmQuit, findHistory, abandonInProgress } from './main.js';
@@ -561,7 +561,8 @@ export function eqHtml(e, game, bm, hasRating, youPts) {
   const D = S.debrief;
   const q = fn(e.state);
   const t = bm ? (hasRating && bm.seats ? bm.seats.textbook : bm.textbook) : null;
-  const cmp = typeof t === 'number' && typeof youPts === 'number' ? `<p>${esc(D.eqCompare(q.bench, fmt(t), fmt(youPts), youPts - t))}</p>` : '';
+  const why = eqLow(t, bm, hasRating, e.personality) ? q.low || D.eqLowWhy : '';
+  const cmp = typeof t === 'number' && typeof youPts === 'number' ? `<p>${esc(D.eqCompare(q.bench, fmt(t), fmt(youPts), youPts - t, why))}</p>` : '';
   return `<section class="db-part db-eq" aria-labelledby="db-eq"><h2 id="db-eq">${esc(D.equilibrium)}</h2>
     <p class="muted small">${esc(DEFINITION)}</p><p>${esc(q.what)}</p><p>${esc(q.yours)}</p>${cmp}</section>`;
 }

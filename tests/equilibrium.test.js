@@ -92,3 +92,29 @@ test('equilibrium never appears on the confirm sheet', async () => {
     assert.ok(!/equilibri/i.test(JSON.stringify(pv)), id);
   }
 });
+
+test('a low equilibrium score gets a reason when this opponent does not play its part', async () => {
+  const { eqLow } = await import('../src/app/engine.js');
+  const bm = { best: 40, worst: 0, seats: { textbook: 0 } };
+  assert.equal(eqLow(0, bm, true), true);
+  assert.equal(eqLow(38, bm, true), false, 'close to the best: no reason');
+  assert.equal(eqLow(0, bm, false), false, 'no rating: no reason');
+  assert.equal(eqLow(0, bm, true, 'textbook'), false, 'Easy textbook opponent: no reason');
+  const f = S.debrief.eqCompare;
+  const bq = EQUILIBRIA['rubinstein-bargaining']({ opener: 'ai', costs: { human: 0.1, ai: 0.2 }, rounds: [] });
+  assert.equal(f(bq.bench, '0', '0', 0, bq.low), "The textbook equilibrium play here, the equilibrium split, would have scored about 0 against this same opponent, because it turns down the textbook offer, so the equilibrium isn't the best reply to it. You scored 0, about the same.");
+  assert.match(f('taking 20 every season', '5', '12', 7, S.debrief.eqLowWhy), /because it doesn't play its own equilibrium part, so the equilibrium isn't the best reply to it\. You scored 12, 7 more\.$/);
+  assert.doesNotMatch(f('x', '10', '10', 0, ''), /because/);
+});
+
+test('bargaining on Normal: the hardliner makes the equilibrium split score low', async () => {
+  const g = (await import('../src/games/rubinstein-bargaining/index.js')).default;
+  const { benchmarks, eqLow } = await import('../src/app/engine.js');
+  let low = 0;
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const rec = start(g, { difficulty: 'normal', seed });
+    const bm = benchmarks(g, rec, 20);
+    if (eqLow(bm.seats.textbook, bm, true)) low++;
+  }
+  assert.ok(low >= 1, 'at least one Normal bargaining deal flags the low equilibrium score');
+});

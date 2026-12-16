@@ -4,6 +4,8 @@
 //   yours: how the player's moves compared with it,
 //   bench: a short name for the textbook equilibrium play, used in the line that
 //          compares the player's score with that play against the same opponent.
+//   low:   optional reason, used when that play scores low against this opponent
+//          ("it turns down the textbook offer"); otherwise a general reason is used.
 // Shown only in the debrief, never during play or on the confirm sheet.
 import { keepTable, PIE } from './rubinstein-bargaining/rules.js';
 import { equilibria as priceEquilibria } from './hotelling/calc.js';
@@ -49,7 +51,7 @@ export const EQUILIBRIA = {
         ? `The deal was struck at offer 1, with you getting ${share} of 100.`
         : `The deal was struck at offer ${deal.n}, with you getting ${share} of 100, after ${plural(deal.n - 1, 'rejected offer')} had shrunk what each point was worth.`;
     }
-    return { what: `Both sides agreeing straight away is the Nash equilibrium of this game. ${what}`, yours, bench: 'the equilibrium split' };
+    return { what: `Both sides agreeing straight away is the Nash equilibrium of this game. ${what}`, yours, bench: 'the equilibrium split', low: 'it turns down the textbook offer' };
   },
 
   ultimatum: (state) => {
@@ -65,6 +67,7 @@ export const EQUILIBRIA = {
       what: 'Textbook theory says a responder should accept any offer above 0, because something beats nothing. Knowing that, the proposer\'s equilibrium offer is the smallest one, 1, and in the dictator round it is to give 0. Real responders often refuse low offers, which is why the textbook offer can backfire.',
       yours: yours.trim(),
       bench: 'offering 1 and accepting any offer above 0',
+      low: 'it turns down offers as low as the textbook one',
     };
   },
 

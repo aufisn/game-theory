@@ -117,8 +117,10 @@ export default {
     opponent: 'The opponent',
     turning: 'The turning point',
     equilibrium: 'Nash equilibrium',
-    eqCompare: (bench, t, y, d) => {
-      const base = `The textbook equilibrium play here, ${bench}, would have scored about ${t} against this same opponent. You scored ${y}`;
+    eqLowWhy: "it doesn't play its own equilibrium part",
+    eqCompare: (bench, t, y, d, why) => {
+      const reason = why ? `, because ${why}, so the equilibrium isn't the best reply to it` : '';
+      const base = `The textbook equilibrium play here, ${bench}, would have scored about ${t} against this same opponent${reason}. You scored ${y}`;
       if (Math.abs(d) < 0.5) return `${base}, about the same.`;
       return `${base}, ${Math.round(Math.abs(d) * 10) / 10} ${d > 0 ? 'more' : 'fewer'}.`;
     },
