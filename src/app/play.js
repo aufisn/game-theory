@@ -339,7 +339,7 @@ async function playIntro(app, r) {
     title: S.play.yourOpponent,
     level: none ? S.play.introNoLevel : S.difficulty[r.difficulty],
     help: none ? S.play.introNoLevelHelp : S.difficultyHelp[r.difficulty],
-    skipLabel: S.play.tapToSkip,
+    skipLabel: S.play.tapToStart,
   });
   await playOverlay(html, INTRO_TIMING);
   ui.busy = false;

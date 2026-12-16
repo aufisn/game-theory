@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../src/app/registry.js';
 import { startGame, commitHuman } from '../src/app/engine.js';
-import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, TOTAL_MS, reelItems, confirmOn, confirmHtml, caseMarks, choiceLabel } from '../src/app/reveal.js';
+import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, INTRO_TIMING, TOTAL_MS, reelItems, confirmOn, confirmHtml, caseMarks, choiceLabel } from '../src/app/reveal.js';
 
 test('animations follow the setting and reduce motion', () => {
   assert.equal(animationsOn({ animations: 'full', reduceMotion: 'system' }, false), true);
@@ -307,4 +307,16 @@ test('prisoner\'s dilemma header says the game has no fixed length', async () =>
   const rec = startGame(pd, { seed: 1, difficulty: 'normal', mode: 'win' });
   assert.ok(!/1 in 10/.test(pd.board(rec.state)) && /No fixed number of rounds/.test(pd.board(rec.state)));
   assert.ok(/25% chance/.test(pd.board(rec.state)) && !/10% chance/.test(pd.board(rec.state)));
+});
+
+test('the opening card waits for a tap instead of closing by itself', async () => {
+  assert.equal(INTRO_TIMING.hold, Infinity);
+  const sig = skipSignal();
+  let ended = false;
+  const wait = sleepWithSkip(Infinity, sig).then(() => { ended = true; });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(ended, false, 'still waiting with no tap');
+  sig.skip();
+  await wait;
+  assert.equal(ended, true);
 });

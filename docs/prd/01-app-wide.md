@@ -111,7 +111,7 @@ The reel cycles through the options in order, lands on the AI's real move after 
 
 What each game reveals: the move or message in the matrix games and the commons; the commit, then swerve or straight, in chicken; accept or reject and the AI's next offer in the ultimatum and bargaining games; the AI's bid or pass in the dollar auction; the owner's answer in the winner's curse; spots and prices in Hotelling. A step with no AI action (for example your reply to the AI's offer that ends the game) shows no reveal.
 
-When a game starts, a short card (about 1.7 seconds) turns over to show "Your opponent" with the difficulty level and its one-line description. It never shows the opponent's name or rule, which stay hidden until the debrief (section 4.3 for Coach me).
+When a game starts, a card turns over to show "Your opponent" with the difficulty level and its one-line description, and stays up until the player taps or presses a key ("Tap to start"), so there is time to read it. It used to close by itself after about 1.7 seconds, too fast to read (his words 16 Dec: "too fast that I was never able to read what's in it"). It never shows the opponent's name or rule, which stay hidden until the debrief (section 4.3 for Coach me).
 
 Tapping anywhere, or Enter, Space or Escape, skips straight to the final state. Taps during the reveal are never read as a move for the next round. The turn timer starts after the opening card. With Animations Off, or reduce motion on (the app setting or the phone's), there is no overlay: the result shows at once. The delay is the same whatever the AI chose (3.1, rule 4). CSS transitions and keyframes only, no libraries.
 

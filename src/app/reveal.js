@@ -77,7 +77,8 @@ export function sleepWithSkip(ms, signal) {
       signal.waiters.delete(done);
       res();
     };
-    const t = setTimeout(done, ms);
+    // An endless wait (Infinity) ends only on a tap or key.
+    const t = Number.isFinite(ms) ? setTimeout(done, ms) : null;
     signal.waiters.add(done);
   });
 }
@@ -143,7 +144,8 @@ export function introHtml({ title, level, help, skipLabel = 'Tap to skip' }) {
   </div>`;
 }
 
-export const INTRO_TIMING = { think: 450, flip: 350, hold: 900 };
+// The opening card stays up until the player taps, so there is time to read it (his ask, 16 Dec).
+export const INTRO_TIMING = { think: 450, flip: 350, hold: Infinity };
 
 /**
  * Best and worst case of the chosen move, by the player's own points, among the rows the sheet lists.

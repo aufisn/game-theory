@@ -86,6 +86,7 @@ export default {
     history: 'Rounds so far',
     revealing: 'Revealing…',
     tapToSkip: 'Tap to skip',
+    tapToStart: 'Tap to start',
     deciding: 'is deciding',
     lockedIn: 'Locked in',
     confirmKicker: 'Before you commit',
