@@ -438,6 +438,11 @@ h1:focus { outline: none; }
 .cf-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); }
 .cf-row + .cf-row { border-top: 1px solid var(--border); }
 .cf-when { font-weight: 600; color: var(--text); }
+.cf-tag { display: block; width: fit-content; margin-bottom: 4px; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.cf-best { box-shadow: inset 3px 0 0 var(--good); }
+.cf-best .cf-tag { background: var(--good-bg); color: var(--good); }
+.cf-worst { box-shadow: inset 3px 0 0 var(--bad); }
+.cf-worst .cf-tag { background: var(--bad-bg); color: var(--bad); }
 .cf-pay { display: inline-flex; gap: var(--s2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cf-pay span { padding: 3px 9px; border-radius: var(--r-pill); background: var(--surface-2); font-size: var(--fs-sm); font-weight: 650; color: var(--text-2); }
 .cf-pay .cf-you { background: var(--accent-soft); color: var(--accent); }

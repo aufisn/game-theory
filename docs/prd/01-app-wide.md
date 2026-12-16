@@ -120,12 +120,13 @@ With Confirm each move on (section 17, the default), choosing a move does not co
 
 Rules:
 
-1. The sheet shows outcomes of the chosen move only. It never says which move is better, never ranks or colours rows as good or bad, and never names the opponent's personality. Any wording such as best, should, safer or recommend is a defect. It is a reminder of the rules, not a hint, so Play to win stays a test.
-2. Rows cover each reply the AI can make at this step, or a few representative ones where the AI can pick any number (for example the AI taking 5, 10 or 20 fish).
-3. Confirm commits in one tap and is focused, so Enter also commits. Change, tapping outside the sheet or Escape closes it with the choice kept, so the player can pick again.
-4. Steps with nothing to weigh (sending a message in the commons) commit straight away with no sheet.
-5. The turn timer keeps running while the sheet is open. If time runs out, the sheet closes and the timeout move is played (section 18).
-6. With Confirm each move off, the first tap commits, as before.
+1. The sheet shows outcomes of the chosen move only. It never says which move is better, never compares the chosen move with another move, and never names the opponent's personality. Any wording such as best move, should, safer or recommend is a defect. It is a reminder of the rules, not a hint, so Play to win stays a test.
+2. Among the rows of the chosen move that give the player's own points as a number, the highest is marked "Best case" (green tag and left edge) and the lowest "Worst case" (red). Ties are all marked. With fewer than two such rows nothing is marked. When the player's points are the same in every row, the sheet says so; if the rows also give what is left for later (the commons' fish stock for next season), the cases are marked by that instead, and the sheet says it did. Rows whose outcome depends on later choices stay unmarked text, except a stated floor such as "No deal by the last offer: 0" or "The AI raises and you stop there".
+3. Rows cover each reply the AI can make at this step, or a few representative ones where the AI can pick any number (for example the AI taking 5, 10 or 20 fish).
+4. Confirm commits in one tap and is focused, so Enter also commits. Change, tapping outside the sheet or Escape closes it with the choice kept, so the player can pick again.
+5. Steps with nothing to weigh (sending a message in the commons) commit straight away with no sheet.
+6. The turn timer keeps running while the sheet is open. If time runs out, the sheet closes and the timeout move is played (section 18).
+7. With Confirm each move off, the first tap commits, as before.
 
 ## 4. Coach me mode
 
@@ -486,7 +487,7 @@ export default {
 10. Each difficulty draws only its own category; for every opponent, the best standard strategy scores clearly above the worst, so your choices move the rating.
 11. Personalities the game file lists as deterministic give the same result for the same play whatever the seed.
 12. reveal(before, after) is null when nothing changed and names the AI's move only from settled records after the commit.
-13. preview(state, move) never changes the state, gives every row a number or a sentence, and contains no advice words (best, should, recommend, better, worse, optimal, safest, wise).
+13. preview(state, move) never changes the state, gives every row a number or a sentence, and contains no advice words (best, should, recommend, better, worse, optimal, safest, wise). Across a game, some sheet marks both a best and a worst case.
 9. The game file's own acceptance tests.
 
 ### 20.5 App acceptance criteria

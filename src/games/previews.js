@@ -72,7 +72,7 @@ function commons(state, v) {
   const rows = [5, 10, 20].map((a) => {
     const [ch, ca] = catchFrom(state.stock, t, a);
     const next = regrow(state.stock - ch - ca);
-    return { when: `The AI takes ${a}`, you: ch, ai: ca, after: next <= COLLAPSE_AT ? 'Stock collapses' : `Stock next season ${next}` };
+    return { when: `The AI takes ${a}`, you: ch, ai: ca, later: next <= COLLAPSE_AT ? 0 : next, after: next <= COLLAPSE_AT ? 'Stock collapses' : `Stock next season ${next}` };
   });
   return { title: `If you take ${t}`, rows, note: `The stock is ${state.stock}. What's left grows by a quarter, up to the limit.` };
 }
@@ -108,8 +108,9 @@ function bargaining(state, v) {
     return {
       title: `If you keep ${k}`,
       rows: [
-        { when: 'The AI accepts', text: `You keep ${k} points, worth ${payoffFor(k, c, n)} to you now. The AI gets ${BPIE - k}.` },
-        { when: 'The AI rejects', text: next },
+        { when: 'The AI accepts', you: r1(payoffFor(k, c, n)), text: `You keep ${k} points, worth ${payoffFor(k, c, n)} to you now. The AI gets ${BPIE - k}.` },
+        last ? { when: 'The AI rejects', you: 0, text: next } : { when: 'The AI rejects', text: next },
+        ...(last ? [] : [{ when: 'No deal by the last offer', you: 0, text: 'You both get 0.' }]),
       ],
     };
   }
@@ -127,7 +128,7 @@ function auction(state, v) {
   const mine = lastBid(a, 'human');
   const theirs = lastBid(a, 'ai');
   if (v === 'pass') {
-    if (!a.high) return { title: 'If you pass', rows: [{ when: 'The AI passes too', you: 0, ai: 0, after: 'Prize unsold' }, { when: 'The AI bids', text: `It wins the prize at ${STEP} or more, and you pay nothing.` }] };
+    if (!a.high) return { title: 'If you pass', rows: [{ when: 'The AI passes too', you: 0, ai: 0, after: 'Prize unsold' }, { when: 'The AI bids', you: 0, text: `It wins the prize at ${STEP} or more, and you pay nothing.` }] };
     if (a.highBy === 'ai') return { title: 'If you pass', rows: [pair(`The AI wins at ${a.high}`, [-mine, PRIZE - a.high])], note: mine ? `You still pay your last bid of ${mine}.` : null };
     return null;
   }
@@ -136,7 +137,7 @@ function auction(state, v) {
     title: `If you bid ${b}`,
     rows: [
       pair('The AI passes: you win', [PRIZE - b, -theirs]),
-      { when: 'The AI raises', text: `The high bid goes to at least ${b + STEP}. If you stop then, you pay ${b} for nothing.` },
+      { when: 'The AI raises and you stop there', you: -b, text: `The high bid goes to at least ${b + STEP}, and you pay your ${b} for nothing.` },
     ],
   };
 }
@@ -146,9 +147,11 @@ function winners(state, v) {
   return {
     title: `If you offer ${x}`,
     rows: [
-      { when: `The owner accepts (value ${x} or less)`, text: `You score ${MULT} × value − ${x}: from ${r1(-x)} to ${r1(MULT * x - x)}.` },
-      { when: `The owner rejects (value above ${x})`, text: 'No deal: you score 0.' },
+      { when: `The owner accepts, value ${x}`, you: r1(MULT * x - x) },
+      { when: 'The owner accepts, value 0', you: r1(-x) },
+      { when: `The owner rejects (value above ${x})`, you: 0, text: 'No deal.' },
     ],
+    note: `The owner accepts only when the value is ${x} or less. If it does, you score ${MULT} × value − ${x}.`,
   };
 }
 

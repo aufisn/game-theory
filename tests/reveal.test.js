@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../src/app/registry.js';
 import { startGame, commitHuman } from '../src/app/engine.js';
-import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, TOTAL_MS, reelItems, confirmOn, confirmHtml } from '../src/app/reveal.js';
+import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, TOTAL_MS, reelItems, confirmOn, confirmHtml, caseMarks } from '../src/app/reveal.js';
 
 test('animations follow the setting and reduce motion', () => {
   assert.equal(animationsOn({ animations: 'full', reduceMotion: 'system' }, false), true);
@@ -186,3 +186,43 @@ test('the reel moves onto the AI move from a different row', () => {
   }
   assert.deepEqual(reelItems(['Pass'], 'Pass').slice(-2), ['Pass', 'Pass'], 'a single option can repeat');
 });
+
+test('best and worst case mark your own points for the chosen move only', () => {
+  const m = caseMarks([{ when: 'a', you: 3, ai: 3 }, { when: 'b', you: 0, ai: 5 }, { when: 'c', text: 'later' }]);
+  assert.deepEqual(m.rows, ['best', 'worst', null]);
+  assert.equal(m.same, false);
+  assert.deepEqual(caseMarks([{ when: 'a', you: 5.5 }, { when: 'b', you: 3 }, { when: 'c', you: 5.5 }]).rows, ['best', 'worst', 'best'], 'ties are all marked');
+  const same = caseMarks([{ when: 'a', you: 10 }, { when: 'b', you: 10 }]);
+  assert.equal(same.same, true);
+  assert.deepEqual(same.rows, [null, null]);
+  assert.deepEqual(caseMarks([{ when: 'a', you: 1 }]).rows, [null], 'one outcome has nothing to compare');
+  const stock = caseMarks([{ when: 'a', you: 10, later: 100 }, { when: 'b', you: 10, later: 87 }, { when: 'c', you: 10, later: 0 }]);
+  assert.deepEqual(stock.rows, ['best', null, 'worst']);
+  assert.equal(stock.byLater, true);
+  const html = confirmHtml({ title: 'If you defect', rows: [{ when: 'x', you: 5, ai: 0 }, { when: 'y', you: 1, ai: 1 }] });
+  assert.ok(html.includes('cf-row cf-best') && html.includes('Best case'));
+  assert.ok(html.includes('cf-row cf-worst') && html.includes('Worst case'));
+  assert.ok(confirmHtml({ title: 't', rows: [{ when: 'x', you: 10 }, { when: 'y', you: 10 }] }).includes('the same whatever'));
+});
+
+for (const game of GAMES) {
+  test(`${game.id}: some confirm sheet marks a best and a worst case`, () => {
+    let marked = 0;
+    for (const seed of [3, 11, 27]) {
+      let rec = startGame(game, { seed, difficulty: game.noDifficulty ? 'none' : 'normal', mode: 'win' });
+      for (let guard = 0; guard < 200 && !game.isOver(rec.state); guard++) {
+        const d = game.currentDecision(rec.state);
+        const inp = d.input || {};
+        const vals = inp.options && inp.options.length ? inp.options.map((o) => o.value) : [humanMove(d)];
+        for (const val of vals) {
+          const v = game.validate(rec.state, val);
+          if (!v.ok) continue;
+          const pv = game.preview(rec.state, v.value);
+          if (pv && caseMarks(pv.rows).rows.includes('best') && caseMarks(pv.rows).rows.includes('worst')) marked++;
+        }
+        rec = commitHuman(game, rec, humanMove(d));
+      }
+    }
+    assert.ok(marked > 0);
+  });
+}

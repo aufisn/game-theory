@@ -132,6 +132,37 @@ export function introHtml({ title, level, help, skipLabel = 'Tap to skip' }) {
 
 export const INTRO_TIMING = { think: 450, flip: 350, hold: 900 };
 
+/**
+ * Best and worst case of the chosen move, by the player's own points, among the rows the sheet lists.
+ * It compares outcomes of this one move only, never one move with another.
+ */
+export function caseMarks(rows) {
+  const out = { rows: rows.map(() => null), same: false, byLater: false };
+  const rank = (key) => {
+    const vals = rows.map((r) => (r && Number.isFinite(r[key]) ? r[key] : null));
+    const nums = vals.filter((v) => v !== null);
+    if (nums.length < 2) return null;
+    const hi = Math.max(...nums);
+    const lo = Math.min(...nums);
+    if (hi === lo) return 'same';
+    return vals.map((v) => (v === hi ? 'best' : v === lo ? 'worst' : null));
+  };
+  const now = rank('you');
+  if (now === null) return out;
+  if (now !== 'same') {
+    out.rows = now;
+    return out;
+  }
+  out.same = true;
+  // Same points now, but what's left for later differs (the commons' fish stock): rank by that.
+  const later = rank('later');
+  if (Array.isArray(later)) {
+    out.rows = later;
+    out.byLater = true;
+  }
+  return out;
+}
+
 /** Confirm step (01-app-wide 3.4): on unless the player switched it off. */
 export function confirmOn(settings) {
   return !(settings && settings.confirmMoves === 'off');
@@ -146,21 +177,25 @@ const num = (n) => {
  * The confirm sheet: what the chosen move could lead to against each AI response.
  * It lists outcomes only, never which move is better, so it can't stand in for a hint.
  */
-export function confirmHtml(pv, { kicker = 'Before you commit', youLabel = 'You', aiLabel = 'AI', back = 'Change', ok = 'Confirm' } = {}) {
+export function confirmHtml(pv, { kicker = 'Before you commit', youLabel = 'You', aiLabel = 'AI', back = 'Change', ok = 'Confirm', bestLabel = 'Best case', worstLabel = 'Worst case', sameLabel = 'Your points are the same whatever the AI does.', laterLabel = 'Your points this season are the same whatever the AI does, so the cases are marked by the stock left for next season.' } = {}) {
   if (!pv || !Array.isArray(pv.rows) || !pv.rows.length) return '';
+  const marks = caseMarks(pv.rows);
   const rows = pv.rows
-    .map((r) => {
+    .map((r, i) => {
+      const m = marks.rows[i];
+      const tag = m ? `<span class="cf-tag">${escHtml(m === 'best' ? bestLabel : worstLabel)}</span>` : '';
       const pay =
         r.you != null || r.ai != null
           ? `<span class="cf-pay">${r.you != null ? `<span class="cf-you">${escHtml(youLabel)} ${num(r.you)}</span>` : ''}${r.ai != null ? `<span>${escHtml(aiLabel)} ${num(r.ai)}</span>` : ''}</span>`
           : '';
-      return `<li class="cf-row"><span class="cf-when">${escHtml(r.when)}</span>${pay}${r.text ? `<span class="cf-text">${escHtml(r.text)}</span>` : ''}${r.after ? `<span class="cf-after">${escHtml(r.after)}</span>` : ''}</li>`;
+      return `<li class="cf-row${m ? ` cf-${m}` : ''}"><span class="cf-when">${tag}${escHtml(r.when)}</span>${pay}${r.text ? `<span class="cf-text">${escHtml(r.text)}</span>` : ''}${r.after ? `<span class="cf-after">${escHtml(r.after)}</span>` : ''}</li>`;
     })
     .join('');
   return `<div class="cf" role="document">
     <p class="cf-kicker">${escHtml(kicker)}</p>
     <h2 id="cf-title">${escHtml(pv.title)}</h2>
     <ul class="cf-rows">${rows}</ul>
+    ${marks.same ? `<p class="cf-note">${escHtml(marks.byLater ? laterLabel : sameLabel)}</p>` : ''}
     ${pv.note ? `<p class="cf-note">${escHtml(pv.note)}</p>` : ''}
     <div class="cf-actions"><button type="button" class="btn" data-cf="back">${escHtml(back)}</button><button type="button" class="btn primary" data-cf="ok">${escHtml(ok)}</button></div>
   </div>`;

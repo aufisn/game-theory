@@ -379,7 +379,7 @@ function requestCommit(app, game, value) {
       pv = null;
     }
   }
-  const html = pv ? confirmHtml(pv, { kicker: S.play.confirmKicker, youLabel: S.play.you, aiLabel: S.play.ai, back: S.play.confirmBack, ok: S.play.confirmOk }) : '';
+  const html = pv ? confirmHtml(pv, { kicker: S.play.confirmKicker, youLabel: S.play.you, aiLabel: S.play.ai, back: S.play.confirmBack, ok: S.play.confirmOk, bestLabel: S.play.bestCase, worstLabel: S.play.worstCase, sameLabel: S.play.sameCase, laterLabel: S.play.laterCase }) : '';
   const el = $('#confirm');
   if (!html || !el) return doCommit(app, game, value, false);
   closeConfirm();
