@@ -104,10 +104,12 @@ test('labels are escaped and the opening card shows the level only', () => {
 });
 
 test('the reel is long enough to spin and lands on the AI move', () => {
-  const items = reelItems(['Cooperate', 'Defect'], 'Defect');
-  assert.ok(items.length >= 14);
-  assert.equal(items[items.length - 1], 'Defect');
-  assert.deepEqual(reelItems([], 'Pass').slice(-1), ['Pass']);
+  const { items, land } = reelItems(['Cooperate', 'Defect'], 'Defect');
+  assert.ok(land >= 13);
+  assert.equal(items[land], 'Defect');
+  assert.equal(items.length, land + 3, 'two rows follow the move for the overshoot');
+  const none = reelItems([], 'Pass');
+  assert.equal(none.items[none.land], 'Pass');
   const html = revealHtml({ you: 'Cooperate', ai: 'Defect', aiName: 'AI', options: ['Cooperate', 'Defect'], then: null, gain: [0, 5] }, { lockedIn: 'Locked in' });
   assert.ok(html.includes('Locked in'));
   assert.ok(/--land:\d+/.test(html));
@@ -180,11 +182,32 @@ test('commons: no preview for the message step', () => {
 
 test('the reel moves onto the AI move from a different row', () => {
   for (const final of ['Cooperate', 'Defect']) {
-    const items = reelItems(['Cooperate', 'Defect'], final);
-    assert.notEqual(items[items.length - 2], final);
-    assert.ok(items.length >= 14);
+    const { items, land } = reelItems(['Cooperate', 'Defect'], final);
+    assert.notEqual(items[land - 1], final, 'the row before differs');
+    assert.notEqual(items[land + 1], final, 'the reel overshoots onto a different choice');
+    assert.ok(land >= 13);
   }
-  assert.deepEqual(reelItems(['Pass'], 'Pass').slice(-2), ['Pass', 'Pass'], 'a single option can repeat');
+  const one = reelItems(['Pass'], 'Pass');
+  assert.equal(one.items[one.land], 'Pass', 'a single option can repeat');
+});
+
+test('slot reel: neighbours of the landing are the next values in order', () => {
+  const opts = ['Pass', 'Bid 5', 'Bid 10', 'Bid 15', 'Bid 20'];
+  const { items, land } = reelItems(opts, 'Bid 10');
+  assert.deepEqual(items.slice(land - 1, land + 3), ['Bid 5', 'Bid 10', 'Bid 15', 'Bid 20']);
+  const odd = reelItems(['Accepts', 'Rejects'], 'Maybe');
+  assert.equal(odd.items[odd.land], 'Maybe', 'a move outside the list is still landed on');
+  const html = revealHtml({ you: 'Bid 5', ai: 'Bid 10', aiName: 'AI', options: opts, then: null, gain: null });
+  const m = html.match(/--land:(\d+)/);
+  const rows = [...html.matchAll(/class="rv-item( final)?">([^<]*)</g)];
+  assert.equal(rows[Number(m[1])][1], ' final');
+  assert.equal(rows[Number(m[1])][2], 'Bid 10');
+});
+
+test('bid and offer reels spin through values around the AI move', async () => {
+  const { around } = await import('../src/games/reveals.js');
+  assert.deepEqual(around(10, 5, 5, 200), [5, 10, 15, 20, 25]);
+  assert.deepEqual(around(200, 5, 5, 200), [185, 190, 195, 200]);
 });
 
 test('best and worst case mark your own points for the chosen move only', () => {

@@ -2,8 +2,11 @@
 // The move is already decided and saved before this runs; it only paces the display,
 // so it can never show the AI's move early, and a reload mid-reveal simply skips it.
 
-/** Timeline in ms: the reel spins and slows onto the AI's move, locks in, then the result holds. */
-export const TIMING = { think: 1150, flip: 300, hold: 700 };
+/**
+ * Timeline in ms: the reel spins like a slot machine, rocks up and down over the
+ * choices next to the AI's move, settles on it and locks in, then the result holds.
+ */
+export const TIMING = { think: 1500, flip: 250, hold: 550 };
 export const TOTAL_MS = TIMING.think + TIMING.flip + TIMING.hold;
 
 /** Animations play only when the setting is Full and neither the app nor the phone asks for reduced motion. */
@@ -83,21 +86,31 @@ const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 const tone = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero');
 
-/** The reel: the options spin past and slow down, landing on the AI's actual move last. */
+/**
+ * The reel: the options spin past in order, the AI's actual move sits at index land,
+ * and two more rows follow it so the reel can overshoot onto the next choice and
+ * rock back over the one before before it settles. The move is decided before the spin.
+ */
 export function reelItems(options, final, min = 14) {
-  const opts = options.length ? options : ['?'];
+  let opts = options.length ? [...options] : [final];
+  if (!opts.includes(final)) opts = [...opts, final];
+  const n = opts.length;
+  const k = opts.indexOf(final);
   const items = [];
-  while (items.length < min) items.push(...opts);
-  // Keep the row just before the landing different from it, so the reel visibly moves onto the move.
-  if (opts.some((o) => o !== final)) while (items.length && items[items.length - 1] === final) items.pop();
-  items.push(final);
-  return items;
+  let i = 0;
+  // Cycle through the options in order until the reel is long enough and lands on the move.
+  while (items.length < min || i % n !== (k + 1) % n) {
+    items.push(opts[i % n]);
+    i += 1;
+  }
+  const land = items.length - 1;
+  items.push(opts[(k + 1) % n], opts[(k + 2) % n]);
+  return { items, land };
 }
 
 /** The overlay's markup for a plan. The AI's card is a reel that lands on its move. */
 export function revealHtml(plan, { youLabel = 'You', skipLabel = 'Tap to skip', deciding = 'is deciding', lockedIn = 'Locked in', timing = TIMING } = {}) {
-  const items = reelItems(plan.options, plan.ai);
-  const land = items.length - 1;
+  const { items, land } = reelItems(plan.options, plan.ai);
   const strip = items.map((o, i) => `<span class="rv-item${i === land ? ' final' : ''}">${escHtml(o)}</span>`).join('');
   const gain = plan.gain
     ? `<div class="rv-gain"><span class="rv-g ${tone(plan.gain[0])}">${escHtml(youLabel)} ${escHtml(signed(plan.gain[0]))}</span><span class="rv-g ${tone(plan.gain[1])}">${escHtml(plan.aiName)} ${escHtml(signed(plan.gain[1]))}</span></div>`

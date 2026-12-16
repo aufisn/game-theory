@@ -7,6 +7,7 @@ import { puzzleAt } from './focal-points/rules.js';
 import { PRICE_NAMES } from './hotelling/rules.js';
 import { PIE as UPIE } from './ultimatum/rules.js';
 import { PIE as BPIE } from './rubinstein-bargaining/rules.js';
+import { STEP, BUDGET } from './dollar-auction/rules.js';
 
 const grew = (b, a) => a.rounds.length > b.rounds.length;
 const last = (a) => a.rounds[a.rounds.length - 1];
@@ -81,6 +82,13 @@ function focal(b, a) {
   return { you: r.pick.human === null || r.pick.human === undefined ? 'No pick' : String(r.pick.human), ai: String(r.pick.ai), options: focalOptions(p), then: r.matched ? 'You matched.' : 'No match.' };
 }
 
+/** Values around v in steps, inside [lo, hi], in order: the reel spins through these. */
+export function around(v, step, lo, hi, n = 3) {
+  const out = [];
+  for (let x = v - n * step; x <= v + n * step; x += step) if (x >= lo && x <= hi) out.push(x);
+  return out;
+}
+
 /** Ultimatum and bargaining share a shape: AI answers to your offers, then perhaps a new AI offer. */
 function offers(b, a, { pie, humanOffered, label }) {
   const closed = a.rounds.slice(b.rounds.length);
@@ -93,7 +101,9 @@ function offers(b, a, { pie, humanOffered, label }) {
   }
   if (aiOffer) {
     const r = closed[closed.length - 1];
-    return { you: r ? label.yourClose(r) : null, ai: aiOffer, options: label.cycle };
+    const give = pie - a.pending;
+    const step = Math.max(1, Math.round(pie / 20));
+    return { you: r ? label.yourClose(r) : null, ai: aiOffer, options: around(give, step, 0, pie).map((x) => label.aiOffer(pie - x, pie)) };
   }
   return null;
 }
@@ -106,7 +116,6 @@ function ultimatum(b, a) {
       yourOffer: (r) => `Offer ${r.offer}`,
       yourClose: (r) => (r.type === 'dictator' ? `Give ${r.offer}` : yesno(r.accepted)),
       aiOffer: (x) => `Offers you ${x}`,
-      cycle: ['Offers you 10', 'Offers you 30', 'Offers you 50'],
     },
   });
 }
@@ -119,7 +128,6 @@ function bargaining(b, a) {
       yourOffer: (r) => `Keep ${r.keep}`,
       yourClose: (r) => yesno(r.accepted),
       aiOffer: (x, pie) => `Offers you ${pie - x}`,
-      cycle: ['Offers you 30', 'Offers you 40', 'Offers you 50'],
     },
   });
 }
@@ -135,12 +143,16 @@ function auction(b, a) {
   const aiHere = fresh.filter((e) => e.who === 'ai');
   const next = a.auctions[i + 1];
   const aiNext = next ? next.events.filter((e) => e.who === 'ai') : [];
-  const options = ['Bid', 'Pass'];
+  const reel = (e, auc) => {
+    const high = Math.max(STEP, ...auc.events.filter((x) => x.type === 'bid').map((x) => x.amount));
+    const centre = e.type === 'bid' ? e.amount : high + STEP;
+    return ['Pass', ...around(centre, STEP, STEP, BUDGET).map((x) => `Bid ${x}`)];
+  };
   if (aiHere.length) {
     const e = aiHere[aiHere.length - 1];
-    return { you: mine ? evLabel(mine) : null, ai: evLabel(e), options, then: aiNext.length ? `Auction ${next.n}: the AI opens with ${evLabel(aiNext[0]).toLowerCase()}.` : null };
+    return { you: mine ? evLabel(mine) : null, ai: evLabel(e), options: reel(e, now), then: aiNext.length ? `Auction ${next.n}: the AI opens with ${evLabel(aiNext[0]).toLowerCase()}.` : null };
   }
-  if (aiNext.length) return { you: mine ? evLabel(mine) : null, ai: evLabel(aiNext[0]), options, then: `Auction ${next.n} has started.` };
+  if (aiNext.length) return { you: mine ? evLabel(mine) : null, ai: evLabel(aiNext[0]), options: reel(aiNext[0], next), then: `Auction ${next.n} has started.` };
   return null;
 }
 
