@@ -218,8 +218,10 @@ h1:focus { outline: none; }
 /* Square cards (9.1): the width stays as it was (one column folded, two
    unfolded, three on wide screens) and the height matches it. */
 .tile {
-  position: relative; overflow: hidden; isolation: isolate;
-  width: 100%; aspect-ratio: 1 / 1; text-align: left; display: flex; flex-direction: column; gap: var(--s2);
+  /* Clip the drawing with clip-path, not overflow, so a card whose text runs
+     long can still grow taller than 3:2 instead of cutting the text off. */
+  position: relative; isolation: isolate; clip-path: inset(0 round var(--r-lg));
+  width: 100%; aspect-ratio: 3 / 2; text-align: left; display: flex; flex-direction: column; gap: var(--s2);
   /* Each game gets a soft tint of its own hue (set inline as --hue). */
   --tile-bg: hsl(var(--hue, 215) 60% 95%); --tile-line: hsl(var(--hue, 215) 35% 84%);
   --tile-ink: hsl(var(--hue, 215) 45% 38%); --tile-cell: rgba(255, 255, 255, 0.5);
@@ -230,7 +232,7 @@ h1:focus { outline: none; }
 .tile:active { transform: scale(0.98); filter: brightness(0.96); }
 /* The drawing sits behind the text, faint enough not to fight with it. */
 .tile-art {
-  position: absolute; z-index: -1; left: 50%; top: 50%; width: 92%; height: auto;
+  position: absolute; z-index: -1; left: 50%; top: 50%; height: 96%; width: auto; aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%); stroke-width: 3;
   color: var(--tile-ink); opacity: 0.13; pointer-events: none;
 }
