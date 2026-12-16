@@ -3,7 +3,8 @@
 import S from '../strings/en.js';
 import { esc, fmt } from '../lib/util.js';
 import { freshSeed, makeRng, streamSeed, shuffle } from '../lib/rng.js';
-import { createStore, askPersist, statusFor, statsFor, parseBackup, mergeHistory, prune } from './storage.js';
+import { createStore, askPersist, statusFor, statsFor, tileStats, parseBackup, mergeHistory, prune } from './storage.js';
+import { artSvg } from '../games/art.js';
 import { gameList, byId, GAME_ORDER } from './registry.js';
 import { APP_VERSION, startGame, toHistory, roundsPlayed } from './engine.js';
 import { $, $$, icon, dialog, setScreen, download, applyAppearance, closeAllDialogs, announce } from './ui.js';
@@ -206,13 +207,24 @@ function resumeCard() {
 function renderHome() {
   const hist = store.data ? store.data.history : [];
   const tiles = gameList()
-    .map((g, i) => {
+    .map((g) => {
       const st = statusFor(hist, g.id);
-      return `<li><button type="button" class="tile" data-action="choose" data-game="${g.id}">
-        <span class="tile-num">${GAME_ORDER.indexOf(g.id) + 1}</span>
-        <span class="tile-title">${esc(g.title)}</span>
+      const ts = tileStats(hist, g.id);
+      const levels = (g.noDifficulty ? ['none'] : ['easy', 'normal', 'hard'])
+        .map((lv) => {
+          const r = ts.levels[lv] || {};
+          const win = typeof r.win === 'number';
+          const val = win ? `${r.win}%` : typeof r.coach === 'number' ? `${r.coach}%` : '–';
+          const note = !win && typeof r.coach === 'number' ? `<span class="lv-note">${esc(S.home.coachedOnly)}</span>` : '';
+          return `<span class="lv${win ? '' : ' empty'}"><span class="lv-name">${esc(S.home.level[lv])}</span><span class="lv-val">${esc(val)}</span>${note}</span>`;
+        })
+        .join('');
+      const meta = ts.finished ? `<span class="tile-played">${esc(S.home.finished(ts.finished, shortDate(ts.last)))}</span>` : '';
+      return `<li><button type="button" class="tile" data-action="choose" data-game="${g.id}">${artSvg(g.id)}
+        <span class="tile-head"><span class="tile-num">${GAME_ORDER.indexOf(g.id) + 1}</span><span class="tile-title">${esc(g.title)}</span>${icon('chev', 'tile-chev')}</span>
         <span class="tile-lesson">${esc(g.tile)}</span>
-        <span class="badge status-${st}">${esc(S.status[st])}</span>${icon('chev', 'tile-chev')}</button></li>`;
+        <span class="tile-foot"><span class="tile-cap">${esc(S.home.bestRating)}</span><span class="tile-levels${g.noDifficulty ? ' one' : ''}">${levels}</span>
+        <span class="tile-meta"><span class="badge status-${st}">${esc(S.status[st])}</span>${meta}</span></span></button></li>`;
     })
     .join('');
   const update = app.update.worker ? `<div class="banner info" role="status">${esc(S.home.update)} <button type="button" class="btn small primary" data-action="update">${esc(S.home.updateNow)}</button></div>` : '';
@@ -314,6 +326,15 @@ function resume() {
 }
 
 // ---- Progress and game detail ------------------------------------------------
+
+function shortDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  } catch {
+    return '';
+  }
+}
 
 function localTime(iso) {
   try {

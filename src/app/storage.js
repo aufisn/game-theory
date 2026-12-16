@@ -150,6 +150,26 @@ export function statsFor(history, gameId) {
   }));
 }
 
+/**
+ * Numbers for a home card (01-app-wide.md, 9.1): finished games, the date of
+ * the last one, and the best rating at each level. Play to win and Coach me
+ * are kept apart, so a coached best never stands in for a best score.
+ */
+export function tileStats(history, gameId) {
+  const out = { finished: 0, last: null, levels: {} };
+  for (const e of history) {
+    if (e.gameId !== gameId || e.status !== 'completed') continue;
+    out.finished++;
+    const at = e.endedAt || e.startedAt;
+    if (at && (!out.last || at > out.last)) out.last = at;
+    if (!isNum(e.rating)) continue;
+    const lv = (out.levels[e.difficulty || 'none'] ||= { win: null, coach: null });
+    const k = e.mode === 'coach' ? 'coach' : 'win';
+    lv[k] = lv[k] === null ? e.rating : Math.max(lv[k], e.rating);
+  }
+  return out;
+}
+
 /** Progress status: notPlayed, played, passed (01-app-wide.md, section 9). */
 export function statusFor(history, gameId) {
   const done = history.filter((e) => e.gameId === gameId && e.status === 'completed');

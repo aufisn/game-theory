@@ -1,0 +1,46 @@
+// Soft background drawings for the home cards (01-app-wide.md, 9.1). Simple
+// original line art, one per game, drawn in currentColor on a 200 x 200 box.
+// The card shows them at low opacity so the text on top stays easy to read.
+export const ART = {
+  // Two cells side by side, each with bars.
+  'prisoners-dilemma': `<rect x="18" y="50" width="72" height="110" rx="10"/><rect x="110" y="50" width="72" height="110" rx="10"/>
+    <path d="M38 50v110M54 50v110M70 50v110M130 50v110M146 50v110M162 50v110"/><path d="M18 88h72M110 88h72"/>`,
+  // A pie with a slice taken out, and the slice beside it.
+  'rubinstein-bargaining': `<path d="M100 105 L100 40 A65 65 0 1 0 156 72 Z"/><path d="M112 92 L112 28 A65 65 0 0 1 168 60 Z"/>
+    <path d="M100 105 L60 150M100 105 L140 152"/>`,
+  // Two stacks of coins, one tall and one short: an uneven split.
+  ultimatum: `<g><ellipse cx="62" cy="160" rx="34" ry="10"/><ellipse cx="62" cy="140" rx="34" ry="10"/><ellipse cx="62" cy="120" rx="34" ry="10"/>
+    <ellipse cx="62" cy="100" rx="34" ry="10"/><ellipse cx="62" cy="80" rx="34" ry="10"/><ellipse cx="62" cy="60" rx="34" ry="10"/></g>
+    <g><ellipse cx="146" cy="160" rx="34" ry="10"/><ellipse cx="146" cy="140" rx="34" ry="10"/></g><path d="M104 30v150" stroke-dasharray="6 8"/>`,
+  // Two cars heading at each other along a road.
+  chicken: `<path d="M10 150h180" /><path d="M14 175h172" stroke-dasharray="14 12"/>
+    <path d="M18 138v-18l14-16h32l14 16h6v18z"/><circle cx="36" cy="140" r="9"/><circle cx="70" cy="140" r="9"/>
+    <path d="M182 138v-18l-14-16h-32l-14 16h-6v18z"/><circle cx="164" cy="140" r="9"/><circle cx="130" cy="140" r="9"/>
+    <path d="M96 112l8 8M104 112l-8 8"/>`,
+  // A banknote and an auction hammer.
+  'dollar-auction': `<rect x="20" y="96" width="120" height="70" rx="8"/><circle cx="80" cy="131" r="20"/><path d="M80 118v26M74 124h10a4 4 0 0 1 0 8h-8a4 4 0 0 0 0 8h10"/>
+    <path d="M124 62l34-34 18 18-34 34z"/><path d="M150 54l36 36"/><path d="M168 72l14 14" stroke-width="8"/>`,
+  // A closed box with a question mark: you can't see what's inside.
+  'winners-curse': `<path d="M40 80l60-28 60 28v76l-60 28-60-28z"/><path d="M40 80l60 28 60-28M100 108v76"/>
+    <path d="M86 30a14 14 0 1 1 20 12c-4 3-6 6-6 10"/><circle cx="100" cy="62" r="1.5"/>`,
+  // Antlers above, a small hare below.
+  'stag-hunt': `<path d="M100 120V80M100 80c-10-20-30-30-50-34M70 52l-12-22M60 50L34 38M100 80c10-20 30-30 50-34M130 52l12-22M140 50l26-12"/>
+    <path d="M86 120h28l-6 24h-16z"/><ellipse cx="60" cy="168" rx="18" ry="12"/><path d="M52 158l-6-26M60 157l2-26"/><circle cx="160" cy="168" r="3"/>`,
+  // A field with a few trees and a pond.
+  commons: `<path d="M10 150c40-16 140-16 180 0"/><ellipse cx="128" cy="172" rx="40" ry="10"/>
+    <path d="M50 140V112M50 112l-18 0 18-34 18 34z"/><path d="M90 136V116M90 116l-14 0 14-26 14 26z"/><path d="M160 140V114M160 114l-16 0 16-30 16 30z"/>`,
+  // A target: the spot that stands out.
+  'focal-points': `<circle cx="100" cy="100" r="74"/><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="26"/><circle cx="100" cy="100" r="6"/>
+    <path d="M150 50l-38 38M150 50h-16M150 50v16"/>`,
+  // A beach with two umbrellas near the middle.
+  hotelling: `<path d="M10 160h180"/><path d="M14 176h172" stroke-dasharray="4 10"/>
+    <path d="M78 160V92M48 92a30 22 0 0 1 60 0z"/><path d="M122 160V92M92 92a30 22 0 0 1 60 0z"/>
+    <path d="M20 150v10M40 152v8M160 152v8M180 150v10"/>`,
+};
+
+/** The drawing for a game as an SVG string, or '' if it has none. */
+export function artSvg(id, cls = 'tile-art') {
+  const a = ART[id];
+  if (!a) return '';
+  return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${a}</svg>`;
+}

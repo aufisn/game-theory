@@ -25,7 +25,7 @@ First launch only: Welcome
 | Screen | Contents | Ways out |
 | --- | --- | --- |
 | Welcome | One paragraph on what the app does, the two modes, that all data stays on this device, an Install button when available (section 14), "Start" | Start goes to Home |
-| Home | Resume card if a game is in progress, the ten game tiles (title, one-line lesson, status badge), Progress, Settings, update banner if waiting (section 13) | Any tile, Progress, Settings |
+| Home | Resume card if a game is in progress, the ten game tiles (see below), Progress, Settings, update banner if waiting (section 13) | Any tile, Progress, Settings |
 | Setup | Game title, rules summary (under 80 words), difficulty (Easy, Normal, Hard), mode (Play to win, Coach me), game options if the game has any, "Start game" | Start, Back to Home |
 | Play | Round counter, scores so far, the game board, input controls, the commit button, in Coach me the hint panel, a menu with Rules and Quit | Debrief when the game ends, Home after Quit |
 | Debrief | Five parts: Your result, The opponent, Nash equilibrium, The turning point, The lesson (section 5) | Continue to lesson check |
@@ -37,6 +37,7 @@ First launch only: Welcome
 Rules for navigation:
 
 - The Android back button and the browser back gesture move one screen back, except on Play. On Play, back opens the Quit dialog (section 7.4) instead of leaving.
+- Home tiles (changed 16 Dec at the owner's request): square cards at the same width as before, so one per row on the folded cover screen, two per row unfolded and three on wide screens. Each card shows its number, title and one-line lesson; a faint original line drawing of the game behind the text (src/games/art.js, in the accent colour at low opacity, stronger in dark mode); "Best rating" with the best Play to win rating at Easy, Normal and Hard (one "Best" cell for the winner's curse, which has no levels), showing a coached best marked "coached" only where no Play to win game exists at that level, and "–" where none was finished; then the status badge and "N games played, last <date>". On the cover screen a square card is about as tall as it is wide, so fewer cards fit on screen than before.
 - Deep links are not supported. Any address inside the app's scope opens Home (or Welcome on first launch).
 - Only one game can be in progress at a time. Starting a new game while one is in progress first asks: "You have an unfinished game of {title}. Abandon it and start a new one?" with "Resume it" and "Abandon and start".
 
