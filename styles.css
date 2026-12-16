@@ -386,10 +386,10 @@ h1:focus { outline: none; }
 .stepper input {
   width: 8ch; min-height: 56px; font: inherit; font-size: var(--fs-xl); font-weight: 650; text-align: center; font-variant-numeric: tabular-nums;
   border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); color: var(--text);
-  flex: 1 1 auto; max-width: 160px;
+  flex: 1 1 auto; min-width: 0;
 }
 .stepper input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.btn.step { font-size: var(--fs-xl); min-width: 56px; min-height: 56px; padding: 0; font-weight: 500; }
+.btn.step { font-size: var(--fs-xl); min-width: 56px; min-height: 56px; padding: 0; font-weight: 500; flex: 0 0 64px; }
 .field-msg { color: var(--bad); font-weight: 600; font-size: var(--fs-sm); min-height: 1.5em; margin: var(--s1) 0 0; }
 .field-msg:empty { min-height: 0; }
 .field-msg.is-hint { color: var(--muted); font-weight: 400; }

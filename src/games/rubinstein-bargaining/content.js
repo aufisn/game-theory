@@ -100,6 +100,38 @@ function noDealHtml(state) {
   return `<p><strong>Why you both scored 0:</strong> no offer was accepted by offer ${MAX_OFFERS}, so the whole pie was lost.${lost} The 0 is what makes the deadline a real threat. Each side was betting the other would give in first, and when neither did, both ended with nothing. Almost any deal would have beaten no deal.</p>`;
 }
 
+/**
+ * The textbook split in plain words (rewritten 16 Dec at the owner's ask: he didn't understand the
+ * first version). All numbers come from this game's costs and opener.
+ */
+export function textbookSplitHtml(state, keep) {
+  const youOpen = state.opener === 'human';
+  const yours = youOpen ? keep[1] : PIE - keep[1];
+  const mine = pct(state.costs.human);
+  const its = pct(state.costs.ai);
+  const opens = youOpen ? `you open by keeping ${keep[1]} and the AI accepts at once` : `the AI opens by keeping ${keep[1]} and you accept at once`;
+  let h = `<p><strong>Perfect play here:</strong> ${opens}, so you get ${fmt(yours)} and nothing is lost to delay. `;
+  const ch = state.costs.human, ca = state.costs.ai;
+  if (ch > ca) h += `You get ${yours < PIE / 2 ? 'less than half' : 'less than you might expect'} because every rejection costs you ${mine} and the AI only ${its}. You lose value faster, so the more patient AI has the upper hand.`;
+  else if (ch < ca) h += `You get ${yours > PIE / 2 ? 'more than half' : 'more than you might expect'} because every rejection costs you ${mine} and the AI ${its}. The AI loses value faster, so you, the more patient side, have the upper hand.`;
+  else h += `You both lose ${mine} per rejection, so neither side is more patient, and the split comes down to who makes the first and the last offer.`;
+  h += '</p>';
+  const dOpen = 1 - state.costs[state.opener];
+  const dOther = 1 - state.costs[youOpen ? 'ai' : 'human'];
+  const classicOpener = ((1 - dOther) / (1 - dOpen * dOther)) * PIE;
+  const unlimited = youOpen ? classicOpener : PIE - classicOpener;
+  const diff = Math.round(yours - unlimited);
+  const lastIsYou = proposerAt(state.opener, MAX_OFFERS) === 'human';
+  const last = lastIsYou ? 'you make' : 'the AI makes';
+  if (diff === 0) {
+    h += `<p><strong>The ${MAX_OFFERS}-offer limit:</strong> without it you would get about the same, around ${Math.round(unlimited)}, so the limit makes little difference here.</p>`;
+  } else {
+    const effect = diff < 0 ? `costs you about ${-diff}` : `gives you about ${diff} extra`;
+    h += `<p><strong>The ${MAX_OFFERS}-offer limit:</strong> without it you would get about ${Math.round(unlimited)}. The limit ${effect} here because ${last} the last offer, and whoever makes the last offer can leave the other side almost nothing.</p>`;
+  }
+  return h;
+}
+
 export function debrief(state, ctx = {}) {
   const keep = keepFor(state);
   const s = state.deal ? state.deal.pay[0] + state.deal.pay[1] : 0;
@@ -107,11 +139,7 @@ export function debrief(state, ctx = {}) {
   details += `<p>Value lost to delay: <strong>${fmt(round1(PIE - s))}</strong> of ${PIE} points.</p>`;
   details += `<p>Costs: yours ${pct(state.costs.human)}, the AI's ${pct(state.costs.ai)}.</p>`;
   if (!state.deal) details += noDealHtml(state);
-  const openerName = state.opener === 'human' ? 'you' : 'the AI';
-  const dOpen = 1 - state.costs[state.opener];
-  const dOther = 1 - state.costs[state.opener === 'human' ? 'ai' : 'human'];
-  const classic = round1(((1 - dOther) / (1 - dOpen * dOther)) * PIE);
-  details += `<p>The textbook split for this exact game: ${openerName} (the opener) keeps ${keep[1]} at offer 1. With no limit on the number of offers, the opener would keep about ${fmt(classic)}. The ${MAX_OFFERS}-offer limit gives whoever makes offer ${MAX_OFFERS} extra power, because the other side must take whatever is left or get nothing.</p>`;
+  details += textbookSplitHtml(state, keep);
   const aiKeeps = state.rounds.filter((r) => r.proposer === 'ai').map((r) => r.keep);
   const asked = aiKeeps.length ? `It asked for ${aiKeeps[0]}${aiKeeps.length > 1 ? ` and came down to ${aiKeeps[aiKeeps.length - 1]}` : ''}.` : 'It never made an offer.';
   return { details, opponentPlay: `Its cost of delay was ${pct(state.costs.ai)}. ${asked}` };

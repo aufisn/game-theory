@@ -118,3 +118,15 @@ test('bargaining on Normal: the hardliner makes the equilibrium split score low'
   }
   assert.ok(low >= 1, 'at least one Normal bargaining deal flags the low equilibrium score');
 });
+
+test('bargaining debrief explains the textbook split in plain words, from this game', async () => {
+  const c = await import('../src/games/rubinstein-bargaining/content.js');
+  const { keepTable } = await import('../src/games/rubinstein-bargaining/rules.js');
+  const st = { opener: 'human', costs: { human: 0.25, ai: 0.1 } };
+  const t = c.textbookSplitHtml(st, keepTable(0.25, 0.1)).replace(/<[^>]+>/g, '');
+  assert.ok(t.includes('you open by keeping 26'), t);
+  assert.ok(t.includes('less than half'), t);
+  assert.ok(t.includes('without it you would get about 31'), t);
+  assert.ok(t.includes('costs you about 5'), t);
+  assert.ok(!t.includes('keeps 26'), 'no "you keeps" slip');
+});
