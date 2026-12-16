@@ -392,6 +392,7 @@ h1:focus { outline: none; }
 .btn.step { font-size: var(--fs-xl); min-width: 56px; min-height: 56px; padding: 0; font-weight: 500; }
 .field-msg { color: var(--bad); font-weight: 600; font-size: var(--fs-sm); min-height: 1.5em; margin: var(--s1) 0 0; }
 .field-msg:empty { min-height: 0; }
+.field-msg.is-hint { color: var(--muted); font-weight: 400; }
 
 .hint-collapsible { margin-top: var(--s3); }
 .hint-toggle { width: 100%; justify-content: flex-start; background: var(--mid-bg); border-color: transparent; box-shadow: none; color: var(--text); }

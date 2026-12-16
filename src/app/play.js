@@ -91,7 +91,7 @@ function controlsHtml(game, r, d) {
       <div class="stepper"><button type="button" class="btn step" data-step="-1" aria-label="${esc(S.play.minus)}">−</button>
       <input id="num" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${esc(raw)}" aria-describedby="num-msg num-extra">
       <button type="button" class="btn step" data-step="1" aria-label="${esc(S.play.plus)}">+</button></div>
-      <p id="num-msg" class="field-msg" aria-live="polite">${v.ok ? '' : esc(v.message || '')}</p>
+      <p id="num-msg" class="field-msg${isBlank(raw) ? ' is-hint' : ''}" aria-live="polite">${v.ok ? '' : esc(v.message || '')}</p>
       <p id="num-extra" class="muted small">${esc(inp.extra ? inp.extra(raw) : '')}</p></div>
       <div class="commit-row"><button type="button" class="btn primary big" id="commit"${v.ok ? '' : ' disabled'}>${esc(inp.confirmLabel || S.play.commit)}</button>
       ${(inp.alt || []).map((a) => `<button type="button" class="btn big" data-commit="${esc(JSON.stringify(a.value))}">${esc(a.label)}</button>`).join('')}</div>`;
@@ -249,6 +249,11 @@ function bindPlay(app, game, r, d) {
   }
 }
 
+/** An empty box is not a mistake yet: its range shows as a plain note, not a red warning (owner's ask, 16 Dec). */
+export function isBlank(raw) {
+  return raw === null || raw === undefined || String(raw).trim() === '';
+}
+
 function currentValue(game, r, d) {
   if (d.input.type === 'select') {
     const raw = ui.draft ? ui.draft.raw : null;
@@ -262,7 +267,10 @@ function refreshNumber(game, r, d) {
   const raw = ui.draft.raw;
   const v = game.validate(r.state, raw);
   const msg = $('#num-msg');
-  if (msg) msg.textContent = v.ok ? '' : v.message || '';
+  if (msg) {
+    msg.textContent = v.ok ? '' : v.message || '';
+    msg.classList.toggle('is-hint', isBlank(raw));
+  }
   const btn = $('#commit');
   if (btn) btn.disabled = !v.ok;
   const extra = $('#num-extra');
