@@ -1,6 +1,7 @@
 // Game 6 · Winner's curse module.
 import * as rules from './rules.js';
 import { REVEALS } from '../reveals.js';
+import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
 import { round1, sum } from '../../lib/util.js';
@@ -12,6 +13,7 @@ export default {
   noDifficulty: true,
   ...rules,
   ...content,
+  preview: (state, value) => PREVIEWS['winners-curse'](state, value),
   reveal: (before, after) => REVEALS['winners-curse'](before, after),
   aiView: (state) => rules.view(state),
   personalities: ai.personalities,

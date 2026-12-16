@@ -1,6 +1,7 @@
 // Game 9 · Focal points module.
 import * as rules from './rules.js';
 import { REVEALS } from '../reveals.js';
+import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
 
@@ -10,6 +11,7 @@ export default {
   roundWord: 'Puzzle',
   ...rules,
   ...content,
+  preview: (state, value) => PREVIEWS['focal-points'](state, value),
   reveal: (before, after) => REVEALS['focal-points'](before, after),
   aiView: (state) => rules.view(state, 'ai'),
   personalities: ai.personalities,

@@ -2,8 +2,8 @@
 // The move is already decided and saved before this runs; it only paces the display,
 // so it can never show the AI's move early, and a reload mid-reveal simply skips it.
 
-/** Timeline in ms: the AI "deciding", the card turning over, then a pause on the result. */
-export const TIMING = { think: 650, flip: 350, hold: 450 };
+/** Timeline in ms: the reel spins and slows onto the AI's move, locks in, then the result holds. */
+export const TIMING = { think: 1150, flip: 300, hold: 700 };
 export const TOTAL_MS = TIMING.think + TIMING.flip + TIMING.hold;
 
 /** Animations play only when the setting is Full and neither the app nor the phone asks for reduced motion. */
@@ -83,36 +83,41 @@ const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 const tone = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero');
 
-/** The AI card's back: the options roll past like a reel (listed twice so the loop is seamless). */
-function reel(options) {
+/** The reel: the options spin past and slow down, landing on the AI's actual move last. */
+export function reelItems(options, final, min = 14) {
   const opts = options.length ? options : ['?'];
-  const items = [...opts, ...opts].map((o) => `<span class="rv-opt">${escHtml(o)}</span>`).join('');
-  return `<div class="rv-reel" aria-hidden="true"><div class="rv-cycle" style="--n:${opts.length}">${items}</div></div>`;
+  const items = [];
+  while (items.length < min) items.push(...opts);
+  items.push(final);
+  return items;
 }
 
-/** The overlay's markup for a plan. The AI's card back rolls through the options; its face holds the move. */
-export function revealHtml(plan, { youLabel = 'You', skipLabel = 'Tap to skip', deciding = 'is deciding' } = {}) {
+/** The overlay's markup for a plan. The AI's card is a reel that lands on its move. */
+export function revealHtml(plan, { youLabel = 'You', skipLabel = 'Tap to skip', deciding = 'is deciding', lockedIn = 'Locked in', timing = TIMING } = {}) {
+  const items = reelItems(plan.options, plan.ai);
+  const land = items.length - 1;
+  const strip = items.map((o, i) => `<span class="rv-item${i === land ? ' final' : ''}">${escHtml(o)}</span>`).join('');
   const gain = plan.gain
     ? `<div class="rv-gain"><span class="rv-g ${tone(plan.gain[0])}">${escHtml(youLabel)} ${escHtml(signed(plan.gain[0]))}</span><span class="rv-g ${tone(plan.gain[1])}">${escHtml(plan.aiName)} ${escHtml(signed(plan.gain[1]))}</span></div>`
     : '';
-  return `<div class="rv" data-stage="think">
+  return `<div class="rv" data-stage="ready" style="--spin:${timing.think}ms;--land:${land}">
+    <p class="rv-status" aria-hidden="true"><span class="s-think">${escHtml(`${plan.aiName} ${deciding}`)}<span class="rv-dots"><i></i><i></i><i></i></span></span><span class="s-lock">${escHtml(lockedIn)}</span></p>
     <div class="rv-cards${plan.you ? '' : ' solo'}">
       ${plan.you ? `<div class="rv-card you"><span class="rv-who">${escHtml(youLabel)}</span><span class="rv-move">${escHtml(plan.you)}</span></div>` : ''}
       <div class="rv-card ai"><span class="rv-who">${escHtml(plan.aiName)}</span>
-        <div class="rv-flip"><div class="rv-back">${reel(plan.options)}<span class="rv-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="rv-face" aria-hidden="true"><span class="rv-move">${escHtml(plan.ai)}</span></div></div>
+        <div class="rv-slot" aria-hidden="true"><div class="rv-strip">${strip}</div></div>
+        <span class="rv-face sr-only" aria-hidden="true">${escHtml(`${plan.aiName}: ${plan.ai}`)}</span>
       </div>
     </div>
     ${gain}
     ${plan.then ? `<p class="rv-then">${escHtml(plan.then)}</p>` : ''}
     <p class="rv-skip">${escHtml(skipLabel)}</p>
-    <span class="sr-only">${escHtml(`${plan.aiName} ${deciding}`)}</span>
   </div>`;
 }
 
 /** The game-start card: who you face, by level only. The opponent's identity stays hidden. */
 export function introHtml({ title, level, help, skipLabel = 'Tap to skip' }) {
-  return `<div class="rv intro" data-stage="think">
+  return `<div class="rv intro" data-stage="ready">
     <div class="rv-cards solo">
       <div class="rv-card ai"><span class="rv-who">${escHtml(title)}</span>
         <div class="rv-flip"><div class="rv-back"><span class="rv-mark" aria-hidden="true">?</span><span class="rv-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -124,3 +129,37 @@ export function introHtml({ title, level, help, skipLabel = 'Tap to skip' }) {
 }
 
 export const INTRO_TIMING = { think: 450, flip: 350, hold: 900 };
+
+/** Confirm step (01-app-wide 3.4): on unless the player switched it off. */
+export function confirmOn(settings) {
+  return !(settings && settings.confirmMoves === 'off');
+}
+
+const num = (n) => {
+  const r = Math.round(n * 100) / 100;
+  return r > 0 ? `+${r}` : r < 0 ? `−${Math.abs(r)}` : '0';
+};
+
+/**
+ * The confirm sheet: what the chosen move could lead to against each AI response.
+ * It lists outcomes only, never which move is better, so it can't stand in for a hint.
+ */
+export function confirmHtml(pv, { kicker = 'Before you commit', youLabel = 'You', aiLabel = 'AI', back = 'Change', ok = 'Confirm' } = {}) {
+  if (!pv || !Array.isArray(pv.rows) || !pv.rows.length) return '';
+  const rows = pv.rows
+    .map((r) => {
+      const pay =
+        r.you != null || r.ai != null
+          ? `<span class="cf-pay">${r.you != null ? `<span class="cf-you">${escHtml(youLabel)} ${num(r.you)}</span>` : ''}${r.ai != null ? `<span>${escHtml(aiLabel)} ${num(r.ai)}</span>` : ''}</span>`
+          : '';
+      return `<li class="cf-row"><span class="cf-when">${escHtml(r.when)}</span>${pay}${r.text ? `<span class="cf-text">${escHtml(r.text)}</span>` : ''}${r.after ? `<span class="cf-after">${escHtml(r.after)}</span>` : ''}</li>`;
+    })
+    .join('');
+  return `<div class="cf" role="document">
+    <p class="cf-kicker">${escHtml(kicker)}</p>
+    <h2 id="cf-title">${escHtml(pv.title)}</h2>
+    <ul class="cf-rows">${rows}</ul>
+    ${pv.note ? `<p class="cf-note">${escHtml(pv.note)}</p>` : ''}
+    <div class="cf-actions"><button type="button" class="btn" data-cf="back">${escHtml(back)}</button><button type="button" class="btn primary" data-cf="ok">${escHtml(ok)}</button></div>
+  </div>`;
+}

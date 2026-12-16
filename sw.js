@@ -1,7 +1,7 @@
 // Service worker: cache-first for every app file, so the app works offline
 // after the first successful load (01-app-wide.md, section 13).
 const VERSION = '1.0.0';
-const BUILD = '2c2cd70fd7';
+const BUILD = '793e8ea1dd';
 const CACHE = `gtt-${VERSION}-${BUILD}`;
 const ASSETS = [
   "./",
@@ -40,6 +40,7 @@ const ASSETS = [
   "src/games/hotelling/content.js",
   "src/games/hotelling/index.js",
   "src/games/hotelling/rules.js",
+  "src/games/previews.js",
   "src/games/prisoners-dilemma/ai.js",
   "src/games/prisoners-dilemma/content.js",
   "src/games/prisoners-dilemma/index.js",

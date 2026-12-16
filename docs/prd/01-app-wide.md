@@ -32,7 +32,7 @@ First launch only: Welcome
 | Lesson check | One multiple-choice question, then the right answer and a one-paragraph explanation | Play again, Home |
 | Progress | Grid of the ten games with status, per-game stats, history list | Game detail, Home |
 | Game detail | Round-by-round record of one past game and its debrief | Back |
-| Settings | Turn timer, reduce motion, animations, theme, install, export, import, clear all data, about (version, rules versions) | Back |
+| Settings | Turn timer, reduce motion, animations, confirm each move, theme, install, export, import, clear all data, about (version, rules versions) | Back |
 
 Rules for navigation:
 
@@ -100,17 +100,32 @@ When a game starts, one personality is drawn uniformly from the pool. If the poo
 
 The AI's move is decided and saved the moment the human commits; the reveal only paces the display, so it can never show the AI's move early, and a reload mid-reveal resumes on the next decision with the result already in place.
 
-With Animations set to Full (section 17), the reveal is a short overlay of about 1.45 seconds:
+With Animations set to Full (section 17), the reveal is a short overlay of about 2.15 seconds:
 
-1. **AI deciding (650 ms):** the human's move sits on its card on the left. The AI's card on the right is face down, its possible moves rolling past like a reel, with three pulsing dots and a soft accent ring.
-2. **Turn over (350 ms):** the AI's card flips to show its move.
-3. **Result (450 ms):** each side's points from this step appear as small chips (accent colour for a gain), with one line where it helps, such as "You matched", "Crash" or the owner's value in the winner's curse.
+1. **AI deciding (1,150 ms):** the human's move sits on its card on the left. The AI's card on the right is a slot reel, three rows tall with the middle row marked as the pay line. The AI's possible moves spin past and slow down (a long ease-out curve) until the AI's actual move stops on the pay line. The status line above says "AI is deciding" with three pulsing dots, and the AI's card has a soft accent ring.
+2. **Lock in (300 ms):** the status line changes to "Locked in", the AI's move turns bold and full size, and the AI's card border turns the accent colour with a small pulse.
+3. **Result (700 ms):** each side's points from this step pop in as small chips (accent colour for a gain), with one line where it helps, such as "You matched", "Crash" or the owner's value in the winner's curse.
+
+The reel strip always ends on the AI's real move and is at least 15 items long. A game whose AI can pick any number (bids, offers, numbers) fills the reel with a sample of plausible values. The reel is built only after the commit, from the settled result.
 
 What each game reveals: the move or message in the matrix games and the commons; the commit, then swerve or straight, in chicken; accept or reject and the AI's next offer in the ultimatum and bargaining games; the AI's bid or pass in the dollar auction; the owner's answer in the winner's curse; spots and prices in Hotelling. A step with no AI action (for example your reply to the AI's offer that ends the game) shows no reveal.
 
 When a game starts, a short card (about 1.7 seconds) turns over to show "Your opponent" with the difficulty level and its one-line description. It never shows the opponent's name or rule, which stay hidden until the debrief (section 4.3 for Coach me).
 
 Tapping anywhere, or Enter, Space or Escape, skips straight to the final state. Taps during the reveal are never read as a move for the next round. The turn timer starts after the opening card. With Animations Off, or reduce motion on (the app setting or the phone's), there is no overlay: the result shows at once. The delay is the same whatever the AI chose (3.1, rule 4). CSS transitions and keyframes only, no libraries.
+
+### 3.4 Confirm step
+
+With Confirm each move on (section 17, the default), choosing a move does not commit it. A sheet slides up headed "Before you commit" and the move, for example "If you defect", and lists what that move could lead to against each reply the AI could make, as points for you and for the AI, for example "AI cooperates: You +5 · AI 0" and "AI defects: You +1 · AI +1". Where the outcome depends on more than the next reply (a later offer, the fish stock, the next auction bid), a row says it in words, for example "Stock next season 60" or "The AI raises: the bidding goes on".
+
+Rules:
+
+1. The sheet shows outcomes of the chosen move only. It never says which move is better, never ranks or colours rows as good or bad, and never names the opponent's personality. Any wording such as best, should, safer or recommend is a defect. It is a reminder of the rules, not a hint, so Play to win stays a test.
+2. Rows cover each reply the AI can make at this step, or a few representative ones where the AI can pick any number (for example the AI taking 5, 10 or 20 fish).
+3. Confirm commits in one tap and is focused, so Enter also commits. Change, tapping outside the sheet or Escape closes it with the choice kept, so the player can pick again.
+4. Steps with nothing to weigh (sending a message in the commons) commit straight away with no sheet.
+5. The turn timer keeps running while the sheet is open. If time runs out, the sheet closes and the timeout move is played (section 18).
+6. With Confirm each move off, the first tap commits, as before.
 
 ## 4. Coach me mode
 
@@ -238,6 +253,7 @@ All data is in `localStorage` under one key, `gtt.v1`, as JSON. On first launch 
     "turnTimer": false,
     "reduceMotion": "system",
     "animations": "full",
+    "confirmMoves": "on",
     "theme": "system",
     "lastSetup": { "prisoners-dilemma": { "difficulty": "easy", "mode": "coach", "options": {} } }
   },
@@ -377,6 +393,7 @@ Test sizes (likely close to the Fold, but measure on the real phone during testi
 | Turn timer | Off, On | Off |
 | Reduce motion | Follow system, On | Follow system |
 | Animations | Full, Off (section 3.3) | Full |
+| Confirm each move | On, Off (section 3.4) | On |
 | Theme | Follow system, Light, Dark | Follow system |
 | Install app | Button or instructions (section 14) | |
 | Export backup, Import backup, Clear all data | Section 11 | |
@@ -447,6 +464,7 @@ export default {
   deterministicSeats, deterministicPersonalities, // ids needing one simulation
   ratingScore(state) -> number,            // optional: rate on this instead of score.you
   reveal(before, after) -> { you, ai, aiName?, options, then? } | null, // what the reveal shows (3.3)
+  preview(state, move) -> { title, rows: [{ when, you?, ai?, text?, after? }], note? } | null, // the confirm sheet (3.4)
   timeoutMove(state) -> move,
   hints(state) -> string[],
   turningPoint(state) -> { round, text },
@@ -468,6 +486,7 @@ export default {
 10. Each difficulty draws only its own category; for every opponent, the best standard strategy scores clearly above the worst, so your choices move the rating.
 11. Personalities the game file lists as deterministic give the same result for the same play whatever the seed.
 12. reveal(before, after) is null when nothing changed and names the AI's move only from settled records after the commit.
+13. preview(state, move) never changes the state, gives every row a number or a sentence, and contains no advice words (best, should, recommend, better, worse, optimal, safest, wise).
 9. The game file's own acceptance tests.
 
 ### 20.5 App acceptance criteria

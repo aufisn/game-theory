@@ -1,6 +1,7 @@
 // Game 2 · Rubinstein bargaining module.
 import * as rules from './rules.js';
 import { REVEALS } from '../reveals.js';
+import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
 
@@ -10,6 +11,7 @@ export default {
   roundWord: 'Offer',
   ...rules,
   ...content,
+  preview: (state, value) => PREVIEWS['rubinstein-bargaining'](state, value),
   reveal: (before, after) => REVEALS['rubinstein-bargaining'](before, after),
   aiView: (state) => rules.view(state, 'ai'),
   personalities: ai.personalities,

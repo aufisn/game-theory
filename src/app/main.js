@@ -414,6 +414,7 @@ function renderSettings() {
       <div class="field"><label for="set-turnTimer">${esc(S.settings.timer)}</label>${sel('turnTimer', [['off', S.settings.off], ['on', S.settings.on]], s.turnTimer ? 'on' : 'off')}<p class="muted small">${esc(S.settings.timerHelp)}</p></div>
       <div class="field"><label for="set-reduceMotion">${esc(S.settings.reduceMotion)}</label>${sel('reduceMotion', [['system', S.settings.followSystem], ['on', S.settings.on]], s.reduceMotion)}</div>
       <div class="field"><label for="set-animations">${esc(S.settings.animations)}</label>${sel('animations', [['full', S.settings.animFull], ['off', S.settings.off]], s.animations || 'full')}<p class="muted small">${esc(S.settings.animationsHelp)}</p></div>
+      <div class="field"><label for="set-confirmMoves">${esc(S.settings.confirmMoves)}</label>${sel('confirmMoves', [['on', S.settings.confirmOn], ['off', S.settings.confirmOff]], s.confirmMoves || 'on')}<p class="muted small">${esc(S.settings.confirmHelp)}</p></div>
       <div class="field"><label for="set-theme">${esc(S.settings.theme)}</label>${sel('theme', [['system', S.settings.followSystem], ['light', S.settings.light], ['dark', S.settings.dark]], s.theme)}</div>
     </form>
     <h2>${esc(S.settings.install)}</h2>${installBlock('settings')}
@@ -437,6 +438,7 @@ function renderSettings() {
     if (t.name === 'turnTimer') s.turnTimer = t.value === 'on';
     if (t.name === 'reduceMotion') s.reduceMotion = t.value;
     if (t.name === 'animations') s.animations = t.value;
+    if (t.name === 'confirmMoves') s.confirmMoves = t.value;
     if (t.name === 'theme') s.theme = t.value;
     save();
     applyAppearance(s);
@@ -716,7 +718,7 @@ function createMemoryData() {
   return {
     schemaVersion: 1,
     createdAt: new Date().toISOString(),
-    settings: { turnTimer: false, reduceMotion: 'system', animations: 'full', theme: 'system', lastSetup: {} },
+    settings: { turnTimer: false, reduceMotion: 'system', animations: 'full', confirmMoves: 'on', theme: 'system', lastSetup: {} },
     inProgress: null,
     history: [],
     lastPersonality: {},

@@ -5,7 +5,7 @@ import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
 import { byId } from './registry.js';
 import { commitHuman, benchmarks, toHistory, decision } from './engine.js';
 import { $, $$, dialog, setScreen, announce, dialogOpen, onDialogChange, icon } from './ui.js';
-import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, INTRO_TIMING } from './reveal.js';
+import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, INTRO_TIMING, confirmOn, confirmHtml } from './reveal.js';
 import { go, save, setInProgress, addHistory, confirmQuit, findHistory, abandonInProgress } from './main.js';
 
 const DEFAULT_TIMER = 15;
@@ -140,6 +140,7 @@ function startTimer(app, game, r) {
 // ---- Play screen -----------------------------------------------------------------------
 
 export function renderPlay(app) {
+  closeConfirm();
   const r = rec(app);
   if (!r) return go('home', {}, { replace: true });
   const game = byId[r.gameId];
@@ -173,6 +174,7 @@ export function renderPlay(app) {
       <div class="main-pane"><div class="board">${boardHtml}</div>${coach ? '' : ''}${hint}${controlsHtml(game, r, d)}${coach && histHtml ? `<div class="narrow-only">${histHtml}</div>` : ''}</div>
       ${side}
     </div>
+    <div id="confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden></div>
     <div id="reveal" class="reveal" role="dialog" aria-modal="true" aria-label="${esc(S.play.revealing)}" hidden></div>
   </section>`;
   const key = decisionKey(r);
@@ -204,7 +206,7 @@ function bindPlay(app, game, r, d) {
   screen.addEventListener('click', (e) => {
     if (ui.busy) return;
     const c = e.target.closest('[data-commit]');
-    if (c) return doCommit(app, game, JSON.parse(c.dataset.commit), false);
+    if (c) return requestCommit(app, game, JSON.parse(c.dataset.commit));
     const s = e.target.closest('[data-select]');
     if (s) {
       ui.draft = { key: decisionKey(r), raw: JSON.parse(s.dataset.select) };
@@ -226,7 +228,7 @@ function bindPlay(app, game, r, d) {
     }
     if (e.target.id === 'commit') {
       const v = currentValue(game, r, d);
-      if (v.ok) doCommit(app, game, v.value, false);
+      if (v.ok) requestCommit(app, game, v.value);
     }
   });
   const num = $('#num');
@@ -239,7 +241,7 @@ function bindPlay(app, game, r, d) {
       if (e.key === 'Enter') {
         e.preventDefault();
         const v = currentValue(game, r, d);
-        if (v.ok && !ui.busy) doCommit(app, game, v.value, false);
+        if (v.ok && !ui.busy && !confirmShowing()) requestCommit(app, game, v.value);
       }
     });
   }
@@ -306,12 +308,14 @@ async function playOverlay(html, timing) {
   ov.addEventListener('pointerdown', onTap, true);
   document.addEventListener('keydown', onKey, true);
   const face = box && box.querySelector('.rv-face');
+  // Lay out the "ready" frame first, so the reel's slide actually animates.
+  if (box) void box.getBoundingClientRect();
   await runTimeline(
     (stage) => {
       if (!box) return;
       box.dataset.stage = stage;
       // Screen readers hear the AI's move only once the card has turned over.
-      if (face && stage !== 'think') face.removeAttribute('aria-hidden');
+      if (face && stage !== 'think' && stage !== 'ready') face.removeAttribute('aria-hidden');
     },
     { sleep: sleepWithSkip, signal: sig, timing },
   );
@@ -339,6 +343,75 @@ async function playIntro(app, r) {
   ui.busy = false;
 }
 
+const confirmShowing = () => {
+  const el = $('#confirm');
+  return !!(el && !el.hidden);
+};
+
+let confirmCleanup = null;
+function closeConfirm() {
+  if (confirmCleanup) confirmCleanup();
+  confirmCleanup = null;
+  const el = $('#confirm');
+  if (el) {
+    el.hidden = true;
+    el.innerHTML = '';
+  }
+}
+
+/**
+ * A player's tap: show what the move could lead to and wait for Confirm (01-app-wide 3.4),
+ * or commit at once when the confirm step is off or the game has no preview for this decision.
+ * The round timer keeps running while the sheet is open; a timeout closes it.
+ */
+function requestCommit(app, game, value) {
+  if (ui.busy) return;
+  const r = rec(app);
+  if (!r) return;
+  const v = game.validate(r.state, value);
+  if (!v.ok) return;
+  const settings = app.store.data && app.store.data.settings;
+  let pv = null;
+  if (confirmOn(settings) && typeof game.preview === 'function') {
+    try {
+      pv = game.preview(r.state, v.value);
+    } catch (e) {
+      pv = null;
+    }
+  }
+  const html = pv ? confirmHtml(pv, { kicker: S.play.confirmKicker, youLabel: S.play.you, aiLabel: S.play.ai, back: S.play.confirmBack, ok: S.play.confirmOk }) : '';
+  const el = $('#confirm');
+  if (!html || !el) return doCommit(app, game, value, false);
+  closeConfirm();
+  const opener = document.activeElement;
+  el.innerHTML = html;
+  el.hidden = false;
+  const done = (go) => {
+    closeConfirm();
+    if (go) doCommit(app, game, value, false);
+    else if (opener && opener.isConnected) opener.focus();
+  };
+  const onClick = (e) => {
+    const b = e.target.closest('[data-cf]');
+    if (b) return done(b.dataset.cf === 'ok');
+    if (e.target === el) done(false);
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      done(false);
+    }
+  };
+  el.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey, true);
+  confirmCleanup = () => {
+    el.removeEventListener('click', onClick);
+    document.removeEventListener('keydown', onKey, true);
+  };
+  const ok = el.querySelector('[data-cf="ok"]');
+  if (ok) ok.focus();
+}
+
 async function doCommit(app, game, value, timedOut) {
   if (ui.busy) return;
   const r = rec(app);
@@ -347,6 +420,7 @@ async function doCommit(app, game, value, timedOut) {
   if (!v.ok && !timedOut) return;
   ui.busy = true;
   stopTimer();
+  closeConfirm();
   // Disable every control at once, so a double tap can never commit twice.
   $$('.controls button, .controls input').forEach((b) => {
     b.disabled = true;
@@ -359,7 +433,7 @@ async function doCommit(app, game, value, timedOut) {
   // Suspense reveal: the result is already decided and saved; this only paces the display.
   const plan = motionOn(app) ? revealPlan(game, before, next.state) : null;
   if (plan) {
-    await playOverlay(revealHtml(plan, { youLabel: S.play.you, skipLabel: S.play.tapToSkip, deciding: S.play.deciding }), TIMING);
+    await playOverlay(revealHtml(plan, { youLabel: S.play.you, skipLabel: S.play.tapToSkip, deciding: S.play.deciding, lockedIn: S.play.lockedIn }), TIMING);
   }
   ui.busy = false;
   ui.lastWasCommit = true;

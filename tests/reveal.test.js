@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../src/app/registry.js';
 import { startGame, commitHuman } from '../src/app/engine.js';
-import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, TOTAL_MS } from '../src/app/reveal.js';
+import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, TOTAL_MS, reelItems, confirmOn, confirmHtml } from '../src/app/reveal.js';
 
 test('animations follow the setting and reduce motion', () => {
   assert.equal(animationsOn({ animations: 'full', reduceMotion: 'system' }, false), true);
@@ -15,7 +15,7 @@ test('animations follow the setting and reduce motion', () => {
 });
 
 test('the reveal runs about 1 to 1.5 seconds', () => {
-  assert.ok(TOTAL_MS >= 1000 && TOTAL_MS <= 1500, String(TOTAL_MS));
+  assert.ok(TOTAL_MS >= 1500 && TOTAL_MS <= 2500, String(TOTAL_MS));
 });
 
 test('the timeline runs every stage in order without a skip', async () => {
@@ -75,7 +75,8 @@ for (const game of GAMES) {
       assert.ok(plan.ai.length > 0);
       assert.ok(Array.isArray(plan.options));
       const html = revealHtml(plan);
-      assert.ok(html.includes('data-stage="think"'));
+      assert.ok(html.includes('data-stage="ready"'));
+      assert.ok(html.includes('class="rv-item final"'), "the reel lands on the AI move");
       if (plan.gain) assert.equal(plan.gain.length, 2);
     }
     assert.ok(shown > 0, 'at least one reveal in a whole game');
@@ -100,4 +101,79 @@ test('labels are escaped and the opening card shows the level only', () => {
   assert.ok(html.includes('rv-g pos') && html.includes('rv-g neg'));
   const intro = introHtml({ title: 'Your opponent', level: 'Hard', help: 'Reads your play.' });
   assert.ok(intro.includes('Hard') && intro.includes('Reads your play.'));
+});
+
+test('the reel is long enough to spin and lands on the AI move', () => {
+  const items = reelItems(['Cooperate', 'Defect'], 'Defect');
+  assert.ok(items.length >= 15);
+  assert.equal(items[items.length - 1], 'Defect');
+  assert.deepEqual(reelItems([], 'Pass').slice(-1), ['Pass']);
+  const html = revealHtml({ you: 'Cooperate', ai: 'Defect', aiName: 'AI', options: ['Cooperate', 'Defect'], then: null, gain: [0, 5] }, { lockedIn: 'Locked in' });
+  assert.ok(html.includes('Locked in'));
+  assert.ok(/--land:\d+/.test(html));
+});
+
+test('confirm step is on by default and can be switched off', () => {
+  assert.equal(confirmOn({}), true);
+  assert.equal(confirmOn(undefined), true);
+  assert.equal(confirmOn({ confirmMoves: 'on' }), true);
+  assert.equal(confirmOn({ confirmMoves: 'off' }), false);
+});
+
+test('confirm sheet escapes text and signs numbers', () => {
+  const html = confirmHtml({ title: 'If you <b>defect', rows: [{ when: 'AI cooperates', you: 5, ai: -1.5 }, { when: 'Later', text: 'x & y' }], note: 'n' });
+  assert.ok(html.includes('&lt;b&gt;'));
+  assert.ok(html.includes('+5'));
+  assert.ok(html.includes('−1.5'));
+  assert.ok(html.includes('x &amp; y'));
+  assert.ok(html.includes('data-cf="ok"') && html.includes('data-cf="back"'));
+  assert.equal(confirmHtml(null), '');
+  assert.equal(confirmHtml({ title: 't', rows: [] }), '');
+});
+
+// Advice words that would turn the preview into a hint about which move is best.
+const ADVICE = /\b(best|should|recommend|better|worse|optimal|safest|wise)\b/i;
+
+for (const game of GAMES) {
+  test(`${game.id}: preview lists outcomes of the chosen move, never advice`, () => {
+    assert.equal(typeof game.preview, 'function');
+    let rec = startGame(game, { seed: 99, difficulty: game.noDifficulty ? 'none' : 'easy', mode: 'win' });
+    let previews = 0;
+    for (let guard = 0; guard < 200 && !game.isOver(rec.state); guard++) {
+      const d = game.currentDecision(rec.state);
+      const mv = humanMove(d);
+      const v = game.validate(rec.state, mv);
+      assert.ok(v.ok);
+      const pv = game.preview(rec.state, v.value);
+      if (pv) {
+        previews++;
+        assert.equal(typeof pv.title, 'string');
+        assert.ok(pv.rows.length >= 1);
+        for (const r of pv.rows) {
+          assert.equal(typeof r.when, 'string');
+          assert.ok(r.text || Number.isFinite(r.you) || Number.isFinite(r.ai), 'each row has an outcome');
+          if (r.you != null) assert.ok(Number.isFinite(r.you));
+          if (r.ai != null) assert.ok(Number.isFinite(r.ai));
+        }
+        const all = [pv.title, pv.note || '', ...pv.rows.map((r) => `${r.when} ${r.text || ''} ${r.after || ''}`)].join(' ');
+        assert.ok(!ADVICE.test(all), `no advice: ${all}`);
+        assert.ok(confirmHtml(pv).includes('cf-row'));
+      }
+      // Previewing must not change the state.
+      const snap = JSON.stringify(rec.state);
+      game.preview(rec.state, v.value);
+      assert.equal(JSON.stringify(rec.state), snap);
+      rec = commitHuman(game, rec, mv);
+    }
+    assert.ok(previews > 0, 'at least one decision gets a preview');
+  });
+}
+
+test('commons: no preview for the message step', () => {
+  const game = GAMES.find((g) => g.id === 'commons');
+  const rec = startGame(game, { seed: 5, difficulty: 'easy', mode: 'win' });
+  const d = game.currentDecision(rec.state);
+  if (d.kind === 'message' || /message/i.test(d.prompt || '')) {
+    assert.equal(game.preview(rec.state, humanMove(d)), null);
+  }
 });
