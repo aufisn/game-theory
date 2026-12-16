@@ -116,7 +116,9 @@ Tapping anywhere, or Enter, Space or Escape, skips straight to the final state. 
 
 ### 3.4 Confirm step
 
-With Confirm each move on (section 17, the default), choosing a move does not commit it. A sheet slides up headed "Before you commit" and the move, for example "If you defect", and lists what that move could lead to against each reply the AI could make, as points for you and for the AI, for example "AI cooperates: You +5 · AI 0" and "AI defects: You +1 · AI +1". Where the outcome depends on more than the next reply (a later offer, the fish stock, the next auction bid), a row says it in words, for example "Stock next season 60" or "The AI raises: the bidding goes on".
+With Confirm each move on (section 17, the default), choosing a move does not commit it. A sheet slides up headed "You have selected **Defect**, before committing…", with the chosen option in bold (for example Cooperate, Bid 20, Spot 4, Low price), and lists what that move could lead to against each reply the AI could make, as points for you and for the AI, for example "AI cooperates: You +5 · AI 0" and "AI defects: You +1 · AI +1". Where the outcome depends on more than the next reply (a later offer, the fish stock, the next auction bid), a row says it in words, for example "Stock next season 60" or "The AI raises: the bidding goes on".
+
+While the sheet is open, the control that opened it stays visible above the dimmed background as a highlighted copy (accent border, soft accent fill and ring), together with the selected option and the number field where the decision has them, so the player can see what triggered the sheet. The copy is not tappable, and it is removed if the screen size changes (for example when the Fold is opened or closed).
 
 Rules:
 

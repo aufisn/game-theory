@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../src/app/registry.js';
 import { startGame, commitHuman } from '../src/app/engine.js';
-import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, TOTAL_MS, reelItems, confirmOn, confirmHtml, caseMarks } from '../src/app/reveal.js';
+import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, TOTAL_MS, reelItems, confirmOn, confirmHtml, caseMarks, choiceLabel } from '../src/app/reveal.js';
 
 test('animations follow the setting and reduce motion', () => {
   assert.equal(animationsOn({ animations: 'full', reduceMotion: 'system' }, false), true);
@@ -131,6 +131,33 @@ test('confirm sheet escapes text and signs numbers', () => {
   assert.ok(html.includes('data-cf="ok"') && html.includes('data-cf="back"'));
   assert.equal(confirmHtml(null), '');
   assert.equal(confirmHtml({ title: 't', rows: [] }), '');
+});
+
+test('confirm sheet title names the chosen option in bold', () => {
+  assert.equal(choiceLabel({ title: 'If you cooperate' }), 'Cooperate');
+  assert.equal(choiceLabel({ title: 'If you bid 20' }), 'Bid 20');
+  assert.equal(choiceLabel({ title: "If you don't commit" }), "Don't commit");
+  assert.equal(choiceLabel({ title: 'x', choice: 'Spot 4' }), 'Spot 4');
+  const html = confirmHtml({ title: 'If you bid 20', rows: [{ when: 'a', you: 80 }, { when: 'b', you: -20 }] });
+  assert.ok(html.includes('You have selected <strong class="cf-pick">Bid 20</strong>, before committing…'));
+  assert.ok(!html.includes('cf-kicker'));
+  const own = confirmHtml({ title: 'If you pass', rows: [{ when: 'a', you: 0 }] }, { lead: 'Picked {x}.' });
+  assert.ok(own.includes('Picked <strong class="cf-pick">Pass</strong>.'));
+});
+
+test('every game names its chosen option for the sheet title', async () => {
+  const { GAMES } = await import('../src/app/registry.js');
+  const { startGame } = await import('../src/app/engine.js');
+  for (const game of GAMES) {
+    const rec = startGame(game, { seed: 3, difficulty: game.noDifficulty ? 'none' : 'normal', mode: 'win' });
+    const d = game.currentDecision(rec.state);
+    const inp = d.input || {};
+    const v = inp.options && inp.options.length ? inp.options[0].value : inp.start ?? inp.min ?? 1;
+    const pv = game.preview && game.preview(rec.state, game.validate(rec.state, v).value ?? v);
+    if (!pv) continue;
+    const x = choiceLabel(pv);
+    assert.ok(x && !/^if you/i.test(x) && x[0] === x[0].toUpperCase(), `${game.id}: ${x}`);
+  }
 });
 
 // Advice words that would turn the preview into a hint about which move is best.

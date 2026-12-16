@@ -206,7 +206,7 @@ function bindPlay(app, game, r, d) {
   screen.addEventListener('click', (e) => {
     if (ui.busy) return;
     const c = e.target.closest('[data-commit]');
-    if (c) return requestCommit(app, game, JSON.parse(c.dataset.commit));
+    if (c) return requestCommit(app, game, JSON.parse(c.dataset.commit), c);
     const s = e.target.closest('[data-select]');
     if (s) {
       ui.draft = { key: decisionKey(r), raw: JSON.parse(s.dataset.select) };
@@ -228,7 +228,7 @@ function bindPlay(app, game, r, d) {
     }
     if (e.target.id === 'commit') {
       const v = currentValue(game, r, d);
-      if (v.ok) requestCommit(app, game, v.value);
+      if (v.ok) requestCommit(app, game, v.value, e.target);
     }
   });
   const num = $('#num');
@@ -241,7 +241,7 @@ function bindPlay(app, game, r, d) {
       if (e.key === 'Enter') {
         e.preventDefault();
         const v = currentValue(game, r, d);
-        if (v.ok && !ui.busy && !confirmShowing()) requestCommit(app, game, v.value);
+        if (v.ok && !ui.busy && !confirmShowing()) requestCommit(app, game, v.value, $('#commit'));
       }
     });
   }
@@ -349,6 +349,28 @@ const confirmShowing = () => {
 };
 
 let confirmCleanup = null;
+/**
+ * Keep what you picked visible above the dimmed background while the sheet is open:
+ * a highlighted copy of each picked control sits over the original, under the sheet.
+ */
+function spotlight(overlay, els) {
+  const sheet = overlay.querySelector('.cf');
+  for (const src of els) {
+    const r = src.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const g = src.cloneNode(true);
+    g.removeAttribute('id');
+    g.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    if ('value' in src) g.value = src.value;
+    g.setAttribute('aria-hidden', 'true');
+    g.setAttribute('tabindex', '-1');
+    if ('disabled' in g) g.disabled = true;
+    g.classList.add('cf-ghost');
+    Object.assign(g.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0' });
+    overlay.insertBefore(g, sheet);
+  }
+}
+
 function closeConfirm() {
   if (confirmCleanup) confirmCleanup();
   confirmCleanup = null;
@@ -364,7 +386,7 @@ function closeConfirm() {
  * or commit at once when the confirm step is off or the game has no preview for this decision.
  * The round timer keeps running while the sheet is open; a timeout closes it.
  */
-function requestCommit(app, game, value) {
+function requestCommit(app, game, value, trigger = null) {
   if (ui.busy) return;
   const r = rec(app);
   if (!r) return;
@@ -379,13 +401,17 @@ function requestCommit(app, game, value) {
       pv = null;
     }
   }
-  const html = pv ? confirmHtml(pv, { kicker: S.play.confirmKicker, youLabel: S.play.you, aiLabel: S.play.ai, back: S.play.confirmBack, ok: S.play.confirmOk, bestLabel: S.play.bestCase, worstLabel: S.play.worstCase, sameLabel: S.play.sameCase, laterLabel: S.play.laterCase }) : '';
+  const html = pv ? confirmHtml(pv, { lead: S.play.confirmLead, kicker: S.play.confirmKicker, youLabel: S.play.you, aiLabel: S.play.ai, back: S.play.confirmBack, ok: S.play.confirmOk, bestLabel: S.play.bestCase, worstLabel: S.play.worstCase, sameLabel: S.play.sameCase, laterLabel: S.play.laterCase }) : '';
   const el = $('#confirm');
   if (!html || !el) return doCommit(app, game, value, false);
   closeConfirm();
   const opener = document.activeElement;
   el.innerHTML = html;
   el.hidden = false;
+  const picked = [trigger, $('[data-select][aria-checked="true"]'), $('#num')].filter((x, i, a) => x && x.isConnected && a.indexOf(x) === i);
+  spotlight(el, picked);
+  const onResize = () => el.querySelectorAll('.cf-ghost').forEach((g) => g.remove());
+  window.addEventListener('resize', onResize);
   const done = (go) => {
     closeConfirm();
     if (go) doCommit(app, game, value, false);
@@ -405,6 +431,7 @@ function requestCommit(app, game, value) {
   el.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey, true);
   confirmCleanup = () => {
+    window.removeEventListener('resize', onResize);
     el.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKey, true);
   };

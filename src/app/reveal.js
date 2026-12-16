@@ -190,7 +190,19 @@ const num = (n) => {
  * The confirm sheet: what the chosen move could lead to against each AI response.
  * It lists outcomes only, never which move is better, so it can't stand in for a hint.
  */
-export function confirmHtml(pv, { kicker = 'Before you commit', youLabel = 'You', aiLabel = 'AI', back = 'Change', ok = 'Confirm', bestLabel = 'Best case', worstLabel = 'Worst case', sameLabel = 'Your points are the same whatever the AI does.', laterLabel = 'Your points this season are the same whatever the AI does, so the cases are marked by the stock left for next season.' } = {}) {
+const headline = (lead, x) => {
+  const [a, b = ''] = String(lead).split('{x}');
+  return `${escHtml(a)}<strong class="cf-pick">${escHtml(x)}</strong>${escHtml(b)}`;
+};
+
+/** The chosen option in words, from the preview: its own choice, or its title without "If you". */
+export function choiceLabel(pv) {
+  if (pv && pv.choice) return String(pv.choice);
+  const t = String((pv && pv.title) || '').replace(/^if you\s+/i, '');
+  return t ? t[0].toUpperCase() + t.slice(1) : '';
+}
+
+export function confirmHtml(pv, { lead = 'You have selected {x}, before committing…', kicker = 'Before you commit', youLabel = 'You', aiLabel = 'AI', back = 'Change', ok = 'Confirm', bestLabel = 'Best case', worstLabel = 'Worst case', sameLabel = 'Your points are the same whatever the AI does.', laterLabel = 'Your points this season are the same whatever the AI does, so the cases are marked by the stock left for next season.' } = {}) {
   if (!pv || !Array.isArray(pv.rows) || !pv.rows.length) return '';
   const marks = caseMarks(pv.rows);
   const rows = pv.rows
@@ -205,8 +217,7 @@ export function confirmHtml(pv, { kicker = 'Before you commit', youLabel = 'You'
     })
     .join('');
   return `<div class="cf" role="document">
-    <p class="cf-kicker">${escHtml(kicker)}</p>
-    <h2 id="cf-title">${escHtml(pv.title)}</h2>
+    <h2 id="cf-title">${headline(lead, choiceLabel(pv) || pv.title || kicker)}</h2>
     <ul class="cf-rows">${rows}</ul>
     ${marks.same ? `<p class="cf-note">${escHtml(marks.byLater ? laterLabel : sameLabel)}</p>` : ''}
     ${pv.note ? `<p class="cf-note">${escHtml(pv.note)}</p>` : ''}

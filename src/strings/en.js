@@ -85,6 +85,7 @@ export default {
     deciding: 'is deciding',
     lockedIn: 'Locked in',
     confirmKicker: 'Before you commit',
+    confirmLead: 'You have selected {x}, before committing…',
     confirmBack: 'Change',
     confirmOk: 'Confirm',
     bestCase: 'Best case',

@@ -178,7 +178,7 @@ function hotelling(state, v) {
     const spots = [...new Set([0, Math.floor((SPOTS - 1) / 2), SPOTS - 1, s])].sort((x, y) => x - y);
     const phase2 = phaseOf(n) === 2;
     return {
-      title: `If you set up at ${s}`,
+      title: `If you set up at ${s}`, choice: `Spot ${s}`,
       rows: spots.map((a) => pair(a === s ? `The AI picks ${a} too` : `The AI picks ${a}`, phase2 ? revenue(s, a, 2, 2) : revenue(s, a))),
       note: phase2 ? 'Shown at Medium prices for both. You set prices next, once both spots are shown.' : 'Prices are fixed at 1 in this phase.',
     };
@@ -186,7 +186,7 @@ function hotelling(state, v) {
   const sp = state.spots;
   const p = Number(v);
   return {
-    title: `If you charge ${PRICE_NAMES[p]}`,
+    title: `If you charge ${PRICE_NAMES[p]}`, choice: `${PRICE_NAMES[p]} price`,
     rows: [1, 2, 3].map((q) => pair(`The AI charges ${PRICE_NAMES[q]}`, revenue(sp.human, sp.ai, p, q))),
   };
 }
