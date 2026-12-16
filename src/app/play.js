@@ -165,7 +165,7 @@ export function renderPlay(app) {
     : `<aside class="side" aria-label="${esc(S.play.history)}">${histHtml ? `<h2 class="h3">${esc(S.play.history)}</h2>${histHtml}` : ''}</aside>`;
   const html = `<section class="screen play">
     <header class="playbar">
-      <div class="pb-left"><h1 class="pb-title">${esc(game.title)}</h1><span class="pb-round">${esc(S.play.round(game.roundWord || 'Round', roundNo, total))}</span></div>
+      <div class="pb-left"><h1 class="pb-title">${esc(game.title)}</h1><span class="pb-round">${esc(S.play.round(game.roundWord || 'Round', roundNo, total))}${game.roundNote ? `<span class="pb-note"> · ${esc(game.roundNote(r.state, roundNo))}</span>` : ''}</span></div>
       <div class="pb-scores" aria-label="Scores"><span class="score you"><span class="score-lbl">${esc(S.play.you)}</span><strong>${fmt(sc.you)}</strong></span><span class="score ai"><span class="score-lbl">${esc(S.play.ai)}</span><strong>${fmt(sc.ai)}</strong></span></div>
       <button type="button" class="btn ghost icon-only" id="menu-btn" aria-haspopup="dialog" aria-label="${esc(S.play.menu)}">${icon('more')}</button>
     </header>

@@ -280,6 +280,7 @@ h1:focus { outline: none; }
 .pb-left { min-width: 0; display: flex; flex-direction: column; }
 .pb-title { font-size: var(--fs-md); font-weight: 650; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pb-round { color: var(--text-3); font-size: var(--fs-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pb-note { white-space: nowrap; }
 .pb-scores { display: flex; gap: var(--s1); padding: 3px; background: var(--surface-3); border-radius: var(--r-md); }
 .score { display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 2px var(--s3); border-radius: 9px; line-height: 1.15; }
 .score.you { background: var(--surface); box-shadow: var(--shadow-1); }

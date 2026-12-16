@@ -31,7 +31,7 @@ while L < 30:
 
 So the game always has at least 5 rounds, ends after round 5 with probability 10%, and so on, with a hard cap of 30. Expected length is about 13.4 rounds (14 without the cap). L is stored in the hidden state and never shown during play.
 
-The player is told: "The game lasts at least 5 rounds. After that, each round has a 1 in 10 chance of being the last." The cap of 30 is not shown, because a known last round changes the game.
+The player is told: "No fixed number of rounds. You play at least 5, and from round 5 on, each round has a 10% chance of being the last." The header shows the round with a status, never a total: "Round 3 · at least 5 rounds" before round 5, and "Round 13 · could end any round now" from round 5 on. (Wording changed 16 Dec after "1 in 10" was misread as "round 1 of 10".) The cap of 30 is not shown, because a known last round changes the game.
 
 ### 3.2 Each round
 
@@ -123,7 +123,7 @@ Reclassify every round. Hard always plays this personality (01-app-wide.md, 3.2)
 | People usually | Round 1: "About half of people cooperate in the first round." After mutual cooperation: "Most people keep cooperating after a round where both cooperated." After the AI defected: "Many people hit back once, then try cooperating again." |
 | So far this opponent has | "cooperated in {c} of {n} rounds" plus, if true, "and copied your last move every time" or "and never cooperated after you defected" |
 
-Extra coach line from round 5: "Each round from now has a 1 in 10 chance of being the last, so on average the game still has several rounds to go."
+Extra coach line from round 5: "Each round from now has a 10% chance of being the last, so on average the game still has several rounds to go."
 
 ## 11. Debrief
 

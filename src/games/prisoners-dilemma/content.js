@@ -8,7 +8,7 @@ const PAST = { C: 'cooperated', D: 'defected' };
 export const title = "Prisoner's dilemma";
 export const tile = 'Why cooperation can last when the game may go on.';
 export const rulesSummary =
-  'Each round you and the AI choose Cooperate or Defect at the same time. Both cooperate: 3 points each. Both defect: 1 each. If one defects on a cooperator, the defector gets 5 and the cooperator 0. The game lasts at least 5 rounds. After that, each round has a 1 in 10 chance of being the last.';
+  'Each round you and the AI choose Cooperate or Defect at the same time. Both cooperate: 3 points each. Both defect: 1 each. If one defects on a cooperator, the defector gets 5 and the cooperator 0. No fixed number of rounds. You play at least 5, and from round 5 on, each round has a 10% chance of being the last.';
 
 export const options = [
   {
@@ -30,7 +30,7 @@ function cells() {
 export function board(state) {
   const n = state.rounds.length;
   let h = '';
-  h += `<p class="info">The game lasts at least 5 rounds. After that, each round has a 1 in 10 chance of being the last.</p>`;
+  h += `<p class="info">No fixed number of rounds. You play at least 5, and from round 5 on, each round has a 10% chance of being the last.</p>`;
   const last = state.rounds[n - 1];
   if (last) {
     let t = `Round ${last.n}: you ${PAST[last.human.exec]}, the AI ${PAST[last.ai.exec]}. You got ${last.pay[0]}, the AI got ${last.pay[1]}.`;
@@ -100,7 +100,7 @@ export function hints(state) {
     out.push({ label: 'sofar', text: t + '.' });
   }
   if (n + 1 >= 5) {
-    out.push({ label: 'extra', text: 'Each round from now has a 1 in 10 chance of being the last, so on average the game still has several rounds to go.' });
+    out.push({ label: 'extra', text: 'Each round from now has a 10% chance of being the last, so on average the game still has several rounds to go.' });
   }
   return out;
 }

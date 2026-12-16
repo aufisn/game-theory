@@ -294,3 +294,16 @@ test('dollar auction: worst case is the bidding running to the limit', () => {
   assert.equal(capped.rows.length, 1);
   assert.equal(capped.rows[0].you, -100);
 });
+
+test('prisoner\'s dilemma header says the game has no fixed length', async () => {
+  const { GAMES } = await import('../src/app/registry.js');
+  const pd = GAMES.find((g) => g.id === 'prisoners-dilemma');
+  assert.equal(pd.roundNote({}, 3), 'at least 5 rounds');
+  assert.equal(pd.roundNote({}, 5), 'could end any round now');
+  assert.equal(pd.roundNote({}, 13), 'could end any round now');
+  assert.equal(pd.totalRounds({}), null);
+  for (const g of GAMES) if (g.id !== 'prisoners-dilemma') assert.ok(g.totalRounds({ rounds: [], auctions: [] }) > 0, `${g.id} has a fixed length`);
+  const { startGame } = await import('../src/app/engine.js');
+  const rec = startGame(pd, { seed: 1, difficulty: 'normal', mode: 'win' });
+  assert.ok(!/1 in 10/.test(pd.board(rec.state)) && /No fixed number of rounds/.test(pd.board(rec.state)));
+});

@@ -10,6 +10,7 @@ export default {
   rulesVersion: 1,
   roundWord: 'Round',
   totalRounds: () => null,
+  roundNote: (state, n) => (n < rules.MIN_ROUNDS ? `at least ${rules.MIN_ROUNDS} rounds` : 'could end any round now'),
   ...rules,
   ...content,
   preview: (state, value) => PREVIEWS['prisoners-dilemma'](state, value),
