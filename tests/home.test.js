@@ -51,3 +51,10 @@ test('every game card has its own soft tint', async () => {
     assert.ok(Math.min(d, 360 - d) >= 30, `${GAME_ORDER[i]} vs ${GAME_ORDER[i + 1]}`);
   }
 });
+
+test('the debrief calls the top of the rating scale the best standard strategy, not the best possible', async () => {
+  const D = (await import('../src/strings/en.js')).default.debrief;
+  assert.equal(D.best, 'Best standard strategy');
+  assert.equal(D.ratingLine(100, 'Excellent'), 'Excellent: 100% of the best standard strategy');
+  assert.ok(!JSON.stringify(Object.keys(D).map((k) => typeof D[k] === 'string' ? D[k] : '')).toLowerCase().includes('best possible'));
+});
