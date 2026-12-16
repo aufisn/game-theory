@@ -130,8 +130,9 @@ Extra coach line from round 5: "Each round from now has a 25% chance of being th
 - **Your result:** totals, outcome, benchmarks, a strip of coloured squares with letters C and D for each round (yours on top, the AI's below), and the cooperation rate of each side. With Mistakes On, flipped moves are outlined and labelled "mistake".
 - **The opponent:** for example "Tit-for-tat: cooperates first, then copies your last move. It cooperated in 9 of 12 rounds."
 - **Turning point rule:** the first round in which either player defected right after a round of mutual cooperation. If there was none and both cooperated throughout, say "Neither side ever broke cooperation." If the first move of the game was a defection by either side, use round 1.
-- **The lesson:** "When the game might continue, defecting today costs you cooperation tomorrow. With these payoffs, cooperation can hold as long as the chance of another round is at least 50%; here it was 90%. Strategies that start nice, hit back, forgive and are easy to read did best in Axelrod's computer tournaments."
+- **The lesson:** "When the game might continue, defecting today costs you cooperation tomorrow. With these payoffs, cooperation can hold as long as the chance of another round is at least 50%; here it is 75%. Strategies that start nice, hit back, forgive and are easy to read did best in Axelrod's computer tournaments."
 - **Example:** "On quiet stretches of the Western Front in 1914 and 1915, opposing units often held back fire as long as the other side did. Each side knew it would face the same enemy tomorrow."
+- **Nash equilibrium:** "In a single round, both defecting is the only Nash equilibrium: whatever the AI does, defecting pays you more. Over repeated rounds, cooperation can also be an equilibrium, because each round has a 75% chance of another one after it. That is enough for a reply-in-kind strategy to make cheating not worth it." Then how the player compared with it, and the score of always defecting against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

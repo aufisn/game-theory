@@ -123,6 +123,7 @@ For a puzzle with only two options, rank 3 means rank 2.
 - **Turning point rule:** the first puzzle you missed. If you matched all ten, say "You matched every puzzle."
 - **The lesson:** "Without talking, people still coordinate far better than chance, by picking what stands out to both: the first, the roundest, the most famous. Good coordinators ask what the other person will expect them to pick, not what they like best."
 - **Example:** "Friends who lose each other in a crowded mall often find each other at the main entrance or the information desk, without having agreed on it."
+- **Nash equilibrium:** "Every pair of matching picks is a Nash equilibrium: once you match, neither of you wants to switch. With so many equilibria, the hard part is choosing which one, and a focal point is the one that stands out to both of you." Then how the player compared with it, and the score of always picking the most obvious answer against the same opponent (01-app-wide.md, section 5).
 
 ## 13. Lesson check
 

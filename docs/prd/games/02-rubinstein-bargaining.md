@@ -112,6 +112,7 @@ Starting values in the human-like and named rows are to be tuned in testing.
 - **Turning point rule:** the first rejection after which you finally received less than the offer you rejected was worth at that time. If there was none, use the offer that was accepted.
 - **The lesson:** "Each rejection shrinks the pie for both sides, so patience is power: the side that loses less by waiting can hold out for more. Good negotiators settle quickly, because a slightly smaller share today often beats a bigger share later."
 - **Example:** "A seller who must move house next week usually accepts a lower price than one who can wait months. Buyers can often sense that, and offer less."
+- **Nash equilibrium:** "Both sides agreeing straight away is the Nash equilibrium of this game: the opener keeps the textbook share for offer 1 (from working back from offer 10 with both delay costs) and the other side accepts at once." Then how the player compared with it, and the score of the equilibrium split against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

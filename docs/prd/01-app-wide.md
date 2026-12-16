@@ -28,7 +28,7 @@ First launch only: Welcome
 | Home | Resume card if a game is in progress, the ten game tiles (title, one-line lesson, status badge), Progress, Settings, update banner if waiting (section 13) | Any tile, Progress, Settings |
 | Setup | Game title, rules summary (under 80 words), difficulty (Easy, Normal, Hard), mode (Play to win, Coach me), game options if the game has any, "Start game" | Start, Back to Home |
 | Play | Round counter, scores so far, the game board, input controls, the commit button, in Coach me the hint panel, a menu with Rules and Quit | Debrief when the game ends, Home after Quit |
-| Debrief | Four parts: Your result, The opponent, The turning point, The lesson (section 5) | Continue to lesson check |
+| Debrief | Five parts: Your result, The opponent, Nash equilibrium, The turning point, The lesson (section 5) | Continue to lesson check |
 | Lesson check | One multiple-choice question, then the right answer and a one-paragraph explanation | Play again, Home |
 | Progress | Grid of the ten games with status, per-game stats, history list | Game detail, Home |
 | Game detail | Round-by-round record of one past game and its debrief | Back |
@@ -152,12 +152,13 @@ Coach me has a "Reveal opponent" button in the Play menu. It asks for confirmati
 
 ## 5. Debrief
 
-Every debrief has the same four parts, in this order. Each game file defines the content.
+Every debrief has the same five parts, in this order. Each game file defines the content.
 
 1. **Your result:** the rating and grade (section 8.4) with a bar, then three numbers side by side: your score, "Best possible" (the best standard strategy against this opponent) and "Typical player (simulated)". Below them: your score against the AI's, a note on how the rating is measured, and the name of the best standard strategy. Below them, a round-by-round strip.
 2. **The opponent:** the personality's name, category and one-line rule, plus one sentence on how it played against you.
-3. **The turning point:** the round chosen by the game file's turning point rule, with one or two sentences on what happened.
-4. **The lesson:** two to four sentences on the idea the game teaches and one everyday or historical example from the game file. No examples from energy, oil, gas, mining, government ministries or the owner's work.
+3. **Nash equilibrium** (added 16 Dec at the owner's request): a one-line definition ("A Nash equilibrium is a set of moves where no player can do better by changing only their own move."), then the game's equilibrium in plain words, saying so where there are several or a mixed one; then how the player's moves compared with it (for example how many rounds they defected or took the maximum); then one line comparing their score with the textbook equilibrium play against the same opponent ("Playing always defecting against this same opponent would have scored about 9. You scored 14, 5 more."), using the textbook seat from section 8.2 in the same units as the score shown above. The text lives in src/games/equilibria.js. Equilibrium is never shown during play, in hints or on the confirm sheet, so it gives no advice before a move.
+4. **The turning point:** the round chosen by the game file's turning point rule, with one or two sentences on what happened.
+5. **The lesson:** two to four sentences on the idea the game teaches and one everyday or historical example from the game file. No examples from energy, oil, gas, mining, government ministries or the owner's work.
 
 Debrief text is built from templates. No text is generated at runtime by a language model.
 

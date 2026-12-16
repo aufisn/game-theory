@@ -105,6 +105,7 @@ The human-like probabilities are starting values to tune. Named and adaptive per
 - **Turning point rule:** the first crash. If none, the first round in which a commitment made the other side swerve. If none, round 1.
 - **The lesson:** "Chicken rewards whoever can make backing down impossible, as long as the other side believes it and can still back down. If both sides lock themselves in, the crash hurts both badly. Without commitment, the textbook goes straight only rarely, because the crash is so costly."
 - **Example:** "In the Cuban Missile Crisis of 1962, the US announced a naval blockade and made clear it would not back off, leaving the Soviet Union to decide whether to turn its ships around. Both sides also looked for ways to let the other step back without a crash."
+- **Nash equilibrium:** "Without commitment, chicken has three Nash equilibria: two where one side goes straight and the other swerves, and a mixed one where each side goes straight 1 time in 10. Committing first lets you pick the equilibrium that favours you, because the other side's best reply becomes swerving." Then how the player compared with it, and the score of the mixed equilibrium (never committing, going straight 1 time in 10) against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

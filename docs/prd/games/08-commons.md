@@ -110,6 +110,7 @@ When the stock is below 40, an extra line: "At this level the stock can't refill
 - **Turning point rule:** the first season in which either player took more than 10. If none, the first season the stock fell below 100. If neither, say "The stock stayed full all game."
 - **The lesson:** "Each user keeps what they take but shares the cost of a falling stock, so the selfish logic leads both to overfish. Shared resources last when users can see what others take, match restraint with restraint, and agree on simple limits. Elinor Ostrom won a Nobel prize for showing that communities often manage this without outside control."
 - **Example:** "The cod off Newfoundland were fished so hard that in 1992 Canada closed the fishery entirely. Tens of thousands of people lost work, and the stock took decades to start recovering."
+- **Nash equilibrium:** "In any single season, taking the most, 20, is your best move whatever the AI takes, because fish you leave are partly caught by the AI. So both taking 20 is the Nash equilibrium of a season, and if both keep it up the fishery collapses after season 3. Taking 10 each keeps the stock at 100, but it is not an equilibrium of a season, so it needs trust." Then how the player compared with it, and the score of taking 20 every season against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

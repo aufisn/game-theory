@@ -90,6 +90,7 @@ One only: **Seller** (category Textbook). Accept if the offer is at least V; oth
 - **Turning point rule:** the first accepted deal that lost points. If none lost points, the deal with your highest offer.
 - **The lesson:** "The owner only says yes when your offer is at least what the company is worth to them, so a yes means the company is at the low end of what you hoped. Here that effect beats the 50% gain you add, and every positive offer loses on average. When the other side knows more and decides whether to deal, ask what their yes would tell you."
 - **Example:** "A used car that a private seller is happy to let go at your price is more likely to have a problem you can't see. Economists call this the market for lemons."
+- **Nash equilibrium:** "The owner here follows a fixed rule: it sells whenever your offer covers its value. So the equilibrium is simply your best reply to that rule, which is to offer 0. Any offer above 0 loses points on average, because a yes means the company is worth less than you hoped." Then how the player compared with it, and the score of offering 0 every deal against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

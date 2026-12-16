@@ -3,6 +3,7 @@ import S from '../strings/en.js';
 import { esc, fmt, tpl } from '../lib/util.js';
 import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
 import { byId } from './registry.js';
+import { EQUILIBRIA, DEFINITION } from '../games/equilibria.js';
 import { commitHuman, benchmarks, toHistory, decision } from './engine.js';
 import { $, $$, dialog, setScreen, announce, dialogOpen, onDialogChange, icon } from './ui.js';
 import { animationsOn, revealPlan, revealHtml, introHtml, runTimeline, skipSignal, sleepWithSkip, TIMING, INTRO_TIMING, confirmOn, confirmHtml } from './reveal.js';
@@ -545,11 +546,24 @@ export function debriefHtml(app, e, { forDetail = false } = {}) {
   <section class="db-part" aria-labelledby="db2"><h2 id="db2">${esc(D.opponent)}</h2>
     <p><strong>${esc(p.name)}</strong> (${esc(S.category[p.category])}): ${esc(p.rule)} ${esc(db.opponentPlay || '')}</p>
     ${e.revealed ? `<p class="muted">${esc(D.revealedNote(e.revealedRound || 1))}</p>` : ''}</section>
+  ${eqHtml(e, game, bm, hasRating, youPts)}
   <section class="db-part" aria-labelledby="db3"><h2 id="db3">${esc(D.turning)}</h2>
     ${tp.round ? `<p class="tp-round">${esc(game.roundWord || D.round)} ${esc(tp.round)}</p>` : ''}<p>${esc(tp.text)}</p></section>
   <section class="db-part" aria-labelledby="db4"><h2 id="db4">${esc(D.lesson)}</h2>
     <p>${esc(game.lesson)}</p><p><strong>${esc(D.example)}:</strong> ${esc(game.example)}</p></section>`;
   return h;
+}
+
+/** The Nash equilibrium section of the debrief (01-app-wide.md, 9.5). Debrief only. */
+export function eqHtml(e, game, bm, hasRating, youPts) {
+  const fn = EQUILIBRIA[e.gameId];
+  if (!fn) return '';
+  const D = S.debrief;
+  const q = fn(e.state);
+  const t = bm ? (hasRating && bm.seats ? bm.seats.textbook : bm.textbook) : null;
+  const cmp = typeof t === 'number' && typeof youPts === 'number' ? `<p>${esc(D.eqCompare(q.bench, fmt(t), fmt(youPts), youPts - t))}</p>` : '';
+  return `<section class="db-part db-eq" aria-labelledby="db-eq"><h2 id="db-eq">${esc(D.equilibrium)}</h2>
+    <p class="muted small">${esc(DEFINITION)}</p><p>${esc(q.what)}</p><p>${esc(q.yours)}</p>${cmp}</section>`;
 }
 
 export function renderDebrief(app, id) {

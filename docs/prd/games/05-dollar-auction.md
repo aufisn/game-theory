@@ -109,6 +109,7 @@ When the two bids add up to more than 100, an extra line: "Together you've now b
 - **Turning point rule:** the first bid at which the two players' bids together exceeded 100. If that never happened, the auction in which you scored lowest.
 - **The lesson:** "Each raise looks rational on its own, because it turns a sure loss into a chance of winning. But both bidders think that way, so the bidding climbs past the prize's value. Money already spent shouldn't drive the next decision; decide before you start how far you'll go."
 - **Example:** "Britain and France kept funding the Concorde airliner long after it was clear it would never pay back, partly because so much had already been spent. Economists still call this the Concorde fallacy."
+- **Nash equilibrium:** "In theory, the equilibrium is for the first bidder to make one opening bid and for the other side never to answer it, so no bidding war starts. Once a war is under way, each raise looks sensible on its own, but together they cost both sides more than the prize is worth." Then how the player compared with it, and the score of bidding once and never raising against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

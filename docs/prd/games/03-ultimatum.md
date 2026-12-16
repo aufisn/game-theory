@@ -106,6 +106,7 @@ Typical-person acceptance (starting values, shaped by published ultimatum studie
 - **Turning point rule:** the first rejected offer, by either side. If none was rejected, the round with the lowest accepted offer.
 - **The lesson:** "The textbook expects responders to take anything above zero. People don't: they turn down offers that feel insulting, and proposers who know this offer close to half. Fairness is part of the game whenever the other side can say no. The dictator round shows that many people give even when nothing forces them to."
 - **Example:** "When a seller makes a take-it-or-leave-it price that feels greedy, many buyers walk away even though they wanted the item, just to avoid rewarding it."
+- **Nash equilibrium:** "Textbook theory says a responder should accept any offer above 0, because something beats nothing. Knowing that, the proposer's equilibrium offer is the smallest one, 1, and in the dictator round it is to give 0. Real responders often refuse low offers, which is why the textbook offer can backfire." Then how the player compared with it, and the score of offering 1 and accepting any offer above 0 against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 

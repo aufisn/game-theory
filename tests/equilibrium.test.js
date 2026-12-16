@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EQUILIBRIA, DEFINITION } from '../src/games/equilibria.js';
+import { PREVIEWS } from '../src/games/previews.js';
+import S from '../src/strings/en.js';
+import { start, playOut, makeRng } from './helpers.js';
+import { decision } from '../src/app/engine.js';
+
+const IDS = ['prisoners-dilemma', 'rubinstein-bargaining', 'ultimatum', 'chicken', 'dollar-auction', 'winners-curse', 'stag-hunt', 'commons', 'focal-points', 'hotelling'];
+
+async function finished(id, seat = 'typicalSeat', seed = 7) {
+  const g = (await import(`../src/games/${id}/index.js`)).default;
+  const rng = makeRng(seed);
+  const rec = playOut(g, start(g, { difficulty: 'easy', seed }), (r) => g[seat](g.view(r.state, 'human'), rng));
+  return { g, rec };
+}
+
+test('every game has an equilibrium note with what, yours and bench', async () => {
+  assert.equal(Object.keys(EQUILIBRIA).length, 10);
+  for (const id of IDS) {
+    const { rec } = await finished(id);
+    const q = EQUILIBRIA[id](rec.state);
+    for (const k of ['what', 'yours', 'bench']) assert.ok(typeof q[k] === 'string' && q[k].length > 5, `${id}.${k}`);
+    assert.ok(!/undefined|NaN|null/.test(q.what + q.yours + q.bench), `${id}: ${q.yours}`);
+  }
+  assert.match(DEFINITION, /no player can do better by changing only their own move/);
+});
+
+test('games with several or mixed equilibria say so', async () => {
+  for (const id of ['stag-hunt', 'chicken', 'focal-points', 'hotelling']) {
+    const { rec } = await finished(id);
+    assert.match(EQUILIBRIA[id](rec.state).what, /two|three|every pair|mixed|some have two/i, id);
+  }
+  const { rec } = await finished('chicken');
+  assert.match(EQUILIBRIA.chicken(rec.state).what, /mixed/);
+});
+
+test('prisoner\'s dilemma: one-round defect, cooperation possible at 75%, counts defections', async () => {
+  const { g } = await finished('prisoners-dilemma');
+  let rec = start(g, { difficulty: 'easy', seed: 3 });
+  rec = playOut(g, rec, () => 'C');
+  const q = EQUILIBRIA['prisoners-dilemma'](rec.state);
+  assert.match(q.what, /both defecting is the only Nash equilibrium/);
+  assert.match(q.what, /75%/);
+  assert.match(q.yours, /^You defected in 0 of \d+ rounds, so you stayed with cooperation/);
+});
+
+test('textbook seat play matches the equilibrium counts', async () => {
+  const pd = await finished('prisoners-dilemma', 'textbookSeat');
+  assert.match(EQUILIBRIA['prisoners-dilemma'](pd.rec.state).yours, /playing the one-round equilibrium every time/);
+  const wc = await finished('winners-curse', 'textbookSeat');
+  assert.match(EQUILIBRIA['winners-curse'](wc.rec.state).yours, /You offered 0 in all 8 deals/);
+  const cm = await finished('commons', 'textbookSeat');
+  const n = cm.rec.state.rounds.length;
+  assert.match(EQUILIBRIA.commons(cm.rec.state).yours, new RegExp(`You took 20 in ${n} of ${n} seasons`));
+  const da = await finished('dollar-auction', 'textbookSeat');
+  assert.match(EQUILIBRIA['dollar-auction'](da.rec.state).yours, /never raised after being outbid/);
+});
+
+test('bargaining equilibrium names the textbook split for these costs', () => {
+  const state = { opener: 'human', costs: { human: 0.1, ai: 0.2 }, rounds: [{ n: 1, proposer: 'human', keep: 60, accepted: true }] };
+  const q = EQUILIBRIA['rubinstein-bargaining'](state);
+  assert.match(q.what, /you open by keeping 57 and the AI accepts at once/);
+  assert.match(q.yours, /offer 1, with you getting 60 of 100/);
+});
+
+test('hotelling counts the middle in phase 1 and equilibrium prices in phase 2', () => {
+  const rounds = [1, 2, 3, 4, 5].map((n) => ({ n, spot: { human: 5, ai: 5 }, price: null }));
+  rounds.push({ n: 6, spot: { human: 3, ai: 6 }, price: { human: 3, ai: 3 } });
+  rounds.push({ n: 7, spot: { human: 0, ai: 3 }, price: { human: 1, ai: 1 } });
+  const q = EQUILIBRIA.hotelling({ rounds });
+  assert.match(q.yours, /spot 5, in 5 of 5 rounds/);
+  assert.match(q.yours, /in 1 of the 1 round where one existed/);
+});
+
+test('score comparison line: more, fewer, about the same', () => {
+  const f = S.debrief.eqCompare;
+  assert.equal(f('always defecting', '9', '14', 5), 'Playing always defecting against this same opponent would have scored about 9. You scored 14, 5 more.');
+  assert.match(f('x', '20', '12.5', -7.5), /You scored 12.5, 7.5 fewer\.$/);
+  assert.match(f('x', '10', '10.2', 0.2), /about the same\.$/);
+});
+
+test('equilibrium never appears on the confirm sheet', async () => {
+  for (const id of IDS) {
+    const { g } = await finished(id);
+    let rec = start(g, { difficulty: 'easy', seed: 11 });
+    const d = decision(g, rec);
+    if (d.who !== 'human') continue;
+    const rng = makeRng(1);
+    const v = g.typicalSeat(g.view(rec.state, 'human'), rng);
+    const pv = PREVIEWS[id](rec.state, v);
+    assert.ok(!/equilibri/i.test(JSON.stringify(pv)), id);
+  }
+});

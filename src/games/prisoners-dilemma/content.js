@@ -162,7 +162,7 @@ export function debrief(state, { personality }) {
 }
 
 export const lesson =
-  'When the game might continue, defecting today costs you cooperation tomorrow. With these payoffs, cooperation can hold as long as the chance of another round is at least 50%; here it was 90%. Strategies that start nice, hit back, forgive and are easy to read did best in Axelrod\'s computer tournaments.';
+  'When the game might continue, defecting today costs you cooperation tomorrow. With these payoffs, cooperation can hold as long as the chance of another round is at least 50%; here it is 75%. Strategies that start nice, hit back, forgive and are easy to read did best in Axelrod\'s computer tournaments.';
 export const example =
   'On quiet stretches of the Western Front in 1914 and 1915, opposing units often held back fire as long as the other side did. Each side knew it would face the same enemy tomorrow.';
 

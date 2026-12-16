@@ -115,6 +115,7 @@ The human-like probabilities are starting values to tune.
 - **Turning point rule:** the phase 2 round in which you earned least; if two tie, the earlier one.
 - **The lesson:** "With prices fixed, sellers crowd the middle, because every step toward the centre wins customers. Once they compete on price, being side by side starts a price war. Spreading out gives each seller customers who'd rather not walk, so both can charge more."
 - **Example:** "Election candidates often move toward the centre to win undecided voters, which is the phase 1 logic. Cafés, by contrast, often spread across a neighbourhood, so that each has nearby regulars and isn't forced into a price war."
+- **Nash equilibrium:** "In rounds 1 to 5, with prices fixed, the only Nash equilibrium is both sellers at the middle, spot 5. From round 6, every pair of spots has its own price equilibrium (some have two, four have none). Counting the price that follows, the stable spots are three apart near the middle, such as 3 and 6, with both charging High." Then how the player compared with it, and the score of the textbook spot and price each round against the same opponent (01-app-wide.md, section 5).
 
 ## 12. Lesson check
 
