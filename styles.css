@@ -230,7 +230,7 @@ h1:focus { outline: none; }
 .tile:active { transform: scale(0.99); }
 /* The drawing sits behind the text, faint enough not to fight with it. */
 .tile-art {
-  position: absolute; z-index: -1; left: 50%; top: 50%; width: 112%; height: auto;
+  position: absolute; z-index: -1; left: 50%; top: 50%; width: 92%; height: auto;
   transform: translate(-50%, -50%); stroke-width: 3;
   color: var(--tile-ink); opacity: 0.13; pointer-events: none;
 }
