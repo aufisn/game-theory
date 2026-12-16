@@ -88,6 +88,8 @@ export function reelItems(options, final, min = 14) {
   const opts = options.length ? options : ['?'];
   const items = [];
   while (items.length < min) items.push(...opts);
+  // Keep the row just before the landing different from it, so the reel visibly moves onto the move.
+  if (opts.some((o) => o !== final)) while (items.length && items[items.length - 1] === final) items.pop();
   items.push(final);
   return items;
 }

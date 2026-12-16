@@ -106,7 +106,7 @@ With Animations set to Full (section 17), the reveal is a short overlay of about
 2. **Lock in (300 ms):** the status line changes to "Locked in", the AI's move turns bold and full size, and the AI's card border turns the accent colour with a small pulse.
 3. **Result (700 ms):** each side's points from this step pop in as small chips (accent colour for a gain), with one line where it helps, such as "You matched", "Crash" or the owner's value in the winner's curse.
 
-The reel strip always ends on the AI's real move and is at least 15 items long. A game whose AI can pick any number (bids, offers, numbers) fills the reel with a sample of plausible values. The reel is built only after the commit, from the settled result.
+The reel strip always ends on the AI's real move and is at least 14 items long, and the row just before the landing shows a different move where there is one. A game whose AI can pick any number (bids, offers, numbers) fills the reel with a sample of plausible values. The reel is built only after the commit, from the settled result.
 
 What each game reveals: the move or message in the matrix games and the commons; the commit, then swerve or straight, in chicken; accept or reject and the AI's next offer in the ultimatum and bargaining games; the AI's bid or pass in the dollar auction; the owner's answer in the winner's curse; spots and prices in Hotelling. A step with no AI action (for example your reply to the AI's offer that ends the game) shows no reveal.
 

@@ -105,7 +105,7 @@ test('labels are escaped and the opening card shows the level only', () => {
 
 test('the reel is long enough to spin and lands on the AI move', () => {
   const items = reelItems(['Cooperate', 'Defect'], 'Defect');
-  assert.ok(items.length >= 15);
+  assert.ok(items.length >= 14);
   assert.equal(items[items.length - 1], 'Defect');
   assert.deepEqual(reelItems([], 'Pass').slice(-1), ['Pass']);
   const html = revealHtml({ you: 'Cooperate', ai: 'Defect', aiName: 'AI', options: ['Cooperate', 'Defect'], then: null, gain: [0, 5] }, { lockedIn: 'Locked in' });
@@ -176,4 +176,13 @@ test('commons: no preview for the message step', () => {
   if (d.kind === 'message' || /message/i.test(d.prompt || '')) {
     assert.equal(game.preview(rec.state, humanMove(d)), null);
   }
+});
+
+test('the reel moves onto the AI move from a different row', () => {
+  for (const final of ['Cooperate', 'Defect']) {
+    const items = reelItems(['Cooperate', 'Defect'], final);
+    assert.notEqual(items[items.length - 2], final);
+    assert.ok(items.length >= 14);
+  }
+  assert.deepEqual(reelItems(['Pass'], 'Pass').slice(-2), ['Pass', 'Pass'], 'a single option can repeat');
 });
