@@ -101,15 +101,3 @@ export const lesson =
 export const example =
   'When a seller makes a take-it-or-leave-it price that feels greedy, many buyers walk away even though they wanted the item, just to avoid rewarding it.';
 
-export const lessonCheck = {
-  question: 'In the ultimatum game, why do proposers usually offer far more than 1 point?',
-  options: {
-    A: 'Because the rules require a fair split.',
-    B: 'Because they expect low offers to be rejected, which leaves them with nothing.',
-    C: 'Because the responder can make a counter-offer.',
-    D: 'Because both players get paid regardless.',
-  },
-  correct: 'B',
-  explanation:
-    'Responders often reject offers that feel unfair, even at a cost. A proposer who expects that offers more to make sure the deal goes through.',
-};

@@ -31,7 +31,6 @@ export function board(state) {
   const turn = proposerAt(state.opener, n) === 'human' ? 'your offer' : "the AI's offer";
   h += `<div class="facts"><p><strong>Offer:</strong> ${n} of ${MAX_OFFERS} (${turn})</p><p><strong>Your cost of delay:</strong> ${pct(state.costs.human)} per rejection</p><p>Each point is now worth ${worth(state.costs.human, n)} to you.</p></div>`;
   if (n >= 8) h += `<p class="warnline">Offer ${MAX_OFFERS} is the last. If it is rejected, you both get 0.</p>`;
-  h += historyHtml(state);
   return h;
 }
 
@@ -123,16 +122,4 @@ export const lesson =
 export const example =
   'A seller who must move house next week usually accepts a lower price than one who can wait months. Buyers can often sense that, and offer less.';
 
-export const lessonCheck = {
-  question: 'Two people bargain over 100 points and lose value with every rejection. Who should expect the larger share?',
-  options: {
-    A: 'Whoever speaks first, always.',
-    B: 'The side that loses less from waiting.',
-    C: 'The side that asks for more at the start.',
-    D: 'They should always split 50 and 50.',
-  },
-  correct: 'B',
-  explanation:
-    'Every rejection costs something. The side that loses less by waiting has the stronger threat to say no, so the other side gives up more to settle now.',
-};
 

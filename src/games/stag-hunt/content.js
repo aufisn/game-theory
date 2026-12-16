@@ -81,15 +81,3 @@ export const lesson =
 export const example =
   "A group of neighbours agrees to clean up a shared park on Saturday. If enough show up, the job is quick and the park is lovely; if you go alone, you waste your morning. Many stay home unless they're sure the others will come.";
 
-export const lessonCheck = {
-  question: 'In the stag hunt, why might a sensible player pick hare even though stag and stag is best for both?',
-  options: {
-    A: 'Because hare is worth more than stag.',
-    B: 'Because stag pays only if the other player also picks stag, and hare is safe either way.',
-    C: 'Because the other player always picks hare.',
-    D: 'Because picking hare punishes the other player.',
-  },
-  correct: 'B',
-  explanation:
-    "Hare guarantees 3. Stag gives 4 only if the other side also goes for it, and 0 if not. Unless you're fairly sure of your partner, the safe choice is tempting, even though both would do better together.",
-};

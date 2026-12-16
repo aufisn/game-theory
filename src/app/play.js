@@ -2,6 +2,7 @@
 import S from '../strings/en.js';
 import { esc, fmt, tpl } from '../lib/util.js';
 import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
+import { lessonPool, pickLessonQ } from './lessons.js';
 import { byId } from './registry.js';
 import { EQUILIBRIA, DEFINITION } from '../games/equilibria.js';
 import { commitHuman, benchmarks, toHistory, decision, eqLow } from './engine.js';
@@ -162,7 +163,7 @@ export function renderPlay(app) {
     ? `<div class="timer" aria-hidden="true"><div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div><span id="timer-num" class="timer-num"></span></div>`
     : '';
   const side = coach
-    ? `<aside class="side wide-only" aria-label="${esc(S.play.hints)}"><h2 class="h3 side-title">${icon('bulb')}${esc(S.play.hints)}</h2><div class="hint-body"></div>${histHtml ? `<div class="side-history">${histHtml}</div>` : ''}</aside>`
+    ? `<aside class="side wide-only" aria-label="${esc(S.play.hints)}"><h2 class="h3 side-title">${icon('bulb')}${esc(S.play.hints)}</h2><div class="hint-body"></div>${histHtml ? `<div class="side-history">${histHtml}</div>` : ''}</aside>${histHtml ? `<aside class="side narrow-only" aria-label="${esc(S.play.history)}"><h2 class="h3">${esc(S.play.history)}</h2>${histHtml}</aside>` : ''}`
     : `<aside class="side" aria-label="${esc(S.play.history)}">${histHtml ? `<h2 class="h3">${esc(S.play.history)}</h2>${histHtml}` : ''}</aside>`;
   const html = `<section class="screen play">
     <header class="playbar">
@@ -579,17 +580,25 @@ export function renderDebrief(app, id) {
 
 // ---- Lesson check ---------------------------------------------------------------------------
 
-export function lessonOrder(game, seed) {
-  const rng = makeRng(streamSeed(seed, 'lesson'));
-  return shuffle(rng, Object.keys(game.lessonCheck.options));
+export function lessonOrder(game, seed, qid = 'q1') {
+  const n = Number(qid.slice(1)) || 1;
+  // q1 keeps the order it always had; later questions get their own order from the same seed.
+  const rng = makeRng(n === 1 ? streamSeed(seed, 'lesson') : (streamSeed(seed, 'lesson') + Math.imul(n, 0x9e3779b1)) >>> 0);
+  return shuffle(rng, ['A', 'B', 'C', 'D']);
 }
 
 export function renderLesson(app, id) {
   const e = findHistory(id);
   if (!e) return go('home', {}, { replace: true });
   const game = byId[e.gameId];
-  const lc = game.lessonCheck;
-  const order = lessonOrder(game, e.seed);
+  const pool = lessonPool(game);
+  if (!e.lessonQ) {
+    const past = app.store.data.history.filter((x) => x.gameId === game.id && x.id !== e.id).reverse();
+    e.lessonQ = e.lessonCheck ? e.lessonCheck.q || 'q1' : pickLessonQ(pool, past, e.seed);
+    save();
+  }
+  const lc = pool.find((q) => q.id === e.lessonQ) || pool[0];
+  const order = lessonOrder(game, e.seed, lc.id);
   const letters = ['A', 'B', 'C', 'D'];
   const shownLetter = (orig) => letters[order.indexOf(orig)];
   let h = `<section class="screen lesson narrow"><h1>${esc(S.lesson.title)}</h1><p class="question">${esc(lc.question)}</p>`;
@@ -615,8 +624,8 @@ export function renderLesson(app, id) {
       b.addEventListener('click', () => {
         if (e.lessonCheck) return;
         const k = b.dataset.answer;
-        // Stored as the option's letter in the game file, so it survives reshuffles.
-        e.lessonCheck = { answered: k, correct: k === lc.correct };
+        // Stored as the option's letter in the data file, so it survives reshuffles.
+        e.lessonCheck = { answered: k, correct: k === lc.correct, q: lc.id };
         save();
         renderLesson(app, id);
         const v = $('.verdict');

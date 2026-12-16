@@ -29,7 +29,7 @@ First launch only: Welcome
 | Setup | Game title, rules summary (under 80 words), difficulty (Easy, Normal, Hard), mode (Play to win, Coach me), game options if the game has any, "Start game" | Start, Back to Home |
 | Play | Round counter, scores so far, the game board, input controls, the commit button, in Coach me the hint panel, a menu with Rules and Quit | Debrief when the game ends, Home after Quit |
 | Debrief | Five parts: Your result, The opponent, Nash equilibrium, The turning point, The lesson (section 5) | Continue to lesson check |
-| Lesson check | One multiple-choice question, then the right answer and a one-paragraph explanation | Play again, Home |
+| Lesson check | One multiple-choice question from the game's rotating pool (section 9), then the right answer and a one-paragraph explanation | Play again, Home |
 | Progress | Grid of the ten games with status, per-game stats, history list | Game detail, Home |
 | Game detail | Round-by-round record of one past game and its debrief | Back |
 | Settings | Turn timer, reduce motion, animations, confirm each move, theme, install, export, import, clear all data, about (version, rules versions) | Back |
@@ -239,7 +239,8 @@ The won, drew or lost result against the AI is still shown, as a line under the 
 
 ## 9. Lesson checks and progress
 
-- Each game file has one lesson check: a question, four options, the correct option and an explanation of at most 60 words.
+- Each game has a pool of lesson checks in its own data file, src/games/<id>/lesson-checks.js: a question, four options, the index of the one right option and an explanation of at most 60 words. Target 50 distinct questions per game, never fewer than 10 (his words 16 Dec: "Make it 50", "10 is lowest"). Questions use general, everyday examples only, and no two are worded the same.
+- One question is asked after each completed game. Questions rotate: none repeats until every question in that game's pool has been asked, and a new cycle never starts with the question just asked. The question shown is saved with the game, so leaving and coming back shows the same one. Games saved before pools existed count as question 1.
 - Option order is shuffled using the game seed.
 - The player answers once per game. The answer and whether it was right are saved with the game. There is no retry inside the same game.
 - Progress status for each game: "Not played", "Played" (at least one completed game), "Lesson passed" (lesson check answered correctly at least once).
@@ -414,7 +415,8 @@ Test sizes (likely close to the Fold, but measure on the real phone during testi
 
 ## 19. Input rules that apply to every game
 
-- Whole numbers only. Inputs use a stepper (minus and plus buttons) and a numeric text field with `inputmode="numeric"`.
+- Whole numbers only. Inputs use a stepper (minus and plus buttons) and a numeric text field with `inputmode="numeric"`. Under the confirm sheet, the highlighted copy of the number box keeps the value large, bold and centred, with a light frame (fixed 16 Dec).
+- Each game shows its round history once, under "Rounds so far" (side panel when wide, below the board when narrow, in both modes); a game's board never repeats it (fixed 16 Dec: bargaining and the winner's curse showed it twice).
 - Empty input, decimals, negative numbers, letters, and numbers outside the allowed range disable the commit button and show one line under the field saying the allowed range, for example "Enter a whole number from 0 to 100."
 - Leading zeros are accepted and removed ("007" becomes 7). Spaces around the number are ignored. Pasted text follows the same rules.
 - The commit button is disabled as soon as it is tapped and stays disabled until the next decision, so a double tap can never commit twice.
@@ -441,7 +443,8 @@ These are recommendations, not decisions. The owner decides when the build promp
 /src/strings/en.js every piece of user-facing text
 /src/games/<id>/rules.js    setup, validation, resolution, scoring
 /src/games/<id>/ai.js       personalities
-/src/games/<id>/content.js  hints, debrief templates, lesson check
+/src/games/<id>/content.js  hints, debrief templates
+/src/games/<id>/lesson-checks.js  lesson-check question pool
 /tests/
 /docs/prd/         these requirement files
 ```

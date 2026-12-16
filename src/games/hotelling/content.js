@@ -102,15 +102,3 @@ export const lesson =
 export const example =
   "Election candidates often move toward the centre to win undecided voters, which is the phase 1 logic. Cafés, by contrast, often spread across a neighbourhood, so that each has nearby regulars and isn't forced into a price war.";
 
-export const lessonCheck = {
-  question: 'Why do the sellers do better apart than side by side once they can set prices?',
-  options: {
-    A: 'Customers prefer walking.',
-    B: 'Side by side, any price cut steals every customer, which drives prices down; apart, each has nearby customers and can charge more.',
-    C: 'Prices are fixed in phase 2.',
-    D: 'The middle spot is not allowed in phase 2.',
-  },
-  correct: 'B',
-  explanation:
-    "At the same spot, customers just pick the cheaper seller, so prices fall to the floor. Apart, each seller is closer to some customers than the other is, so a slightly higher price doesn't lose them.",
-};

@@ -103,15 +103,3 @@ export const lesson =
 export const example =
   'The cod off Newfoundland were fished so hard that in 1992 Canada closed the fishery entirely. Tens of thousands of people lost work, and the stock took decades to start recovering.';
 
-export const lessonCheck = {
-  question: 'Why do shared resources tend to be overused?',
-  options: {
-    A: "Because people don't care about the future.",
-    B: 'Because each user keeps all of what they take but shares the cost of a smaller stock with others.',
-    C: 'Because regrowth is always too slow to matter.',
-    D: 'Because messages are not allowed.',
-  },
-  correct: 'B',
-  explanation:
-    'Taking one more fish gives you the whole fish, while the harm to the stock is split with the other user. When both reason that way, the stock shrinks faster than it can grow back.',
-};

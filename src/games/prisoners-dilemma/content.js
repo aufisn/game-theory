@@ -166,16 +166,4 @@ export const lesson =
 export const example =
   'On quiet stretches of the Western Front in 1914 and 1915, opposing units often held back fire as long as the other side did. Each side knew it would face the same enemy tomorrow.';
 
-export const lessonCheck = {
-  question: 'Why can both players keep cooperating in this game, even though defecting pays more in any single round?',
-  options: {
-    A: 'Because the AI is programmed to be kind.',
-    B: "Because there's a good chance of more rounds, so a defection today can cost you cooperation in later rounds.",
-    C: 'Because cooperating always earns more than defecting in a single round.',
-    D: 'Because the last round is announced in advance.',
-  },
-  correct: 'B',
-  explanation:
-    "In one round, defecting always pays more. What changes things is the future: with a 90% chance of another round, the cooperation you'd lose by defecting is worth more than the one-round gain.",
-};
 

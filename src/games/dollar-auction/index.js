@@ -4,6 +4,7 @@ import { REVEALS } from '../reveals.js';
 import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
+import lessonChecks from './lesson-checks.js';
 
 export default {
   id: 'dollar-auction',
@@ -12,6 +13,7 @@ export default {
   timerSeconds: 10,
   ...rules,
   ...content,
+  lessonChecks,
   preview: (state, value) => PREVIEWS['dollar-auction'](state, value),
   reveal: (before, after) => REVEALS['dollar-auction'](before, after),
   aiView: (state) => rules.view(state, 'ai'),

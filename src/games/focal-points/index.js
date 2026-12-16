@@ -4,6 +4,7 @@ import { REVEALS } from '../reveals.js';
 import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
+import lessonChecks from './lesson-checks.js';
 
 export default {
   id: 'focal-points',
@@ -11,6 +12,7 @@ export default {
   roundWord: 'Puzzle',
   ...rules,
   ...content,
+  lessonChecks,
   preview: (state, value) => PREVIEWS['focal-points'](state, value),
   reveal: (before, after) => REVEALS['focal-points'](before, after),
   aiView: (state) => rules.view(state, 'ai'),

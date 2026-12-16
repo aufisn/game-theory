@@ -116,17 +116,5 @@ export const lesson =
 export const example =
   'In the Cuban Missile Crisis of 1962, the US announced a naval blockade and made clear it would not back off, leaving the Soviet Union to decide whether to turn its ships around. Both sides also looked for ways to let the other step back without a crash.';
 
-export const lessonCheck = {
-  question: 'In chicken, when does committing to go straight pay off?',
-  options: {
-    A: 'Always, because the other side must swerve.',
-    B: 'When the other side sees the commitment and has not committed too.',
-    C: 'Only in the last round.',
-    D: 'Never, because a crash is always possible.',
-  },
-  correct: 'B',
-  explanation:
-    "A commitment works because it changes the other side's best reply: swerving costs them 1, a crash costs them 10. If they have committed too, nobody can back down and both crash.",
-};
 
 export { table };

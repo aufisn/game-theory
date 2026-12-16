@@ -4,6 +4,7 @@ import { REVEALS } from '../reveals.js';
 import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
+import lessonChecks from './lesson-checks.js';
 import { round1, sum } from '../../lib/util.js';
 
 export default {
@@ -13,6 +14,7 @@ export default {
   noDifficulty: true,
   ...rules,
   ...content,
+  lessonChecks,
   preview: (state, value) => PREVIEWS['winners-curse'](state, value),
   reveal: (before, after) => REVEALS['winners-curse'](before, after),
   aiView: (state) => rules.view(state),

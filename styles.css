@@ -480,6 +480,9 @@ h1:focus { outline: none; }
 .cf h2 .cf-pick { font-weight: 750; color: var(--text); }
 .confirm .cf-ghost { pointer-events: none; z-index: 0; opacity: 1 !important; box-sizing: border-box; border: 2px solid var(--accent) !important; background: var(--accent-soft) !important; color: var(--accent) !important;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent), var(--shadow-2); animation: cf-pick 260ms var(--ease); }
+/* A number box keeps its own look under the sheet: the value large, bold and centred, with a light frame. */
+.confirm input.cf-ghost { font: inherit; font-size: var(--fs-xl); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+  padding: 0; border-radius: var(--r-md); border: 1px solid var(--accent) !important; box-shadow: var(--shadow-2); color: var(--text) !important; -webkit-text-fill-color: var(--text); }
 .confirm .cf { position: relative; z-index: 1; }
 .cf-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
 .cf-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); }

@@ -4,6 +4,7 @@ import { REVEALS } from '../reveals.js';
 import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
+import lessonChecks from './lesson-checks.js';
 
 export default {
   id: 'stag-hunt',
@@ -11,6 +12,7 @@ export default {
   roundWord: 'Round',
   ...rules,
   ...content,
+  lessonChecks,
   preview: (state, value) => PREVIEWS['stag-hunt'](state, value),
   reveal: (before, after) => REVEALS['stag-hunt'](before, after),
   aiView: (state) => rules.view(state, 'ai'),

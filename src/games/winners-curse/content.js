@@ -25,7 +25,6 @@ export function board(state) {
   const last = state.rounds[state.rounds.length - 1];
   let h = '';
   if (last) h += lastResult(describe(last), last.pay[0] < 0 ? 'bad' : last.pay[0] > 0 ? 'good' : 'neutral');
-  h += historyHtml(state);
   return h;
 }
 
@@ -87,17 +86,5 @@ export const lesson =
 export const example =
   "A used car that a private seller is happy to let go at your price is more likely to have a problem you can't see. Economists call this the market for lemons.";
 
-export const lessonCheck = {
-  question: 'Why does every positive offer lose points on average in this game?',
-  options: {
-    A: 'Because the seller lies about the value.',
-    B: 'Because an accepted offer means the value is at most your offer, about half your offer on average, and 1.5 times that is still less than you paid.',
-    C: 'Because the company is worth nothing to you.',
-    D: 'Because offers are capped at 100.',
-  },
-  correct: 'B',
-  explanation:
-    "If the owner accepts b, the company is worth between 0 and b to them, b/2 on average, so 0.75 × b to you. You paid b, so on average you lose a quarter of your offer.",
-};
 
 export { deal };

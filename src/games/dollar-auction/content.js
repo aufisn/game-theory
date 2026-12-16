@@ -105,15 +105,3 @@ export const lesson =
 export const example =
   'Britain and France kept funding the Concorde airliner long after it was clear it would never pay back, partly because so much had already been spent. Economists still call this the Concorde fallacy.';
 
-export const lessonCheck = {
-  question: "You've bid 90 for a 100-point prize and the other bidder has bid 95. What's the best way to think about raising to 100?",
-  options: {
-    A: "Raise, because you've already spent 90 and must protect it.",
-    B: "Ignore the 90 you've bid; it's lost either way, so ask whether raising is likely to end the contest at a gain.",
-    C: 'Always raise until you win.',
-    D: 'Raise to 200 to scare the other bidder off.',
-  },
-  correct: 'B',
-  explanation:
-    'The 90 is a sunk cost: you pay it whether or not you raise. What matters is whether the next raise is likely to end with you winning at a gain, knowing the other bidder faces the same pull to keep going.',
-};

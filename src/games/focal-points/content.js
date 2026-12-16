@@ -87,15 +87,3 @@ export const lesson =
 export const example =
   'Friends who lose each other in a crowded mall often find each other at the main entrance or the information desk, without having agreed on it.';
 
-export const lessonCheck = {
-  question: "You must meet a friend in a big city, with no way to talk. What's the best way to choose where to go?",
-  options: {
-    A: 'Go to your own favourite spot.',
-    B: 'Pick the place you both would expect each other to pick, such as the most famous landmark.',
-    C: 'Pick a random place.',
-    D: 'Stay home.',
-  },
-  correct: 'B',
-  explanation:
-    "Coordination works through shared expectations. The famous landmark wins not because it's best, but because each of you expects the other to think of it.",
-};

@@ -4,6 +4,7 @@ import { REVEALS } from '../reveals.js';
 import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
+import lessonChecks from './lesson-checks.js';
 
 export default {
   id: 'rubinstein-bargaining',
@@ -11,6 +12,7 @@ export default {
   roundWord: 'Offer',
   ...rules,
   ...content,
+  lessonChecks,
   preview: (state, value) => PREVIEWS['rubinstein-bargaining'](state, value),
   reveal: (before, after) => REVEALS['rubinstein-bargaining'](before, after),
   aiView: (state) => rules.view(state, 'ai'),

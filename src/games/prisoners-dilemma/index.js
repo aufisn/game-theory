@@ -4,6 +4,7 @@ import { REVEALS } from '../reveals.js';
 import { PREVIEWS } from '../previews.js';
 import * as ai from './ai.js';
 import * as content from './content.js';
+import lessonChecks from './lesson-checks.js';
 
 export default {
   id: 'prisoners-dilemma',
@@ -13,6 +14,7 @@ export default {
   roundNote: (state, n) => (n < rules.MIN_ROUNDS ? `at least ${rules.MIN_ROUNDS} rounds` : 'could end any round now'),
   ...rules,
   ...content,
+  lessonChecks,
   preview: (state, value) => PREVIEWS['prisoners-dilemma'](state, value),
   reveal: (before, after) => REVEALS['prisoners-dilemma'](before, after),
   aiView: (state) => rules.view(state, 'ai'),
