@@ -8,7 +8,7 @@ import { payoff as chPay } from './chicken/rules.js';
 import { catchFrom, regrow, COLLAPSE_AT } from './commons/rules.js';
 import { PIE as UPIE, roundType } from './ultimatum/rules.js';
 import { PIE as BPIE, MAX_OFFERS, payoffFor, proposerAt } from './rubinstein-bargaining/rules.js';
-import { PRIZE, STEP, lastBid } from './dollar-auction/rules.js';
+import { PRIZE, STEP, BUDGET, lastBid } from './dollar-auction/rules.js';
 import { MULT } from './winners-curse/rules.js';
 import { puzzleAt, POINTS } from './focal-points/rules.js';
 import { PRICE_NAMES, phaseOf } from './hotelling/rules.js';
@@ -133,13 +133,19 @@ function auction(state, v) {
     return null;
   }
   const b = Number(v);
-  return {
-    title: `If you bid ${b}`,
-    rows: [
-      pair('The AI passes: you win', [PRIZE - b, -theirs]),
-      { when: 'The AI raises and you stop there', you: -b, text: `The high bid goes to at least ${b + STEP}, and you pay your ${b} for nothing.` },
-    ],
-  };
+  const top = BUDGET - STEP; // the highest bid that the AI can still top at the limit
+  const rows = [pair(b >= BUDGET ? 'Bidding ends: you win at the limit' : 'The AI passes: you win', [PRIZE - b, -theirs])];
+  if (b + STEP <= BUDGET) {
+    rows.push({ when: 'The AI raises and you stop there', you: -b, text: `The high bid goes to at least ${b + STEP}, and you pay your ${b} for nothing.` });
+    if (top > b) {
+      rows.push({
+        when: `The bidding keeps going to the ${BUDGET} limit`,
+        you: -top,
+        text: `You keep raising up to ${top}, the AI bids ${BUDGET}, and you pay ${top} for nothing.`,
+      });
+    }
+  }
+  return { title: `If you bid ${b}`, rows, note: rows.length > 1 ? `Bids stop at ${BUDGET}. Whoever loses still pays their last bid.` : null };
 }
 
 function winners(state, v) {

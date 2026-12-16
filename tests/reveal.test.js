@@ -226,3 +226,21 @@ for (const game of GAMES) {
     assert.ok(marked > 0);
   });
 }
+
+test('dollar auction: worst case is the bidding running to the limit', () => {
+  const game = GAMES.find((g) => g.id === 'dollar-auction');
+  let rec = startGame(game, { seed: 3, difficulty: 'easy', mode: 'win', ctx: {} });
+  for (let i = 0; i < 20 && game.currentDecision(rec.state).who !== 'human'; i++) rec = commitHuman(game, rec, 'pass');
+  const d = game.currentDecision(rec.state);
+  const b = d.input.min;
+  const pv = game.preview(rec.state, b);
+  const marks = caseMarks(pv.rows);
+  const worst = pv.rows[marks.rows.indexOf('worst')];
+  assert.equal(worst.you, -195);
+  assert.match(worst.when, /200 limit/);
+  assert.equal(pv.rows[marks.rows.indexOf('best')].you, 100 - b);
+  // At the limit the AI can't raise, so there is one outcome and no marks.
+  const capped = game.preview(rec.state, 200);
+  assert.equal(capped.rows.length, 1);
+  assert.equal(capped.rows[0].you, -100);
+});
