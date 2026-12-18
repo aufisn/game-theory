@@ -405,7 +405,7 @@ function renderDetail(id) {
     return setScreen(h);
   }
   const p = g.personalities[e.personality];
-  if (p) h += `<p><strong>${esc(S.detail.personality)}:</strong> ${esc(p.name)} (${esc(S.opponentLabel(p.category, e.difficulty))}). ${esc(p.rule)}</p>`;
+  if (p) h += `<p><strong>${esc(S.detail.personality)}:</strong> ${esc(p.name)}${esc(S.opponentWithLabel(p, e.difficulty))}. ${esc(p.rule)}</p>`;
   if (!e.rounds.length || !e.state) {
     h += `<p>${esc(S.detail.noRounds)}</p>`;
   } else if (e.status === 'completed') {

@@ -553,7 +553,7 @@ export function debriefHtml(app, e, { forDetail = false } = {}) {
     <p class="muted small">${esc(D.typicalNote)}</p>
     ${db.details}</section>
   <section class="db-part" aria-labelledby="db2"><h2 id="db2">${esc(D.opponent)}</h2>
-    <p><strong>${esc(p.name)}</strong> (${esc(S.opponentLabel(p.category, e.difficulty))}): ${esc(p.rule)} ${esc(db.opponentPlay || '')}</p>
+    <p><strong>${esc(p.name)}</strong>${esc(S.opponentWithLabel(p, e.difficulty))}: ${esc(p.rule)} ${esc(db.opponentPlay || '')}</p>
     ${e.revealed ? `<p class="muted">${esc(D.revealedNote(e.revealedRound || 1))}</p>` : ''}</section>
   ${eqHtml(e, game, bm, hasRating, youPts)}
   <section class="db-part" aria-labelledby="db3"><h2 id="db3">${esc(D.turning)}</h2>

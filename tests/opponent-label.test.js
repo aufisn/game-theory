@@ -23,3 +23,12 @@ test('debrief and detail screens no longer show the category code', async () => 
     assert.ok(!src.includes('S.category['), f);
   }
 });
+
+test('names that already say the kind show only the level', () => {
+  assert.equal(S.opponentWithLabel({ category: 'textbook', name: 'Textbook' }, 'easy'), ' (Easy level)');
+  assert.equal(S.opponentWithLabel({ category: 'adaptive', name: 'Adaptive' }, 'hard'), ' (Hard level)');
+  assert.equal(S.opponentWithLabel({ category: 'named', name: 'Turn-taker' }, 'normal'), ' (fixed strategy, Normal level)');
+  assert.equal(S.opponentWithLabel({ category: 'textbook', name: 'Greedy' }, 'easy'), ' (plays by the textbook, Easy level)');
+  assert.equal(S.opponentWithLabel({ category: 'textbook', name: 'Seller' }, 'none'), ' (plays by the textbook)');
+  assert.equal(S.opponentWithLabel({ category: 'textbook', name: 'Textbook' }, 'none'), '');
+});

@@ -68,10 +68,16 @@ export default {
   category: { textbook: 'Textbook', human: 'Human-like', named: 'Named', adaptive: 'Adaptive', retired: 'Retired' },
   // Plain words for the opponent's kind, shown after its name (never the category code).
   opponentKind: { textbook: 'plays by the textbook', human: 'plays like a typical person', named: 'fixed strategy', adaptive: 'reads your moves', retired: 'no longer used' },
-  opponentLabel(cat, difficulty) {
-    const kind = this.opponentKind[cat] || '';
-    const lv = difficulty && difficulty !== 'none' ? this.difficulty[difficulty] : '';
-    return lv ? `${kind}, ${lv} level` : kind;
+  // When the opponent's name already says its kind (Textbook, Adaptive), show only the level.
+  opponentLabel(cat, difficulty, name = '') {
+    const sameAsName = String(name).toLowerCase() === cat;
+    const kind = sameAsName ? '' : this.opponentKind[cat] || '';
+    const lv = difficulty && difficulty !== 'none' ? `${this.difficulty[difficulty]} level` : '';
+    return [kind, lv].filter(Boolean).join(', ');
+  },
+  opponentWithLabel(p, difficulty) {
+    const l = this.opponentLabel(p.category, difficulty, p.name);
+    return l ? ` (${l})` : '';
   },
   play: {
     round: (word, n, total) => (total ? `${word} ${n} of ${total}` : `${word} ${n}`),
