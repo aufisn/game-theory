@@ -1,6 +1,6 @@
 {
-  "name": "Game Theory Trainer",
-  "short_name": "Game Theory",
+  "name": "The Game Theory",
+  "short_name": "The Game Theory",
   "description": "Play ten classic two-player games against a rule-based AI.",
   "start_url": "./",
   "scope": "./",

@@ -351,7 +351,7 @@ Uninstalling the Android app or clearing Chrome's site data can delete all saved
 
 ## 14. Installing on Android
 
-- `manifest.webmanifest` with: `name` "Game Theory Trainer", `short_name` "Game Theory", `start_url` "./", `scope` "./", `display` "standalone", `orientation` omitted (the app follows the device), `background_color` and `theme_color` matching the light theme, icons at 192 and 512 px, and a 512 px maskable icon.
+- `manifest.webmanifest` with: `name` "The Game Theory", `short_name` "The Game Theory" (renamed from "Game Theory Trainer" at the owner's ask, 18 Dec), `start_url` "./", `scope` "./", `display` "standalone", `orientation` omitted (the app follows the device), `background_color` and `theme_color` matching the light theme, icons at 192 and 512 px, and a 512 px maskable icon.
 - Every path in the app, the manifest and the service worker is relative, because GitHub Pages serves the site from a subpath such as `https://<user>.github.io/<repo>/`.
 - If the browser fires `beforeinstallprompt`, the app stores the event and shows an "Install app" button on Welcome and in Settings. Tapping it calls `prompt()`. After `appinstalled`, the button disappears.
 - If the event never fires (other browsers, or Chrome decided not to offer it), Settings shows instructions instead: "In Chrome, open the menu (three dots) and choose Add to home screen or Install app."

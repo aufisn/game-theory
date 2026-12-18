@@ -11,7 +11,7 @@ const LOCK = '🔒';
 
 function moveFor(r, side) {
   const ch = r.choice[side] === 'straight' ? 'Straight' : 'Swerve';
-  return r.commit[side] ? `${LOCK} ${ch}` : ch;
+  return r.commit[side] ? `${LOCK}\u00a0${ch}` : ch;
 }
 
 export function historyHtml(state) {

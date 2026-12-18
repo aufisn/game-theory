@@ -1,4 +1,4 @@
-# Game Theory Trainer
+# The Game Theory
 
 A small web app for learning game theory by playing: you against a rule-based AI, in ten classic games. Each game ends with a debrief (how you did, how the textbook and a typical player would have done, the turning point, the lesson and a real example) and a one-question lesson check.
 

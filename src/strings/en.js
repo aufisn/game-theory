@@ -3,9 +3,9 @@
 // each game's content.js.
 
 export default {
-  appName: 'Game Theory Trainer',
+  appName: 'The Game Theory',
   welcome: {
-    title: 'Game Theory Trainer',
+    title: 'The Game Theory',
     intro:
       'Play ten classic two-player games against an AI, then see why each game went the way it did. After a few sessions you should be able to predict how a textbook player, a typical person and you yourself would play, and name the lesson behind each game.',
     modes:

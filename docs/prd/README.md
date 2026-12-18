@@ -1,4 +1,4 @@
-# Game Theory Trainer: product requirements
+# The Game Theory: product requirements
 
 Version 1.0 · 15 December 2026 · Owner: Salim
 
