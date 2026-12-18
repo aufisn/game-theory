@@ -529,7 +529,9 @@ table { border-collapse: separate; border-spacing: 0; }
 .oc-ai { background: var(--oc-ai); }
 .oc-even { background: var(--oc-even); }
 .payoff td[class*='oc-'] { color: var(--text); }
-.payoff .safe-tag { display: block; width: max-content; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
+/* Every box the same size: equal columns, and one height for every body row. */
+.payoff { table-layout: fixed; width: 100%; }
+.payoff tbody th, .payoff tbody td { height: 3.5rem; }
 .payoff-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: calc(-1 * var(--s2)) 0 var(--s3); font-size: var(--fs-sm); color: var(--text-2); }
 .payoff-key .pk { display: inline-flex; align-items: center; gap: 6px; }
 .payoff-key .sw { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }

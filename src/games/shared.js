@@ -22,25 +22,14 @@ export function outcomeClasses(cells) {
   return cells.map((row, i) => row.map(([p, q], j) =>
     worst[0] === i && worst[1] === j ? 'worst' : p > q ? 'you' : q > p ? 'ai' : 'even'));
 }
-// Safest move: your move whose worst outcome is least bad (ties go to the first row).
-export function safestRow(cells) {
-  let best = 0, bestMin = -Infinity;
-  cells.forEach((row, i) => {
-    const m = Math.min(...row.map(c => c[0]));
-    if (m > bestMin) { bestMin = m; best = i; }
-  });
-  return best;
-}
 export function payoffTable({ youLabels, aiLabels, cells, caption, highlight }) {
   const cls = outcomeClasses(cells);
-  const safe = safestRow(cells);
   const words = Object.fromEntries(OUTCOME_KEY);
   let h = `<table class="payoff"><caption>${esc(caption || 'Points per round (you, AI)')}</caption><thead><tr><th></th>`;
   for (const a of aiLabels) h += `<th scope="col">${esc(a)}</th>`;
   h += '</tr></thead><tbody>';
   youLabels.forEach((y, i) => {
-    const tag = i === safe ? '<span class="safe-tag">Safest move</span>' : '';
-    h += `<tr><th scope="row">${esc(y)}${tag}</th>`;
+    h += `<tr><th scope="row">${esc(y)}</th>`;
     aiLabels.forEach((_, j) => {
       const [p, q] = cells[i][j];
       const c = ['oc-' + cls[i][j]];
