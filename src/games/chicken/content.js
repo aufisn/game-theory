@@ -11,7 +11,7 @@ const LOCK = '🔒';
 
 function moveFor(r, side) {
   const ch = r.choice[side] === 'straight' ? 'Straight' : 'Swerve';
-  return r.commit[side] ? `${LOCK} ${ch} (committed)` : ch;
+  return r.commit[side] ? `${LOCK} ${ch}` : ch;
 }
 
 export function historyHtml(state) {
@@ -20,9 +20,11 @@ export function historyHtml(state) {
     r.n,
     moveFor(r, 'human'),
     moveFor(r, 'ai'),
-    `${r.crash ? 'Crash: ' : ''}${fmt(r.pay[0])}, ${fmt(r.pay[1])}`,
+    `${fmt(r.pay[0])}, ${fmt(r.pay[1])}`,
   ]);
-  return table(['Round', 'You', 'AI', 'Points (you, AI)'], rows);
+  const anyCommit = state.rounds.some((r) => r.commit.human || r.commit.ai);
+  const key = anyCommit ? `<p class="table-key">${LOCK} committed: locked in Straight and paid ${COMMIT_COST}.</p>` : '';
+  return table(['Round', 'You', 'AI', 'Points (you, AI)'], rows) + key;
 }
 
 function describe(r, prefix = true) {

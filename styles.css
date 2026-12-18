@@ -522,6 +522,11 @@ table { border-collapse: separate; border-spacing: 0; }
 .data th, .data td { border-bottom: 1px solid var(--border); padding: var(--s2) var(--s3); text-align: left; }
 .data th { color: var(--text-3); font-weight: 600; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; background: transparent; }
 .data tr:last-child td { border-bottom: 0; }
+.table-key { font-size: var(--fs-xs); color: var(--text-3); margin: 0 0 var(--s2); }
+/* Narrow panels (Rounds so far beside the board): tighter cells so four or five columns fit without sideways scrolling. */
+.side .data th, .side .data td { padding: var(--s2) var(--s1); }
+.side .data th:first-child, .side .data td:first-child { padding-left: 0; }
+.side .data th { letter-spacing: 0; }
 .round-pic { margin: var(--s2) 0; }
 .facts { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); display: grid; gap: var(--s1); }
 .facts p { margin: 0; font-size: var(--fs-sm); color: var(--text-2, var(--muted)); }
