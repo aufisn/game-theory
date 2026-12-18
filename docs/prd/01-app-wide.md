@@ -389,6 +389,7 @@ Test sizes (likely close to the Fold, but measure on the real phone during testi
 - Tap targets at least 44 x 44 CSS px, with at least 8 px between neighbouring targets.
 - Text at least 16 px for body copy; the app still works with the system font size at 200%.
 - Colour is never the only signal: every outcome also has a word or icon (for example "Crash" with an icon, not only red).
+- Outcome tables (chicken, prisoner's dilemma, stag hunt) colour every cell by one rule, taking the first that fits: the outcome worst for you is dark red; you get more than the AI is green; the AI gets more than you is light red; even is blue (owner's call, 18 Dec). Under each table a key names only the colours that table uses, and each cell carries the same word for screen readers. The row of your safest move (the move whose worst outcome is least bad) has a small "Safest move" tag. The last round's cell keeps its outline on top of its colour.
 - Contrast meets WCAG AA in both light and dark themes.
 - All controls have accessible names. Round results are announced through an `aria-live="polite"` region.
 - Reduce motion: follows the system setting by default and can be forced on in Settings.

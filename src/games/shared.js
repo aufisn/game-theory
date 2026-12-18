@@ -4,20 +4,55 @@
 import { esc, fmt } from '../lib/util.js';
 
 /** A 2x2 payoff table, with (you, AI) in each cell. */
+// One colour rule for every outcome table (owner's call, 18 Dec): each cell takes the first that fits.
+// worst = the outcome worst for you; you = you get more than the AI; ai = the AI gets more; even = equal.
+export const OUTCOME_KEY = [
+  ['worst', 'Worst for you'],
+  ['you', 'Better for you'],
+  ['ai', 'Better for the AI'],
+  ['even', 'Even'],
+];
+export function outcomeClasses(cells) {
+  let worst = null;
+  cells.forEach((row, i) => row.forEach(([p, q], j) => {
+    if (!worst) { worst = [i, j]; return; }
+    const [wp, wq] = cells[worst[0]][worst[1]];
+    if (p < wp || (p === wp && q < wq)) worst = [i, j];
+  }));
+  return cells.map((row, i) => row.map(([p, q], j) =>
+    worst[0] === i && worst[1] === j ? 'worst' : p > q ? 'you' : q > p ? 'ai' : 'even'));
+}
+// Safest move: your move whose worst outcome is least bad (ties go to the first row).
+export function safestRow(cells) {
+  let best = 0, bestMin = -Infinity;
+  cells.forEach((row, i) => {
+    const m = Math.min(...row.map(c => c[0]));
+    if (m > bestMin) { bestMin = m; best = i; }
+  });
+  return best;
+}
 export function payoffTable({ youLabels, aiLabels, cells, caption, highlight }) {
+  const cls = outcomeClasses(cells);
+  const safe = safestRow(cells);
+  const words = Object.fromEntries(OUTCOME_KEY);
   let h = `<table class="payoff"><caption>${esc(caption || 'Points per round (you, AI)')}</caption><thead><tr><th></th>`;
   for (const a of aiLabels) h += `<th scope="col">${esc(a)}</th>`;
   h += '</tr></thead><tbody>';
   youLabels.forEach((y, i) => {
-    h += `<tr><th scope="row">${esc(y)}</th>`;
+    const tag = i === safe ? '<span class="safe-tag">Safest move</span>' : '';
+    h += `<tr><th scope="row">${esc(y)}${tag}</th>`;
     aiLabels.forEach((_, j) => {
       const [p, q] = cells[i][j];
-      const hl = highlight && highlight[0] === i && highlight[1] === j ? ' class="hl"' : '';
-      h += `<td${hl}>${fmt(p)}, ${fmt(q)}</td>`;
+      const c = ['oc-' + cls[i][j]];
+      if (highlight && highlight[0] === i && highlight[1] === j) c.push('hl');
+      h += `<td class="${c.join(' ')}"><span class="sr-only">${words[cls[i][j]]}: </span>${fmt(p)}, ${fmt(q)}</td>`;
     });
     h += '</tr>';
   });
   h += '</tbody></table>';
+  const used = new Set(cls.flat());
+  h += '<p class="payoff-key">' + OUTCOME_KEY.filter(([k]) => used.has(k))
+    .map(([k, w]) => `<span class="pk"><span class="sw oc-${k}" aria-hidden="true"></span>${w}</span>`).join('') + '</p>';
   return h;
 }
 

@@ -1,7 +1,7 @@
 // Service worker: cache-first for every app file, so the app works offline
 // after the first successful load (01-app-wide.md, section 13).
 const VERSION = '1.0.0';
-const BUILD = '28d2e3d5dc';
+const BUILD = '369c44249b';
 const CACHE = `gtt-${VERSION}-${BUILD}`;
 const ASSETS = [
   "./",
