@@ -1,14 +1,14 @@
 // Service worker: cache-first for every app file, so the app works offline
 // after the first successful load (01-app-wide.md, section 13).
 const VERSION = '1.0.0';
-const BUILD = '3209c0d802';
+const BUILD = '3af825bb17';
 const CACHE = `gtt-${VERSION}-${BUILD}`;
 const ASSETS = [
   "./",
   "boot.js",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/icon-maskable-512.png",
+  "icons/icon-192-v2.png",
+  "icons/icon-512-v2.png",
+  "icons/icon-maskable-512-v2.png",
   "index.html",
   "manifest.webmanifest",
   "src/app/engine.js",

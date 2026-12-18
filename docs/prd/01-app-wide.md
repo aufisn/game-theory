@@ -357,7 +357,7 @@ Uninstalling the Android app or clearing Chrome's site data can delete all saved
 - If the event never fires (other browsers, or Chrome decided not to offer it), Settings shows instructions instead: "In Chrome, open the menu (three dots) and choose Add to home screen or Install app."
 - When the app is already running installed (`display-mode: standalone`), no install button or instructions are shown.
 - The installed app shows the name and icon on the Android home screen and in the app switcher, and opens without the browser's address bar.
-- Logo (owner's pick, 18 Dec): a 2 by 2 grid of rounded blocks, three light blue (#7db8ee) and the bottom right one orange (#f28a2e) with a soft shadow to the bottom right. The shadow is black at 30% in light mode and light grey (#a0a6b2) at 80% in dark mode so it still shows. The same mark is used in the header, the welcome screen and the app icons (white rounded square; the maskable icon keeps the mark inside the safe area).
+- Logo (owner's pick, 18 Dec): a 2 by 2 grid of rounded blocks, three light blue (#7db8ee) and the bottom right one orange (#f28a2e) with a soft shadow to the bottom right. The shadow is black at 30% in light mode and light grey (#a0a6b2) at 80% in dark mode so it still shows. The same mark is used in the header, the welcome screen and the app icons (white rounded square; the maskable icon keeps the mark inside the safe area). Icon files carry a version in their name (icon-192-v2.png and so on); when the icon design changes, give the files new names so an installed app notices the change.
 
 ## 15. Layout and screen sizes
 

@@ -26,3 +26,16 @@ test('logo: three light blue blocks and one orange block with a shadow that show
   assert.match(css, /--logo-orange: #f28a2e/);
   assert.equal((css.match(/--logo-shadow: #a0a6b2/g) || []).length, 2);
 });
+
+test('manifest icons have versioned names and exist', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const m = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url)));
+  assert.equal(m.icons.length, 3);
+  for (const i of m.icons) {
+    assert.match(i.src, /-v\d+\.png$/);
+    assert.ok(existsSync(new URL('../' + i.src, import.meta.url)), i.src);
+  }
+  assert.ok(m.icons.some((i) => i.purpose === 'maskable'));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!/icon-192\.png/.test(html));
+});
