@@ -1,5 +1,5 @@
 // Game 4 · Text: board, hints, debrief and lesson check.
-import { strip, payoffTable, lastResult, table } from '../shared.js';
+import { payoffTable, lastResult, table } from '../shared.js';
 import { BASE, COMMIT_COST } from './rules.js';
 import { fmt } from '../../lib/util.js';
 
@@ -9,26 +9,20 @@ export const rulesSummary = `Eight rounds. First, each side may commit, paying $
 
 const LOCK = '🔒';
 
-function cellFor(r, side) {
-  const committed = r.commit[side];
-  const ch = r.choice[side];
-  return {
-    text: `${committed ? LOCK + ' ' : ''}${ch === 'straight' ? 'Straight' : 'Swerve'}`,
-    tone: r.crash ? 'bad' : ch === 'straight' ? 'mid' : 'neutral',
-    note: committed ? 'Committed' : '',
-  };
+function moveFor(r, side) {
+  const ch = r.choice[side] === 'straight' ? 'Straight' : 'Swerve';
+  return r.commit[side] ? `${LOCK} ${ch} (committed)` : ch;
 }
 
 export function historyHtml(state) {
   if (!state.rounds.length) return '';
-  return strip([
-    { label: 'You', cells: state.rounds.map((r) => cellFor(r, 'human')) },
-    { label: 'AI', cells: state.rounds.map((r) => cellFor(r, 'ai')) },
-    {
-      label: 'Points',
-      cells: state.rounds.map((r) => ({ text: r.crash ? '💥 Crash' : `${fmt(r.pay[0])}, ${fmt(r.pay[1])}`, tone: r.crash ? 'bad' : 'neutral' })),
-    },
+  const rows = state.rounds.map((r) => [
+    r.n,
+    moveFor(r, 'human'),
+    moveFor(r, 'ai'),
+    `${r.crash ? 'Crash: ' : ''}${fmt(r.pay[0])}, ${fmt(r.pay[1])}`,
   ]);
+  return table(['Round', 'You', 'AI', 'Points (you, AI)'], rows);
 }
 
 function describe(r, prefix = true) {

@@ -1,5 +1,5 @@
 // Game 1 · Text: board, coach hints, debrief and lesson check.
-import { strip, payoffTable, lastResult, para } from '../shared.js';
+import { payoffTable, lastResult, para, table } from '../shared.js';
 import { PAYOFF } from './rules.js';
 
 const NAME = { C: 'Cooperate', D: 'Defect' };
@@ -40,23 +40,23 @@ export function board(state) {
   }
   const hl = last ? [last.human.exec === 'C' ? 0 : 1, last.ai.exec === 'C' ? 0 : 1] : null;
   h += payoffTable({ youLabels: ['You cooperate', 'You defect'], aiLabels: ['AI cooperates', 'AI defects'], cells: cells(), highlight: hl });
-  if (n) h += historyStrip(state, false);
   return h;
 }
 
-function historyStrip(state, debrief) {
-  const cell = (side) => (r) => ({
-    text: r[side].exec,
-    tone: r[side].exec === 'C' ? 'good' : 'bad',
-    outline: debrief && r[side].flipped,
-    note: debrief && r[side].flipped ? 'mistake' : '',
-    title: `${NAME[r[side].exec]}${r[side].flipped ? ` (meant ${NAME[r[side].chosen]})` : ''}`,
-  });
-  // During play the player sees only the AI's executed moves; flips of their own moves are shown in the round result.
-  return strip([
-    { label: 'You', cells: state.rounds.map(cell('human')) },
-    { label: 'AI', cells: state.rounds.map(cell('ai')) },
-  ]);
+function historyTable(state, debrief) {
+  const move = (m) => {
+    let t = NAME[m.exec];
+    if (debrief && m.flipped) t += ` (mistake, meant ${NAME[m.chosen].toLowerCase()})`;
+    return t;
+  };
+  // During play only executed moves show; flips are named in the round result and in the debrief.
+  const rows = state.rounds.map((r) => [r.n, move(r.human), move(r.ai), `${r.pay[0]}, ${r.pay[1]}`]);
+  return table(['Round', 'You', 'AI', 'Points (you, AI)'], rows);
+}
+
+/** Round history for the Rounds so far panel. */
+export function historyHtml(state) {
+  return state.rounds.length ? historyTable(state, false) : '';
 }
 
 /** Facts about the AI's executed play so far. */
@@ -138,7 +138,7 @@ export function debrief(state, { personality }) {
   const n = rs.length;
   const youC = rs.filter((r) => r.human.exec === 'C').length;
   const aiC = rs.filter((r) => r.ai.exec === 'C').length;
-  let details = historyStrip(state, true);
+  let details = historyTable(state, true);
   details += `<p>You cooperated in ${youC} of ${n} rounds (${Math.round((100 * youC) / n)}%). The AI cooperated in ${aiC} of ${n} (${Math.round((100 * aiC) / n)}%). The game lasted ${n} rounds.</p>`;
   if (state.mistakes) {
     const flips = rs.filter((r) => r.human.flipped || r.ai.flipped);

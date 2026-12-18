@@ -77,7 +77,7 @@ The human-like and trusting probabilities are starting values to tune.
 
 ## 11. Debrief
 
-- **Your result:** totals, outcome, benchmarks (the textbook's 30 is fixed), a round strip with S and H for both sides.
+- **Your result:** totals, outcome, benchmarks (the textbook's 30 is fixed), the round table (Round, You, AI, Points; one row per round, top to bottom) with Stag or Hare for each side.
 - **The opponent:** for example "Mirror: starts with stag, then copies your last choice."
 - **Turning point rule:** the first round where one player chose stag and the other hare. If none, round 1.
 - **The lesson:** "Nobody gains by cheating here; the risk is being let down. When trust is uncertain, both sides drift to the safe, worse outcome. Signals of commitment and a history of showing up are what move a group to the better one."

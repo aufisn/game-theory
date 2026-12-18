@@ -100,7 +100,7 @@ The human-like probabilities are starting values to tune. Named and adaptive per
 
 ## 11. Debrief
 
-- **Your result:** totals, outcome, benchmarks, a round strip showing commitments (a lock icon and the word "Committed"), choices and crashes ("Crash" with an icon).
+- **Your result:** totals, outcome, benchmarks, the round table (Round, You, AI, Points; one row per round, top to bottom). A committed move reads "🔒 Straight (committed)" and a crash's points start with "Crash:".
 - **The opponent:** for example "Bully: commits half the time and rarely swerves. It crashed with you twice."
 - **Turning point rule:** the first crash. If none, the first round in which a commitment made the other side swerve. If none, round 1.
 - **The lesson:** "Chicken rewards whoever can make backing down impossible, as long as the other side believes it and can still back down. If both sides lock themselves in, the crash hurts both badly. Without commitment, the textbook goes straight only rarely, because the crash is so costly."

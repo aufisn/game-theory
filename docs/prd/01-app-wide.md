@@ -419,6 +419,7 @@ Test sizes (likely close to the Fold, but measure on the real phone during testi
 - An empty number box is not an error (owner's ask, 16 Dec, after a red "Enter a whole number" showed before he had typed anything). While the box is empty, its allowed range shows as a plain grey note and Lock in stays off. The red warning shows only once something invalid is typed.
 - The number row (minus, box, plus) spans the full width of the action button under it: the box stretches and the buttons are 64 px wide (owner's ask, 16 Dec).
 - Each game shows its round history once, under "Rounds so far" (side panel when wide, below the board when narrow, in both modes); a game's board never repeats it (fixed 16 Dec: bargaining and the winner's curse showed it twice).
+- Every game lists its rounds the same way, in play and in the debrief: a table read top to bottom, one row per round, with a Round column first. No game uses a sideways strip of round boxes (owner's ask 18 Dec: Chicken's strip scrolled sideways and its boxes sat at uneven heights).
 - Empty input, decimals, negative numbers, letters, and numbers outside the allowed range disable the commit button and show one line under the field saying the allowed range, for example "Enter a whole number from 0 to 100."
 - Leading zeros are accepted and removed ("007" becomes 7). Spaces around the number are ignored. Pasted text follows the same rules.
 - The commit button is disabled as soon as it is tapped and stays disabled until the next decision, so a double tap can never commit twice.

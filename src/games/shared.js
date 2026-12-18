@@ -3,33 +3,6 @@
 
 import { esc, fmt } from '../lib/util.js';
 
-/**
- * A round-by-round strip. rows: [{ label, cells: [{ text, tone, note, title }] }]
- * tone: 'good' | 'bad' | 'mid' | 'neutral'. note: small word under the cell.
- * The text inside each cell is always a word or letter, so colour is never the only signal.
- */
-export function strip(rows, { roundLabel = 'Round', numbers = true } = {}) {
-  const n = Math.max(0, ...rows.map((r) => r.cells.length));
-  let h = '<div class="strip-wrap"><table class="strip"><thead><tr><th scope="col"><span class="sr-only">Player</span></th>';
-  for (let i = 0; i < n; i++) h += `<th scope="col" title="${esc(roundLabel)} ${i + 1}">${numbers ? i + 1 : ''}</th>`;
-  h += '</tr></thead><tbody>';
-  for (const row of rows) {
-    h += `<tr><th scope="row">${esc(row.label)}</th>`;
-    for (let i = 0; i < n; i++) {
-      const c = row.cells[i];
-      if (!c) {
-        h += '<td></td>';
-        continue;
-      }
-      const cls = ['cell', `tone-${c.tone || 'neutral'}`, c.outline ? 'outlined' : ''].join(' ');
-      h += `<td><span class="${cls}" title="${esc(c.title || '')}">${esc(c.text)}</span>${c.note ? `<span class="cell-note">${esc(c.note)}</span>` : ''}</td>`;
-    }
-    h += '</tr>';
-  }
-  h += '</tbody></table></div>';
-  return h;
-}
-
 /** A 2x2 payoff table, with (you, AI) in each cell. */
 export function payoffTable({ youLabels, aiLabels, cells, caption, highlight }) {
   let h = `<table class="payoff"><caption>${esc(caption || 'Points per round (you, AI)')}</caption><thead><tr><th></th>`;

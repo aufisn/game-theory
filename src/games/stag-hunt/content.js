@@ -1,5 +1,5 @@
 // Game 7 · Text: board, hints, debrief and lesson check.
-import { strip, payoffTable, lastResult } from '../shared.js';
+import { payoffTable, lastResult, table } from '../shared.js';
 import { PAYOFF } from './rules.js';
 
 const WORD = { S: 'stag', H: 'hare' };
@@ -15,11 +15,9 @@ function cells() {
 
 export function historyHtml(state) {
   if (!state.rounds.length) return '';
-  const c = (side) => (r) => ({ text: r[side], tone: r[side] === 'S' ? 'good' : 'neutral', title: WORD[r[side]] });
-  return strip([
-    { label: 'You', cells: state.rounds.map(c('human')) },
-    { label: 'AI', cells: state.rounds.map(c('ai')) },
-  ]);
+  const name = (m) => (m === 'S' ? 'Stag' : 'Hare');
+  const rows = state.rounds.map((r) => [r.n, name(r.human), name(r.ai), `${r.pay[0]}, ${r.pay[1]}`]);
+  return table(['Round', 'You', 'AI', 'Points (you, AI)'], rows);
 }
 
 export function board(state) {

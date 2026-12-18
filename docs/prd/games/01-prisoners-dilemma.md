@@ -127,7 +127,7 @@ Extra coach line from round 5: "Each round from now has a 25% chance of being th
 
 ## 11. Debrief
 
-- **Your result:** totals, outcome, benchmarks, a strip of coloured squares with letters C and D for each round (yours on top, the AI's below), and the cooperation rate of each side. With Mistakes On, flipped moves are outlined and labelled "mistake".
+- **Your result:** totals, outcome, benchmarks, the round table (Round, You, AI, Points; one row per round, top to bottom), and the cooperation rate of each side. With Mistakes On, a flipped move reads like "Defect (mistake, meant cooperate)". During play the same table shows under "Rounds so far", without the mistake notes.
 - **The opponent:** for example "Tit-for-tat: cooperates first, then copies your last move. It cooperated in 9 of 12 rounds."
 - **Turning point rule:** the first round in which either player defected right after a round of mutual cooperation. If there was none and both cooperated throughout, say "Neither side ever broke cooperation." If the first move of the game was a defection by either side, use round 1.
 - **The lesson:** "When the game might continue, defecting today costs you cooperation tomorrow. With these payoffs, cooperation can hold as long as the chance of another round is at least 50%; here it is 75%. Strategies that start nice, hit back, forgive and are easy to read did best in Axelrod's computer tournaments."
