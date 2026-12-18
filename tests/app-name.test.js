@@ -13,3 +13,16 @@ test('app is named "The Game Theory" everywhere it shows', async () => {
   assert.match(html, /<title>The Game Theory<\/title>/);
   assert.doesNotMatch(html, /Game Theory Trainer/);
 });
+
+test('logo: three light blue blocks and one orange block with a shadow that shows in dark mode', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sym = html.match(/<symbol id="i-mark"[\s\S]*?<\/symbol>/)[0];
+  assert.equal((sym.match(/class="mk-b"/g) || []).length, 3);
+  assert.match(sym, /class="mk-hl"[^>]*filter="url\(#mk-shadow\)"/);
+  assert.match(html, /<filter id="mk-shadow"/);
+  assert.doesNotMatch(html, /style="display:none"/); // a hidden sprite would switch the shadow filter off
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(css, /--logo-blue: #7db8ee/);
+  assert.match(css, /--logo-orange: #f28a2e/);
+  assert.equal((css.match(/--logo-shadow: #a0a6b2/g) || []).length, 2);
+});

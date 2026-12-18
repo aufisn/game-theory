@@ -20,10 +20,14 @@ export function historyHtml(state) {
     r.n,
     moveFor(r, 'human'),
     moveFor(r, 'ai'),
-    `${fmt(r.pay[0])}, ${fmt(r.pay[1])}`,
+    `${r.crash ? '💥\u00a0' : ''}${fmt(r.pay[0])}, ${fmt(r.pay[1])}`,
   ]);
   const anyCommit = state.rounds.some((r) => r.commit.human || r.commit.ai);
-  const key = anyCommit ? `<p class="table-key">${LOCK} committed: locked in Straight and paid ${COMMIT_COST}.</p>` : '';
+  const anyCrash = state.rounds.some((r) => r.crash);
+  const keys = [];
+  if (anyCommit) keys.push(`${LOCK} committed: locked in Straight and paid ${COMMIT_COST}.`);
+  if (anyCrash) keys.push('💥 crash: both went straight.');
+  const key = keys.length ? `<p class="table-key">${keys.join(' ')}</p>` : '';
   return table(['Round', 'You', 'AI', 'Points (you, AI)'], rows) + key;
 }
 
