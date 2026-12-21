@@ -348,6 +348,8 @@ Uninstalling the Android app or clearing Chrome's site data can delete all saved
 - After the first successful load the app works with no network at all, including first launch of the installed app in airplane mode.
 - When a new version is found, the new service worker installs in the background and waits. Home shows a banner "An update is ready" with "Update now". The banner never appears on Setup, Play, Debrief or Lesson check. Tapping it activates the new version and reloads at Home. If the player never taps it, the update applies the next time all app windows are closed and the app is opened again.
 - Old caches are deleted when the new service worker activates.
+- Saving is made sturdier (21 Dec, after the owner found the app stopped in flight mode): each file is fetched with one retry, a version takes over only once every file is saved, any app file fetched online is also kept, cache lookups ignore query strings and Vary headers, redirected copies are stored plain so they can answer a page load, and a page load with no network always falls back to the saved app.
+- Settings has an "Offline use" line that says whether the app is saved on this device: "Ready to use offline: all N app files are saved", "Saving for offline use: A of N saved", or "Not saved for offline use yet. Open the app once with a connection".
 - If the very first load fails part way (no network), the app shows "The app needs one connection to finish setting up" and retries when the connection returns.
 
 ## 14. Installing on Android

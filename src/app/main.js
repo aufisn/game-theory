@@ -439,6 +439,7 @@ function renderSettings() {
       <div class="field"><label for="set-theme">${esc(S.settings.theme)}</label>${sel('theme', [['system', S.settings.followSystem], ['light', S.settings.light], ['dark', S.settings.dark]], s.theme)}</div>
     </form>
     <h2>${esc(S.settings.install)}</h2>${installBlock('settings')}
+    <h2>${esc(S.settings.offline)}</h2><p id="offline-status" role="status">${esc(S.settings.offlineChecking)}</p>
     <h2>${esc(S.settings.backup)}</h2>
     <p class="note">${esc(S.settings.dataNote)}</p>
     <div class="actions wrap">
@@ -454,6 +455,7 @@ function renderSettings() {
     <p>${esc(S.settings.rulesVersions)}:</p><ul class="small">${versions}</ul>
     <p class="muted">${esc(S.settings.openSource)}</p>
   </section>`);
+  showOfflineStatus();
   $('#settings-form').addEventListener('change', (e) => {
     const t = e.target;
     if (t.name === 'turnTimer') s.turnTimer = t.value === 'on';
@@ -621,6 +623,28 @@ window.addEventListener('appinstalled', () => {
 function setWaiting(w) {
   app.update.worker = w;
   if (app.route.screen === 'home') render();
+}
+
+// Settings: say whether the app is saved on this device for use without a connection.
+async function offlineStatus() {
+  if (!('serviceWorker' in navigator) || !('caches' in window)) return S.settings.offlineUnsupported;
+  const ctl = navigator.serviceWorker.controller;
+  if (!ctl) return S.settings.offlineNotYet;
+  const st = await new Promise((resolve) => {
+    const ch = new MessageChannel();
+    const t = setTimeout(() => resolve(null), 3000);
+    ch.port1.onmessage = (e) => { clearTimeout(t); resolve(e.data); };
+    ctl.postMessage({ type: 'OFFLINE_STATUS' }, [ch.port2]);
+  });
+  if (!st || !st.total) return S.settings.offlineNotYet;
+  return st.saved >= st.total ? S.settings.offlineReady(st.total) : S.settings.offlinePartial(st.saved, st.total);
+}
+
+function showOfflineStatus() {
+  offlineStatus().then((t) => {
+    const el = document.getElementById('offline-status');
+    if (el) el.textContent = t;
+  }).catch(() => {});
 }
 
 async function registerSW() {

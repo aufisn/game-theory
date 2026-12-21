@@ -1,7 +1,7 @@
 // Service worker: cache-first for every app file, so the app works offline
 // after the first successful load (01-app-wide.md, section 13).
 const VERSION = '1.0.0';
-const BUILD = '27e11d5f4c';
+const BUILD = '97076cb40c';
 const CACHE = `gtt-${VERSION}-${BUILD}`;
 const ASSETS = [
   "./",
@@ -83,9 +83,34 @@ const ASSETS = [
   "styles.css"
 ];
 
+const MATCH = { ignoreSearch: true, ignoreVary: true };
+
+// Save one file, trying again once if the network drops mid-way.
+async function saveOne(cache, url) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await fetch(new Request(url, { cache: 'reload' }));
+      if (res.ok) { await cache.put(url, await clean(res)); return true; }
+    } catch { /* try again */ }
+  }
+  return false;
+}
+
+// A response that came through a redirect can't answer a page load, so keep a plain copy.
+async function clean(res) {
+  if (!res.redirected) return res;
+  const body = await res.blob();
+  return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
 self.addEventListener('install', (event) => {
+  // Save every app file before this version can take over, so the app opens offline.
   // Install in the background and wait; the app shows "An update is ready".
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const ok = await Promise.all(ASSETS.map((u) => saveOne(cache, u)));
+    if (ok.includes(false)) throw new Error('Some app files could not be saved');
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -98,20 +123,48 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  const d = event.data || {};
+  if (d.type === 'SKIP_WAITING') self.skipWaiting();
+  // Settings asks how much of the app is saved for offline use.
+  if (d.type === 'OFFLINE_STATUS' && event.ports && event.ports[0]) {
+    caches.open(CACHE).then(async (c) => {
+      let saved = 0;
+      for (const u of ASSETS) if (await c.match(u, MATCH)) saved++;
+      event.ports[0].postMessage({ saved, total: ASSETS.length });
+    });
+  }
 });
+
+async function appShell() {
+  const c = await caches.open(CACHE);
+  return (await c.match('./', MATCH)) || (await c.match('index.html', MATCH)) || (await caches.match('./', MATCH)) || (await caches.match('index.html', MATCH));
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      // Any page address inside the app's scope opens the app (no deep links).
-      if (req.mode === 'navigate') return caches.match('./index.html').then((r) => r || fetch(req));
-      return fetch(req);
-    }),
-  );
+  event.respondWith((async () => {
+    const hit = (await (await caches.open(CACHE)).match(req, MATCH)) || (await caches.match(req, MATCH));
+    if (hit) return req.mode === 'navigate' ? clean(hit) : hit;
+    // Any page address inside the app's scope opens the app (no deep links).
+    if (req.mode === 'navigate') {
+      const shell = await appShell();
+      if (shell) return clean(shell);
+    }
+    try {
+      const res = await fetch(req);
+      // Keep a copy of any app file fetched online, so a missed file is saved next time.
+      if (res.ok && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    } catch (err) {
+      const shell = req.mode === 'navigate' ? await appShell() : null;
+      if (shell) return clean(shell);
+      throw err;
+    }
+  })());
 });
