@@ -1,4 +1,5 @@
 // Play, Debrief and Lesson check screens.
+import { forLife } from '../games/for-life.js';
 import S from '../strings/en.js';
 import { esc, fmt, tpl } from '../lib/util.js';
 import { makeRng, streamSeed, shuffle } from '../lib/rng.js';
@@ -560,6 +561,11 @@ export function debriefHtml(app, e, { forDetail = false } = {}) {
     ${tp.round ? `<p class="tp-round">${esc(game.roundWord || D.round)} ${esc(tp.round)}</p>` : ''}<p>${esc(tp.text)}</p></section>
   <section class="db-part" aria-labelledby="db4"><h2 id="db4">${esc(D.lesson)}</h2>
     <p>${esc(game.lesson)}</p><p><strong>${esc(D.example)}:</strong> ${esc(game.example)}</p></section>`;
+  const fl = forLife(e.gameId, e.state);
+  if (fl) {
+    h += `<section class="db-part db-life" aria-labelledby="db5"><h2 id="db5">${esc(D.forLife)}</h2>
+    <p>${esc(fl.principle)}</p><p><strong>${esc(D.everyday)}:</strong> ${esc(fl.example)}</p>${fl.tie ? `<p><strong>${esc(D.inThisGame)}:</strong> ${esc(fl.tie)}</p>` : ''}</section>`;
+  }
   return h;
 }
 

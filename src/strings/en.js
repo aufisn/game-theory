@@ -143,6 +143,9 @@ export default {
       return `${base}, ${Math.round(Math.abs(d) * 10) / 10} ${d > 0 ? 'more' : 'fewer'}.`;
     },
     lesson: 'The lesson',
+    forLife: 'For life',
+    everyday: 'In everyday life',
+    inThisGame: 'In this game',
     you: 'You',
     ai: 'AI',
     textbook: 'Textbook player',
