@@ -37,6 +37,14 @@ export function attachDeck(root, { count, index, cardHtml, label, onChange, redu
   let i = index;
   const stage = root.querySelector('.deck-stage');
   const slot = root.querySelector('.deck-card');
+  const under = root.querySelector('.deck-under');
+  let underFor = null;
+  const setUnder = (k) => {
+    if (!under || k === underFor) return;
+    underFor = k;
+    under.innerHTML = k === null ? '' : cardHtml(k);
+    under.querySelector('button')?.setAttribute('tabindex', '-1');
+  };
   const counter = root.querySelector('.deck-count');
   const dots = [...root.querySelectorAll('.deck-dot')];
   const names = [...root.querySelectorAll('.deck-name')];
@@ -53,14 +61,16 @@ export function attachDeck(root, { count, index, cardHtml, label, onChange, redu
     }
   }
 
-  function show(next, dir = 0, focus = false) {
+  function show(next, dir = 0, focus = false, revealed = false) {
     const target = wrapIndex(next, count);
     if (target === i && !dir) return;
     i = target;
     slot.innerHTML = cardHtml(i);
     slot.style.transition = '';
     slot.style.transform = '';
-    if (dir && !reduce() && slot.animate) {
+    slot.style.opacity = '';
+    setUnder(null);
+    if (dir && !revealed && !reduce() && slot.animate) {
       slot.animate(
         [
           { transform: `translateX(${dir * 28}%)`, opacity: 0 },
@@ -95,6 +105,8 @@ export function attachDeck(root, { count, index, cardHtml, label, onChange, redu
       try { stage.setPointerCapture(e.pointerId); } catch {}
     }
     dx = mx;
+    // Show the card the swipe will land on underneath: next for left, previous for right.
+    if (dx) setUnder(wrapIndex(i + (dx < 0 ? 1 : -1), count));
     slot.style.transition = 'none';
     slot.style.transform = `translateX(${dx}px) rotate(${dx / 60}deg)`;
   });
@@ -105,10 +117,17 @@ export function attachDeck(root, { count, index, cardHtml, label, onChange, redu
     suppress = true;
     setTimeout(() => { suppress = false; }, 350);
     const step = swipeStep(dx);
-    if (step) show(i + step, step);
+    if (step && !reduce()) {
+      // The card flies off the side it was pushed to, uncovering the next one.
+      slot.style.transition = 'transform 200ms ease, opacity 200ms ease';
+      slot.style.transform = `translateX(${dx < 0 ? -120 : 120}%) rotate(${dx < 0 ? -8 : 8}deg)`;
+      slot.style.opacity = '0';
+      setTimeout(() => show(i + step, step, false, true), 190);
+    } else if (step) show(i + step, step, false, true);
     else {
       slot.style.transition = reduce() ? 'none' : 'transform 180ms ease';
       slot.style.transform = '';
+      setTimeout(() => setUnder(null), 190);
     }
     dragging = false;
   };

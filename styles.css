@@ -760,3 +760,11 @@ html:has(.screen.home), html:has(.screen.home) body { overflow: hidden; overscro
 .deck-card { flex: 1 1 auto; display: flex; min-height: 0; }
 .deck-card .tile-art { max-height: 55%; }
 @media (max-height: 640px) { .deck-names { display: none; } }
+
+/* While a card is dragged, the card it will land on shows underneath (his ask 22 Dec). */
+.deck-under { position: absolute; inset: 0 0 12px 0; z-index: 0; display: flex; pointer-events: none; }
+.deck-under:empty { display: none; }
+.deck-under .tile { flex: 1 1 auto; aspect-ratio: auto; min-height: 0; height: 100%; overflow: hidden; padding: var(--s5, 1.5rem); gap: var(--s3); }
+.deck-under .tile-title { font-size: 1.5rem; }
+.deck-under .tile-lesson { font-size: var(--fs-md, 1rem); max-width: 30ch; }
+.deck-under .tile-art { height: auto; width: 88%; max-height: 55%; }

@@ -241,7 +241,7 @@ function renderHome() {
     ${update}${noticeHtml()}${resumeCard()}
     <section class="deck" aria-roledescription="carousel" aria-label="${esc(S.home.chooseGame)}">
       <h2 class="sr-only">${esc(S.home.chooseGame)}</h2>
-      <div class="deck-stage"><div class="deck-card">${tileHtml(games[at], hist)}</div></div>
+      <div class="deck-stage"><div class="deck-under" aria-hidden="true"></div><div class="deck-card">${tileHtml(games[at], hist)}</div></div>
       <div class="deck-nav">
         <button type="button" class="btn ghost deck-step" data-deck-step="-1" aria-label="${esc(D.prev)}">${icon('back')}</button>
         <span class="deck-count" aria-live="polite">${esc(D.count(at + 1, n))}</span>
