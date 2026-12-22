@@ -285,7 +285,7 @@ function renderSetup(gameId) {
   const diff = last.difficulty || 'easy';
   const mode = last.mode || 'coach';
   let h = `<section class="screen setup narrow"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.setup.back)}">${icon('back')}</button><h1>${esc(g.title)}</h1></header>
-    <div class="setup-grid"><div class="setup-rules"><h2 class="section-title">${esc(S.setup.rules)}</h2><p class="rules">${esc(g.rulesSummary)}</p></div><form id="setup-form" class="setup-form">`;
+    <div class="setup-grid"><div class="setup-rules"><div class="setup-head"><h2 class="section-title">${esc(S.setup.rules)}</h2><button type="submit" form="setup-form" class="btn primary setup-start">${icon('play')}<span>${esc(S.setup.start)}</span></button></div><p class="rules">${esc(g.rulesSummary)}</p></div><form id="setup-form" class="setup-form">`;
   if (!g.noDifficulty) {
     h += radioGroup(
       'difficulty',
@@ -300,7 +300,7 @@ function renderSetup(gameId) {
     h += radioGroup(`opt-${opt.id}`, opt.label, opt.values.map((v) => ({ value: v.value, label: v.label })), sel);
     if (opt.help) h += `<p class="muted small">${esc(opt.help)}</p>`;
   }
-  h += `<div class="actions"><button type="submit" class="btn primary big block">${icon('play')}<span>${esc(S.setup.start)}</span></button></div></form></div></section>`;
+  h += `</form></div></section>`;
   setScreen(h);
   $('#setup-form').addEventListener('submit', (e) => {
     e.preventDefault();

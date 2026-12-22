@@ -26,7 +26,7 @@ First launch only: Welcome
 | --- | --- | --- |
 | Welcome | One paragraph on what the app does, the two modes, that all data stays on this device, an Install button when available (section 14), "Start" | Start goes to Home |
 | Home | Resume card if a game is in progress, the game deck (one game card at a time, see below), Progress, Settings, update banner if waiting (section 13) | Any game card, Progress, Settings |
-| Setup | Game title, rules summary (under 80 words), difficulty (Easy, Normal, Hard), mode (Play to win, Coach me), game options if the game has any, "Start game" | Start, Back to Home |
+| Setup | Game title, rules summary (under 80 words), difficulty (Easy, Normal, Hard), mode (Play to win, Coach me), game options if the game has any, "Start game" beside the Rules heading; the whole screen fits on one screen with no scrolling, folded and unfolded (changed 22 Dec at the owner's request: "Try to fit in one screen, one option is to put the button up") | Start, Back to Home |
 | Play | Round counter, scores so far, the game board, input controls, the commit button, in Coach me the hint panel, a menu with Rules and Quit | Debrief when the game ends, Home after Quit |
 | Debrief | Five parts: Your result, The opponent, Nash equilibrium, The turning point, The lesson (section 5) | Continue to lesson check |
 | Lesson check | One multiple-choice question from the game's rotating pool (section 9), then the right answer and a one-paragraph explanation | Play again, Home |
