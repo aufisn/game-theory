@@ -1,6 +1,6 @@
 # 01 · App-wide requirements
 
-Everything in this file applies to all ten games unless a game file says otherwise.
+Everything in this file applies to all fourteen games unless a game file says otherwise.
 
 ## 1. Screens and flow
 
@@ -25,12 +25,12 @@ First launch only: Welcome
 | Screen | Contents | Ways out |
 | --- | --- | --- |
 | Welcome | One paragraph on what the app does, the two modes, that all data stays on this device, an Install button when available (section 14), "Start" | Start goes to Home |
-| Home | Resume card if a game is in progress, the ten game tiles (see below), Progress, Settings, update banner if waiting (section 13) | Any tile, Progress, Settings |
+| Home | Resume card if a game is in progress, the fourteen game tiles (see below), Progress, Settings, update banner if waiting (section 13) | Any tile, Progress, Settings |
 | Setup | Game title, rules summary (under 80 words), difficulty (Easy, Normal, Hard), mode (Play to win, Coach me), game options if the game has any, "Start game" | Start, Back to Home |
 | Play | Round counter, scores so far, the game board, input controls, the commit button, in Coach me the hint panel, a menu with Rules and Quit | Debrief when the game ends, Home after Quit |
 | Debrief | Five parts: Your result, The opponent, Nash equilibrium, The turning point, The lesson (section 5) | Continue to lesson check |
 | Lesson check | One multiple-choice question from the game's rotating pool (section 9), then the right answer and a one-paragraph explanation | Play again, Home |
-| Progress | Grid of the ten games with status, per-game stats, history list | Game detail, Home |
+| Progress | Grid of the fourteen games with status, per-game stats, history list | Game detail, Home |
 | Game detail | Round-by-round record of one past game and its debrief | Back |
 | Settings | Turn timer, reduce motion, animations, confirm each move, theme, install, export, import, clear all data, about (version, rules versions) | Back |
 
@@ -459,7 +459,7 @@ These are recommendations, not decisions. The owner decides when the build promp
 
 ### 20.3 Game module interface
 
-Every game exports one object with this shape, so the app shell stays the same for all ten:
+Every game exports one object with this shape, so the app shell stays the same for all fourteen:
 
 ```js
 export default {

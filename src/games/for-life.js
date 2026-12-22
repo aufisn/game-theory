@@ -135,6 +135,61 @@ export const FOR_LIFE = {
       return g === 0 ? 'Once prices mattered, you stood on the same spot as the AI every round.' : `Once prices mattered, you stood on average ${g} ${g === 1 ? 'step' : 'steps'} from the AI.`;
     },
   },
+  'bridge-toll': {
+    principle:
+      "Before you put in something you can't take back, get the terms settled. Once you're committed, the other side's promise is only as good as their reasons to keep it, so a written agreement, a deposit or stage payments are worth paying for.",
+    example:
+      'Someone renovating a kitchen agrees the full price and a payment schedule before the old units come out, not after, when they can no longer walk away.',
+    tie(state) {
+      const rs = state.rounds || [];
+      if (!rs.length) return '';
+      const trust = rs.filter((r) => r.built && r.deal !== 'signed');
+      const greedy = trust.filter((r) => r.toll === 'greedy').length;
+      const signed = rs.filter((r) => r.built && r.deal === 'signed').length;
+      const onTrust = trust.length
+        ? `You built ${n(trust.length, 'bridge', 'bridges')} on trust alone, and ${greedy === 0 ? 'none' : greedy === trust.length ? (greedy === 1 ? 'it' : 'all of them') : greedy} ${greedy === 1 || (greedy === trust.length && greedy === 1) ? 'was' : 'were'} charged the greedy toll.`
+        : 'You built no bridge on trust alone.';
+      return `${onTrust} ${signed ? `${n(signed, 'bridge', 'bridges')} went up under a signed deal.` : 'None went up under a signed deal.'}`;
+    },
+  },
+  'oasis-auction': {
+    principle:
+      "When you win something everyone wanted, ask why you won. Often it's because you were the most optimistic, so set your top price before the bidding starts, below what you think it's worth, and lower still when you're less sure.",
+    example:
+      'Someone who wins a bidding war for a house well above the asking price may have spotted something others missed, but more often they simply liked it more than it was worth.',
+    tie(state) {
+      const won = (state.rounds || []).filter((r) => r.winner === 'human');
+      if (!(state.rounds || []).length) return '';
+      if (!won.length) return "You didn't win an auction, so you never paid too much.";
+      const lost = won.filter((r) => r.pay[0] < 0).length;
+      return `You won ${n(won.length, 'auction', 'auctions')}, and ${lost === 0 ? 'none' : lost === won.length ? 'all of them' : lost} lost you points.`;
+    },
+  },
+  'trade-dont-split': {
+    principle:
+      "Meeting halfway on every point feels fair but often leaves both sides short. Find out what matters most to each of you, then give way on what you care less about in return for what you care about most.",
+    example:
+      'A couple choosing holidays can take turns, or one can pick the place while the other picks the dates and the hotel, if that is what each cares about most.',
+    tie(state) {
+      const d = state.deal;
+      const v = state.values && state.values.human;
+      if (!d || !v) return '';
+      const half = v.reduce((a, b) => a + b, 0) / 2;
+      return d.split ? `Your deal gave you ${d.pay[0]}, against ${half} for splitting everything.` : `No deal was made, so you walked away with ${d.pay[0]}, against ${half} for splitting everything.`;
+    },
+  },
+  'design-the-contract': {
+    principle:
+      "When you can't tell who is good and everyone claims to be, don't rely on what they say. Offer a choice that only the capable would take, such as pay that depends on results, and let their choice tell you.",
+    example:
+      'A seller who offers a long money-back guarantee shows confidence in the product in a way that words alone cannot, because a poor product would make the guarantee expensive.',
+    tie(state) {
+      const signed = (state.rounds || []).filter((r) => r.signed);
+      if (!(state.rounds || []).length) return '';
+      const nov = signed.filter((r) => r.type === 'novice').length;
+      return `${n(signed.length, 'guide', 'guides')} signed your contracts, and ${nov === 0 ? 'none' : nov} of them ${nov === 1 ? 'was a novice' : 'were novices'}.`;
+    },
+  },
 };
 
 /** The For life lines for one finished game. tie is '' when the game gives nothing to say. */

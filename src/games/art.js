@@ -14,6 +14,10 @@ export const HUE = {
   commons: 100,
   'focal-points': 330,
   hotelling: 195,
+  'bridge-toll': 300,
+  'oasis-auction': 45,
+  'trade-dont-split': 160,
+  'design-the-contract': 250,
 };
 
 export const ART = {
@@ -52,6 +56,18 @@ export const ART = {
   hotelling: `<path d="M10 160h180"/><path d="M14 176h172" stroke-dasharray="4 10"/>
     <path d="M70 160V96M44 96a26 20 0 0 1 52 0z"/><path d="M130 160V96M104 96a26 20 0 0 1 52 0z"/>
     <path d="M100 150v10"/>`,
+  // An arched bridge over water, with a toll barrier at one end.
+  'bridge-toll': `<path d="M10 104h180"/><path d="M34 104a66 52 0 0 1 132 0"/><path d="M60 104v-22M100 104V54M140 104v-22"/>
+    <path d="M22 146c14-8 24 8 38 0s24 8 38 0 24 8 38 0 24 8 38 0"/><rect x="164" y="64" width="22" height="40" rx="4"/><path d="M164 80h-36"/>`,
+  // A palm tree over a small pool, between dunes.
+  'oasis-auction': `<path d="M8 164c34-28 74-28 104-4 24-18 56-20 80-4"/><ellipse cx="104" cy="170" rx="34" ry="7"/>
+    <path d="M100 160c6-30 4-62-4-86"/><path d="M96 74c-18-12-40-8-52 6M96 74c-8-20-28-30-46-28M96 74c20-14 42-10 54 4M96 74c12-20 34-26 50-22"/>`,
+  // Two arrows swapping a water drop for a sheaf of grass.
+  'trade-dont-split': `<path d="M44 76h112M140 60l16 16-16 16"/><path d="M156 128H44M60 112l-16 16 16 16"/>
+    <path d="M24 64c0 10 6 16 12 16s12-6 12-16c0-8-12-22-12-22s-12 14-12 22z"/><path d="M164 150v-26M164 150l-10-22M164 150l10-22"/>`,
+  // A signed contract beside a mountain peak.
+  'design-the-contract': `<rect x="26" y="34" width="86" height="120" rx="8"/><path d="M42 60h54M42 78h54M42 96h36"/><path d="M42 132c8-10 14 6 22-4s12 4 20-2"/>
+    <path d="M118 168l26-52 14 20 12-16 24 48z"/><path d="M144 116l6 14 8-6"/>`,
 };
 
 // Vertical nudges that bring each drawing's middle to the middle of the

@@ -8,6 +8,8 @@ import { PRICE_NAMES } from './hotelling/rules.js';
 import { PIE as UPIE } from './ultimatum/rules.js';
 import { PIE as BPIE } from './rubinstein-bargaining/rules.js';
 import { STEP, BUDGET } from './dollar-auction/rules.js';
+import { describeSplit as tradeSplit } from './trade-dont-split/rules.js';
+import { byContract as contracts, contractLabel } from './design-the-contract/rules.js';
 
 const grew = (b, a) => a.rounds.length > b.rounds.length;
 const last = (a) => a.rounds[a.rounds.length - 1];
@@ -183,6 +185,52 @@ function hotelling(b, a) {
   return null;
 }
 
+function bridge(b, a) {
+  if (grew(b, a)) {
+    const r = last(a);
+    if (r.built && r.deal !== 'signed') {
+      return { you: b.step === 'build' ? 'Build anyway' : 'Build, no deal', ai: r.toll === 'fair' ? 'Fair toll' : 'Greedy toll', aiName: 'Toll owner', options: ['Fair toll', 'Greedy toll'] };
+    }
+    return null;
+  }
+  if (b.step === 'plan' && a.step === 'build') {
+    return { you: 'Ask for a signed deal', ai: a.deal === 'signed' ? 'Signs' : 'Refuses', aiName: 'Toll owner', options: ['Signs', 'Refuses'] };
+  }
+  return null;
+}
+
+function oasis(b, a) {
+  if (!grew(b, a)) return null;
+  const r = last(a);
+  const lab = (x) => (x ? `Bid ${x}` : 'No bid');
+  const opts = around(r.bid.ai || 50, 5, 0, 150).map(lab);
+  if (!opts.includes(lab(r.bid.ai))) opts.push(lab(r.bid.ai));
+  return { you: lab(r.bid.human), ai: lab(r.bid.ai), options: opts, then: `The true value was ${r.value}.` };
+}
+
+function trade(b, a) {
+  if (!grew(b, a)) return null;
+  const r = a.rounds[b.rounds.length];
+  if (r.proposer !== 'human') return null;
+  const then = a.pending ? `The AI proposes ${tradeSplit(a.pending)}.` : null;
+  return { you: 'Your proposal', ai: r.accepted ? 'Accepts' : 'Rejects', options: ['Accepts', 'Rejects'], then };
+}
+
+function contract(b, a) {
+  if (!grew(b, a)) return null;
+  const r = last(a);
+  if (!r.contract) return null;
+  const who = r.type === 'expert' ? 'Expert' : 'Novice';
+  const c = contracts[r.contract];
+  return {
+    you: contractLabel(c)[0].toUpperCase() + contractLabel(c).slice(1),
+    ai: `${who} ${r.signed ? 'signs' : 'turns it down'}`,
+    aiName: 'Guide',
+    options: ['Expert signs', 'Expert turns it down', 'Novice signs', 'Novice turns it down'],
+    then: r.signed ? (r.summit ? 'The climb reached the summit.' : "The climb didn't reach the summit.") : null,
+  };
+}
+
 export const REVEALS = {
   'prisoners-dilemma': pd,
   'stag-hunt': stag,
@@ -194,4 +242,8 @@ export const REVEALS = {
   'dollar-auction': auction,
   'winners-curse': winners,
   hotelling,
+  'bridge-toll': bridge,
+  'oasis-auction': oasis,
+  'trade-dont-split': trade,
+  'design-the-contract': contract,
 };

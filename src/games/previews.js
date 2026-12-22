@@ -13,6 +13,10 @@ import { MULT } from './winners-curse/rules.js';
 import { puzzleAt, POINTS } from './focal-points/rules.js';
 import { PRICE_NAMES, phaseOf } from './hotelling/rules.js';
 import { revenue, SPOTS } from './hotelling/calc.js';
+import { bridgePay, FEE } from './bridge-toll/rules.js';
+import { LOW as OLOW, HIGH as OHIGH, NOISE as ONOISE } from './oasis-auction/rules.js';
+import { worth as tradeWorth, describeSplit, MAX_PROPOSALS as TMAX, WALK_AWAY as TWALK, ITEMS as TITEMS } from './trade-dont-split/rules.js';
+import { byContract, contractLabel, guideWorth, yourExpected, CHANCE, RESERVE } from './design-the-contract/rules.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const pair = (when, [you, ai]) => ({ when, you: r1(you), ai: r1(ai) });
@@ -191,6 +195,97 @@ function hotelling(state, v) {
   };
 }
 
+function bridge(state, v) {
+  if (state.step === 'plan') {
+    if (v === 'build') {
+      return { title: 'If you build without a deal', choice: 'Build, no deal', rows: [pair('The AI sets a fair toll', bridgePay('none', true, 'fair')), pair('The AI sets a greedy toll', bridgePay('none', true, 'greedy'))] };
+    }
+    if (v === 'deal') {
+      return {
+        title: 'If you ask for a signed deal',
+        choice: 'Ask for a signed deal',
+        rows: [
+          pair('The AI signs, then you build', bridgePay('signed', true, 'fair')),
+          pair('The AI signs, then you leave it', bridgePay('signed', false, null)),
+          { when: 'The AI refuses', you: -FEE, text: 'You choose again: build without a deal, or leave it.' },
+        ],
+        note: `The ${FEE} fee is paid whatever the AI answers.`,
+      };
+    }
+    return { title: "If you don't build", choice: "Don't build", rows: [pair('Nothing is built', [0, 0])] };
+  }
+  if (state.step === 'build') {
+    if (v === 'skip') return { title: "If you don't build", choice: "Don't build", rows: [pair('Nothing is built', bridgePay(state.deal, false, null))] };
+    if (state.deal === 'signed') return { title: 'If you build', choice: 'Build', rows: [pair('The signed fair toll applies', bridgePay('signed', true, 'fair'))] };
+    return { title: 'If you build anyway', choice: 'Build anyway', rows: [pair('The AI sets a fair toll', bridgePay('refused', true, 'fair')), pair('The AI sets a greedy toll', bridgePay('refused', true, 'greedy'))] };
+  }
+  return null;
+}
+
+function oasis(state, v) {
+  const x = Number(v);
+  const n = state.rounds.length + 1;
+  const e = state.est.human[n - 1];
+  const lo = Math.max(OLOW, e - ONOISE);
+  const hi = Math.min(OHIGH, e + ONOISE);
+  if (!x) return { title: 'If you stay out', choice: 'No bid', rows: [{ when: 'Whatever the AI bids', you: 0, text: 'You neither win nor pay.' }] };
+  return {
+    title: `If you bid ${x}`,
+    choice: `Bid ${x}`,
+    rows: [
+      { when: `You win and the value is ${lo}`, you: r1(lo - x) },
+      { when: `You win and the value is ${e}, your estimate`, you: r1(e - x) },
+      { when: `You win and the value is ${hi}`, you: r1(hi - x) },
+      { when: 'The AI bids more', you: 0, text: 'The AI wins and pays its bid.' },
+    ],
+    note: `The true value is between ${lo} and ${hi}. You win only if the AI bids less than ${x}.`,
+  };
+}
+
+function trade(state, v) {
+  const n = state.rounds.length + 1;
+  const last = n >= TMAX;
+  if (state.pending) {
+    const mine = tradeWorth(state.pending, state.values.human, 'human');
+    if (v === 'accept') return { title: 'If you accept', choice: 'Accept', rows: [{ when: 'The deal is done', you: mine }] };
+    return {
+      title: 'If you reject',
+      choice: 'Reject',
+      rows: last
+        ? [{ when: 'No deal', you: TWALK, text: `You each walk away with ${TWALK}.` }]
+        : [{ when: 'You propose next', text: `Proposal ${n + 1} is yours.` }, { when: `No deal by proposal ${TMAX}`, you: TWALK, text: `You each walk away with ${TWALK}.` }],
+    };
+  }
+  if (state.draft.length < TITEMS.length - 1) return null;
+  const split = [...state.draft, v];
+  const mine = tradeWorth(split, state.values.human, 'human');
+  return {
+    title: `If you propose ${describeSplit(split)}`,
+    choice: 'This proposal',
+    rows: [
+      { when: 'The AI accepts', you: mine },
+      last ? { when: 'The AI rejects', you: TWALK, text: `No deal: you each walk away with ${TWALK}.` } : { when: 'The AI rejects', text: 'The AI makes its own proposal next.' },
+      ...(last ? [] : [{ when: `No deal by proposal ${TMAX}`, you: TWALK, text: `You each walk away with ${TWALK}.` }]),
+    ],
+  };
+}
+
+function contract(state, v) {
+  const c = byContract[v];
+  if (!c) return null;
+  const nov = guideWorth(c, CHANCE.novice) >= RESERVE;
+  return {
+    title: `If you post ${contractLabel(c)}`,
+    choice: contractLabel(c)[0].toUpperCase() + contractLabel(c).slice(1),
+    rows: [
+      { when: 'An expert signs (on average)', you: yourExpected(c, 'expert'), ai: guideWorth(c, CHANCE.expert) },
+      nov ? { when: 'A novice signs (on average)', you: yourExpected(c, 'novice'), ai: guideWorth(c, CHANCE.novice) } : { when: 'A novice signs (on average)', you: yourExpected(c, 'novice'), ai: guideWorth(c, CHANCE.novice), text: 'Only a novice who overrates their chances would sign this.' },
+      { when: 'The guide turns it down', you: 0, ai: 0, text: 'No climb.' },
+    ],
+    note: `Averages use the true chances: experts reach the summit 9 times in 10, novices 1 in 10. A guide signs if the contract is worth at least ${RESERVE} to them on average.`,
+  };
+}
+
 export const PREVIEWS = {
   'prisoners-dilemma': pd,
   'stag-hunt': stag,
@@ -202,5 +297,9 @@ export const PREVIEWS = {
   'winners-curse': winners,
   'focal-points': focal,
   hotelling,
+  'bridge-toll': bridge,
+  'oasis-auction': oasis,
+  'trade-dont-split': trade,
+  'design-the-contract': contract,
 };
 

@@ -1,7 +1,7 @@
 // Service worker: cache-first for every app file, so the app works offline
 // after the first successful load (01-app-wide.md, section 13).
 const VERSION = '1.0.0';
-const BUILD = '97076cb40c';
+const BUILD = '5946931b4d';
 const CACHE = `gtt-${VERSION}-${BUILD}`;
 const ASSETS = [
   "./",
@@ -20,6 +20,11 @@ const ASSETS = [
   "src/app/storage.js",
   "src/app/ui.js",
   "src/games/art.js",
+  "src/games/bridge-toll/ai.js",
+  "src/games/bridge-toll/content.js",
+  "src/games/bridge-toll/index.js",
+  "src/games/bridge-toll/lesson-checks.js",
+  "src/games/bridge-toll/rules.js",
   "src/games/chicken/ai.js",
   "src/games/chicken/content.js",
   "src/games/chicken/index.js",
@@ -30,6 +35,11 @@ const ASSETS = [
   "src/games/commons/index.js",
   "src/games/commons/lesson-checks.js",
   "src/games/commons/rules.js",
+  "src/games/design-the-contract/ai.js",
+  "src/games/design-the-contract/content.js",
+  "src/games/design-the-contract/index.js",
+  "src/games/design-the-contract/lesson-checks.js",
+  "src/games/design-the-contract/rules.js",
   "src/games/dollar-auction/ai.js",
   "src/games/dollar-auction/content.js",
   "src/games/dollar-auction/index.js",
@@ -49,6 +59,11 @@ const ASSETS = [
   "src/games/hotelling/index.js",
   "src/games/hotelling/lesson-checks.js",
   "src/games/hotelling/rules.js",
+  "src/games/oasis-auction/ai.js",
+  "src/games/oasis-auction/content.js",
+  "src/games/oasis-auction/index.js",
+  "src/games/oasis-auction/lesson-checks.js",
+  "src/games/oasis-auction/rules.js",
   "src/games/previews.js",
   "src/games/prisoners-dilemma/ai.js",
   "src/games/prisoners-dilemma/content.js",
@@ -67,6 +82,11 @@ const ASSETS = [
   "src/games/stag-hunt/index.js",
   "src/games/stag-hunt/lesson-checks.js",
   "src/games/stag-hunt/rules.js",
+  "src/games/trade-dont-split/ai.js",
+  "src/games/trade-dont-split/content.js",
+  "src/games/trade-dont-split/index.js",
+  "src/games/trade-dont-split/lesson-checks.js",
+  "src/games/trade-dont-split/rules.js",
   "src/games/ultimatum/ai.js",
   "src/games/ultimatum/content.js",
   "src/games/ultimatum/index.js",

@@ -6,7 +6,7 @@ import S from '../src/strings/en.js';
 import { start, playOut, makeRng } from './helpers.js';
 import { decision } from '../src/app/engine.js';
 
-const IDS = ['prisoners-dilemma', 'rubinstein-bargaining', 'ultimatum', 'chicken', 'dollar-auction', 'winners-curse', 'stag-hunt', 'commons', 'focal-points', 'hotelling'];
+const IDS = ['prisoners-dilemma', 'rubinstein-bargaining', 'ultimatum', 'chicken', 'dollar-auction', 'winners-curse', 'stag-hunt', 'commons', 'focal-points', 'hotelling', 'bridge-toll', 'oasis-auction', 'trade-dont-split', 'design-the-contract'];
 
 async function finished(id, seat = 'typicalSeat', seed = 7) {
   const g = (await import(`../src/games/${id}/index.js`)).default;
@@ -16,7 +16,7 @@ async function finished(id, seat = 'typicalSeat', seed = 7) {
 }
 
 test('every game has an equilibrium note with what, yours and bench', async () => {
-  assert.equal(Object.keys(EQUILIBRIA).length, 10);
+  assert.equal(Object.keys(EQUILIBRIA).length, IDS.length);
   for (const id of IDS) {
     const { rec } = await finished(id);
     const q = EQUILIBRIA[id](rec.state);

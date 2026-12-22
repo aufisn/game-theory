@@ -12,6 +12,8 @@ import { equilibria as priceEquilibria } from './hotelling/calc.js';
 import { PHASE2_FROM } from './hotelling/rules.js';
 import { byPuzzleId } from './focal-points/bank.js';
 import { rankOf } from './focal-points/ai.js';
+import { ITEMS as TITEMS, worth as tradeWorth } from './trade-dont-split/rules.js';
+import { byContract, contractLabel } from './design-the-contract/rules.js';
 
 export const DEFINITION =
   'A Nash equilibrium is a set of moves where no player can do better by changing only their own move.';
@@ -180,6 +182,62 @@ export const EQUILIBRIA = {
       what: 'In rounds 1 to 5, with prices fixed, the only Nash equilibrium is both sellers at the middle, spot 5. From round 6, every pair of spots has its own price equilibrium (some have two, four have none). Counting the price that follows, the stable spots are three apart near the middle, such as 3 and 6, with both charging High.',
       yours,
       bench: 'the textbook spot and price each round',
+    };
+  },
+  'bridge-toll': (state) => {
+    const rs = state.rounds;
+    const signed = rs.filter((r) => r.deal === 'signed' && r.built).length;
+    const trust = rs.filter((r) => r.built && r.deal !== 'signed').length;
+    return {
+      what: 'Work back from the toll. Once a bridge stands, the greedy toll pays the owner 5 instead of 3, so an owner with no deal charges it, and you should never build on a promise. A signed deal still pays the owner 3 instead of 0, so it signs, and you build. In the subgame perfect equilibrium you ask for a deal on every bridge and build each one: 0.5 a bridge for you after the fee.',
+      yours: `You built ${plural(signed, 'bridge')} under a signed deal and ${trust} on trust alone, out of ${rs.length}.`,
+      bench: 'asking for a deal and building only when it is signed',
+      low: 'it refuses to sign deals but keeps its toll fair until the last bridge',
+    };
+  },
+
+  'oasis-auction': (state) => {
+    const rs = state.rounds;
+    const bids = rs.filter((r) => r.bid.human > 0);
+    const shade = avg(bids.map((r) => r.est.human - r.bid.human));
+    const yours = bids.length
+      ? `You bid in ${bids.length} of ${rs.length} auctions, on average ${Math.abs(shade)} ${shade >= 0 ? 'below' : 'above'} your estimate.`
+      : `You stayed out of all ${rs.length} auctions.`;
+    return {
+      what: 'With two bidders whose estimates are each within 25 of the true value, the Nash equilibrium is for both to bid about their estimate minus 25. Winning means your estimate was the higher one, so it was probably too high; shading by 25 allows for that and still leaves the winner a profit on average.',
+      yours,
+      bench: 'bidding your estimate minus 25',
+    };
+  },
+
+  'trade-dont-split': (state) => {
+    const v = state.values;
+    const top = v.human.indexOf(9);
+    const bottom = v.human.indexOf(1);
+    const d = state.deal;
+    let yours;
+    if (!d || !d.split) yours = 'No proposal was accepted, so you each walked away with 3.';
+    else {
+      const splitAll = (v.human.reduce((a, b) => a + b, 0)) / 2;
+      yours = `Your deal gave you ${d.pay[0]}, against ${splitAll} for splitting everything. ${d.split[top] === 'human' && d.split[bottom] === 'ai' ? 'You kept your most valued item whole and gave away your least valued one.' : 'It did not swap your most and least valued items whole.'}`;
+    }
+    return {
+      what: `Any deal that gives each side at least the walk-away 3 can be an equilibrium of this bargaining, so theory alone doesn't pick one. But only some deals waste nothing: those where each item goes whole to the side that values it more. Here that means you take the ${TITEMS[top].toLowerCase()} and the AI the ${TITEMS[bottom].toLowerCase()}, with the middle item to either side or shared.`,
+      yours,
+      bench: 'asking for your top and middle items and giving away your least valued one',
+      low: 'it turns down that proposal early on and holds out for more',
+    };
+  },
+
+  'design-the-contract': (state) => {
+    const rs = state.rounds.filter((r) => r.contract);
+    const screen = rs.filter((r) => r.contract === 'b3x6').length;
+    const nov = rs.filter((r) => r.signed && r.type === 'novice').length;
+    return {
+      what: `With guides who know their own chances, the textbook contract is ${contractLabel(byContract.b3x6)}: the cheapest one experts sign and honest novices turn down. This is a screening equilibrium: each type does best by choosing honestly, so whoever signs tells you who they are. A bigger bonus only overpays experts; more up front lets novices in.`,
+      yours: `You posted the textbook contract in ${screen} of ${state.rounds.length} hires, and ${plural(nov, 'novice')} signed one of your contracts.`,
+      bench: 'posting 3 now plus 6 at the summit every time',
+      low: 'its novices overrate themselves and sign that contract too',
     };
   },
 };
