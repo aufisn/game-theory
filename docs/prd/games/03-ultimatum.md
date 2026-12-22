@@ -43,6 +43,7 @@ Score: sum over rounds 2 to 7. Maximum possible 600 between both players. Outcom
 ## 6. Ties, timeouts and edge cases
 
 - Offers of 0 and of 100 are valid. An offer of 0 accepted gives the responder 0.
+- Dictator round screen: under the question, the line "Why this round: it shows what you give when the AI can't say no. Later rounds compare it with what you offer when it can.", then the note that these points don't count toward either score (added 22 Dec at the owner's request).
 - Timeout: in the dictator round, gives 50. Proposing: offers 50. Responding: accepts.
 - Reload: saved after every round. A reload resumes at the next round.
 - Quit: saved as abandoned.
@@ -101,7 +102,7 @@ Typical-person acceptance (starting values, shaped by published ultimatum studie
 
 ## 11. Debrief
 
-- **Your result:** totals, outcome, benchmarks, a table of each round (proposer, offer, response, points), and your dictator gift beside the 28% reference.
+- **Your result:** totals, outcome, benchmarks, a table of each round (proposer, offer, response, points), and your dictator gift beside the 28% reference, then your average offer in the rounds you proposed set against that gift, saying how much more (if any) you offered once the AI could refuse (added 22 Dec at the owner's request, "Add the line").
 - **The opponent:** for example "Fair-minded: accepts 30 or more, offers 50."
 - **Turning point rule:** the first rejected offer, by either side. If none was rejected, the round with the lowest accepted offer.
 - **The lesson:** "The textbook expects responders to take anything above zero. People don't: they turn down offers that feel insulting, and proposers who know this offer close to half. Fairness is part of the game whenever the other side can say no. The dictator round shows that many people give even when nothing forces them to."

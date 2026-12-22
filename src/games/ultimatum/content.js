@@ -86,6 +86,14 @@ export function debrief(state) {
   let details = historyHtml(state).replace(/^<p>Dictator round:[^<]*<\/p>/, '');
   if (gift) {
     details += `<p>Dictator round: you gave the AI <strong>${gift.offer}</strong> of 100. In a review of more than 100 dictator experiments, people gave about ${DICTATOR_REFERENCE}% on average (Engel, 2011). These points did not count toward the scores.</p>`;
+    const mine = state.rounds.filter((r) => r.type === 'human').map((r) => r.offer);
+    if (mine.length) {
+      const avg = Math.round(mine.reduce((a, b) => a + b, 0) / mine.length);
+      const gap = avg - gift.offer;
+      details += gap > 0
+        ? `<p>When the AI could say no, you offered ${avg} on average, ${gap} more than you gave when it couldn't. That extra ${gap} came from the chance of a refusal, not from generosity.</p>`
+        : `<p>When the AI could say no, you offered ${avg} on average, no more than you gave when it couldn't. Your offers came from your own sense of fairness, not from fear of a refusal.</p>`;
+    }
   }
   const theirs = state.rounds.filter((r) => r.type === 'ai').map((r) => r.offer);
   const acc = state.rounds.filter((r) => r.type === 'human' && r.accepted).map((r) => r.offer);

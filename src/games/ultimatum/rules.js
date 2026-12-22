@@ -29,7 +29,7 @@ export function currentDecision(state) {
       who: 'human',
       kind: 'gift',
       prompt: 'Dictator round: how many of the 100 points do you give the AI?',
-      note: "The AI can't refuse. These points are recorded but don't count toward either score, so giving costs you nothing here.",
+      note: "Why this round: it shows what you give when the AI can't say no. Later rounds compare it with what you offer when it can. These points are recorded but don't count toward either score, so giving costs you nothing here.",
       input: { type: 'number', min: 0, max: PIE, step: 1, start: 50, label: 'Points to give the AI', confirmLabel: 'Give' },
     };
   }

@@ -71,3 +71,11 @@ test('reload mid-game gives the same result for every personality', () => {
     assert.equal(decision(ug, start(ug, { personality: p })).kind, 'gift');
   }
 });
+
+test('dictator round says why it is there, and the debrief sets the gift beside your offers', () => {
+  const rec0 = start(ug, { personality: 'typical' });
+  assert.match(decision(ug, rec0).note, /what you give when the AI can't say no/);
+  const rec = playOut(ug, rec0, (r, d) => (d.kind === 'gift' ? '10' : d.kind === 'propose' ? '40' : 'accept'));
+  const html = ug.debrief(rec.state, { personality: 'typical' }).details;
+  assert.match(html, /you offered 40 on average, 30 more than you gave/);
+});
