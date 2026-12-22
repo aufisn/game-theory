@@ -9,7 +9,7 @@ export function emptyData(now = new Date()) {
   return {
     schemaVersion: SCHEMA_VERSION,
     createdAt: now.toISOString(),
-    settings: { turnTimer: false, reduceMotion: 'system', animations: 'full', confirmMoves: 'on', theme: 'system', lastSetup: {} },
+    settings: { turnTimer: false, reduceMotion: 'system', animations: 'full', confirmMoves: 'on', theme: 'system', homeCard: null, lastSetup: {} },
     inProgress: null,
     history: [],
     lastPersonality: {},

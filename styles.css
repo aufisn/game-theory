@@ -699,3 +699,47 @@ dialog.dlg::backdrop { background: var(--scrim); }
 }
 .vs-line { margin: var(--s2) 0 var(--s1); font-size: var(--fs-sm); color: var(--text-2); }
 .vs-line strong { color: var(--text); }
+
+/* ---- Home game deck (22 Dec): one card at a time, stacked like a deck ---- */
+.deck { display: flex; flex-direction: column; align-items: center; gap: var(--s3); margin-top: var(--s2); }
+.deck-stage {
+  position: relative; isolation: isolate; width: calc(100% - 20px); max-width: 34rem;
+  padding-bottom: 12px; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+/* Two card edges just behind the front one, lower and a little wider. */
+.deck-stage::before, .deck-stage::after {
+  content: ''; position: absolute; border-radius: var(--r-lg); border: 1px solid var(--border);
+  background: var(--surface); box-shadow: var(--shadow-1);
+}
+.deck-stage::before { inset: 14px -5px 6px -5px; z-index: -1; }
+.deck-stage::after { inset: 28px -10px 0 -10px; z-index: -2; opacity: 0.85; }
+.deck-card { position: relative; z-index: 1; will-change: transform; }
+.deck-card .tile {
+  aspect-ratio: auto; min-height: 24rem; min-height: clamp(22rem, calc(100vh - 22rem), 38rem);
+  min-height: clamp(22rem, calc(100dvh - 22rem), 38rem); padding: var(--s5, 1.5rem); gap: var(--s3);
+  box-shadow: var(--shadow-2, var(--shadow-1));
+}
+.deck-card .tile-title { font-size: 1.5rem; }
+.deck-card .tile-lesson { font-size: var(--fs-md, 1rem); max-width: 30ch; }
+.deck-card .tile-art { height: auto; width: 88%; }
+.deck-nav { display: flex; align-items: center; justify-content: center; gap: var(--s3); }
+.deck-step { min-width: var(--tap); }
+.deck-step.next svg { transform: scaleX(-1); }
+.deck-count { min-width: 5.5rem; text-align: center; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.deck-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 34rem; }
+.deck-dot {
+  width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 1px solid var(--text-3);
+  background: transparent; cursor: pointer;
+}
+.deck-dot[aria-current='true'] { background: var(--text); border-color: var(--text); transform: scale(1.25); }
+.deck-names {
+  display: flex; gap: var(--s2); overflow-x: auto; width: 100%; max-width: 40rem;
+  padding: 2px 2px var(--s2); scrollbar-width: thin; scroll-snap-type: x proximity;
+}
+.deck-name {
+  flex: 0 0 auto; scroll-snap-align: center; white-space: nowrap; font: inherit; font-size: var(--fs-sm);
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-2); cursor: pointer; min-height: 36px;
+}
+.deck-name[aria-current='true'] { color: var(--text); border-color: var(--text); font-weight: 650; }
+@media (prefers-reduced-motion: reduce) { .deck-card { will-change: auto; } }

@@ -15,6 +15,7 @@ export default {
     start: 'Start',
   },
   home: {
+    deck: { prev: 'Previous game', next: 'Next game', count: (i, n) => `${i} of ${n}`, jump: 'Jump to a game' },
     resumeTitle: 'Game in progress',
     resumeBody: (t, round, mode, diff) => `${t}, round ${round}, ${mode}${diff ? `, ${diff}` : ''}`,
     resume: 'Resume',

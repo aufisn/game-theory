@@ -7,7 +7,8 @@ import { createStore, askPersist, statusFor, statsFor, tileStats, parseBackup, m
 import { artSvg, HUE } from '../games/art.js';
 import { gameList, byId, GAME_ORDER } from './registry.js';
 import { APP_VERSION, startGame, toHistory, roundsPlayed } from './engine.js';
-import { $, $$, icon, dialog, setScreen, download, applyAppearance, closeAllDialogs, announce } from './ui.js';
+import { $, $$, icon, dialog, setScreen, download, applyAppearance, closeAllDialogs, announce, reduceMotion } from './ui.js';
+import { attachDeck, startIndex } from './deck.js';
 import { renderPlay, stopPlay, renderDebrief, renderLesson, queueIntro } from './play.js';
 
 window.__gttBooted = true;
@@ -204,37 +205,66 @@ function resumeCard() {
     <div class="actions"><button type="button" class="btn primary" data-action="resume">${esc(S.home.resume)}</button><button type="button" class="btn" data-action="abandon">${esc(S.home.abandon)}</button></div></section>`;
 }
 
-function renderHome() {
-  const hist = store.data ? store.data.history : [];
-  const tiles = gameList()
-    .map((g) => {
-      const st = statusFor(hist, g.id);
-      const ts = tileStats(hist, g.id);
-      const levels = (g.noDifficulty ? ['none'] : ['easy', 'normal', 'hard'])
-        .map((lv) => {
-          const r = ts.levels[lv] || {};
-          const win = typeof r.win === 'number';
-          const val = win ? `${r.win}%` : typeof r.coach === 'number' ? `${r.coach}%` : '–';
-          const note = !win && typeof r.coach === 'number' ? `<span class="lv-note">${esc(S.home.coachedOnly)}</span>` : '';
-          return `<span class="lv${win ? '' : ' empty'}"><span class="lv-name">${esc(S.home.level[lv])}</span><span class="lv-val">${esc(val)}</span>${note}</span>`;
-        })
-        .join('');
-      const meta = ts.finished ? `<span class="tile-played">${esc(S.home.finished(ts.finished, shortDate(ts.last)))}</span>` : '';
-      return `<li><button type="button" class="tile" style="--hue: ${HUE[g.id] ?? 215}" data-action="choose" data-game="${g.id}">${artSvg(g.id)}
-        <span class="tile-head"><span class="tile-title">${esc(g.title)}</span></span>
-        <span class="tile-lesson">${esc(g.tile)}</span>
-        <span class="tile-foot"><span class="tile-cap">${esc(S.home.bestRating)}</span><span class="tile-levels${g.noDifficulty ? ' one' : ''}">${levels}</span>
-        <span class="tile-meta"><span class="badge status-${st}">${esc(S.status[st])}</span>${meta}</span></span></button></li>`;
+function tileHtml(g, hist) {
+  const st = statusFor(hist, g.id);
+  const ts = tileStats(hist, g.id);
+  const levels = (g.noDifficulty ? ['none'] : ['easy', 'normal', 'hard'])
+    .map((lv) => {
+      const r = ts.levels[lv] || {};
+      const win = typeof r.win === 'number';
+      const val = win ? `${r.win}%` : typeof r.coach === 'number' ? `${r.coach}%` : '–';
+      const note = !win && typeof r.coach === 'number' ? `<span class="lv-note">${esc(S.home.coachedOnly)}</span>` : '';
+      return `<span class="lv${win ? '' : ' empty'}"><span class="lv-name">${esc(S.home.level[lv])}</span><span class="lv-val">${esc(val)}</span>${note}</span>`;
     })
     .join('');
+  const meta = ts.finished ? `<span class="tile-played">${esc(S.home.finished(ts.finished, shortDate(ts.last)))}</span>` : '';
+  return `<button type="button" class="tile deck-tile" style="--hue: ${HUE[g.id] ?? 215}" data-action="choose" data-game="${g.id}">${artSvg(g.id)}
+    <span class="tile-head"><span class="tile-title">${esc(g.title)}</span></span>
+    <span class="tile-lesson">${esc(g.tile)}</span>
+    <span class="tile-foot"><span class="tile-cap">${esc(S.home.bestRating)}</span><span class="tile-levels${g.noDifficulty ? ' one' : ''}">${levels}</span>
+    <span class="tile-meta"><span class="badge status-${st}">${esc(S.status[st])}</span>${meta}</span></span></button>`;
+}
+
+function renderHome() {
+  const hist = store.data ? store.data.history : [];
+  const games = gameList();
+  const ids = games.map((g) => g.id);
+  const n = games.length;
+  const at = startIndex(ids, store.data && store.data.settings.homeCard);
+  const D = S.home.deck;
+  const dots = games.map((g, k) => `<button type="button" class="deck-dot" data-deck-go="${k}" aria-label="${esc(g.title)}" aria-current="${k === at}" style="--hue: ${HUE[g.id] ?? 215}"></button>`).join('');
+  const names = games.map((g, k) => `<button type="button" class="deck-name" data-deck-go="${k}" aria-current="${k === at}">${esc(g.title)}</button>`).join('');
   const update = app.update.worker ? `<div class="banner info" role="status">${esc(S.home.update)} <button type="button" class="btn small primary" data-action="update">${esc(S.home.updateNow)}</button></div>` : '';
   setScreen(`<section class="screen home">
     <header class="topbar"><svg class="logo sm" aria-hidden="true"><use href="#i-mark"/></svg><h1>${esc(S.appName)}</h1>
       <nav class="topnav"><button type="button" class="btn ghost" data-action="nav" data-to="progress" aria-label="${esc(S.home.progress)}">${icon('chart')}<span class="lbl">${esc(S.home.progress)}</span></button><button type="button" class="btn ghost" data-action="nav" data-to="settings" aria-label="${esc(S.home.settings)}">${icon('gear')}<span class="lbl">${esc(S.home.settings)}</span></button></nav></header>
     ${update}${noticeHtml()}${resumeCard()}
-    <h2 class="section-title">${esc(S.home.chooseGame)}</h2>
-    <ul class="tiles">${tiles}</ul>
+    <section class="deck" aria-roledescription="carousel" aria-label="${esc(S.home.chooseGame)}">
+      <h2 class="sr-only">${esc(S.home.chooseGame)}</h2>
+      <div class="deck-stage"><div class="deck-card">${tileHtml(games[at], hist)}</div></div>
+      <div class="deck-nav">
+        <button type="button" class="btn ghost deck-step" data-deck-step="-1" aria-label="${esc(D.prev)}">${icon('back')}</button>
+        <span class="deck-count" aria-live="polite">${esc(D.count(at + 1, n))}</span>
+        <button type="button" class="btn ghost deck-step next" data-deck-step="1" aria-label="${esc(D.next)}">${icon('back')}</button>
+      </div>
+      <div class="deck-dots" aria-hidden="true">${dots}</div>
+      <div class="deck-names" role="group" aria-label="${esc(D.jump)}">${names}</div>
+    </section>
   </section>`);
+  const root = $('.deck');
+  if (!root) return;
+  attachDeck(root, {
+    count: n,
+    index: at,
+    cardHtml: (k) => tileHtml(games[k], store.data ? store.data.history : []),
+    label: (k) => D.count(k + 1, n),
+    reduce: () => reduceMotion(store.data && store.data.settings),
+    onChange: (k) => {
+      if (!store.data) return;
+      store.data.settings.homeCard = ids[k];
+      save();
+    },
+  });
 }
 
 // ---- Setup ------------------------------------------------------------------
