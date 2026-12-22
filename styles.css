@@ -769,14 +769,21 @@ html:has(.screen.home), html:has(.screen.home) body { overflow: hidden; overscro
 .deck-under .tile-lesson { font-size: var(--fs-md, 1rem); max-width: 30ch; }
 .deck-under .tile-art { height: auto; width: 88%; max-height: 55%; }
 
-/* Setup fits one screen (22 Dec, his ask "Try to fit in one screen, one option is
-   to put the button up"): Start game sits beside the Rules heading, and the rules
-   and choices are tighter. */
-.screen.setup { padding-bottom: var(--s4); }
-.setup .topbar { margin-bottom: var(--s2); }
-.setup-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
-.setup-head .section-title { margin: 0; }
+/* Setup fits one screen (22 Dec, his asks "Try to fit in one screen, one option is
+   to put the button up" and "Ensure the button is not part of the scrollable
+   section"): Start game is pinned in the header, which never scrolls; only the
+   rules and choices below it can scroll, and they are tight enough to fit. */
+html:has(.screen.setup), html:has(.screen.setup) body { overflow: hidden; overscroll-behavior: none; }
+.screen.setup {
+  display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; padding-bottom: 0;
+  height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.setup .topbar { flex: 0 0 auto; margin-bottom: var(--s2); }
+.setup .topbar h1 { font-size: var(--fs-lg); }
+.setup-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--s4); }
 .setup-start { flex: 0 0 auto; min-height: 44px; padding: 0 var(--s4); }
+.setup-rules .section-title { margin: 0 0 var(--s2); }
 .setup .rules { padding: var(--s3) var(--s4); line-height: 1.45; font-size: var(--fs-sm); margin: 0; }
 .setup .choice-group { margin-top: var(--s4); }
 .setup .choice-group legend { margin-bottom: var(--s2); }
@@ -785,3 +792,4 @@ html:has(.screen.home), html:has(.screen.home) body { overflow: hidden; overscro
 .setup .radio-help { font-size: 0.8125rem; line-height: 1.3; }
 .setup .choice-group:not(:has(.radio-help)) .radio { min-height: 44px; }
 .setup-form .muted.small { margin: 4px 0 0; }
+@media (min-width: 840px) { .setup-rules { position: static; } }

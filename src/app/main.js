@@ -284,8 +284,8 @@ function renderSetup(gameId) {
   const last = (store.data && store.data.settings.lastSetup[g.id]) || {};
   const diff = last.difficulty || 'easy';
   const mode = last.mode || 'coach';
-  let h = `<section class="screen setup narrow"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.setup.back)}">${icon('back')}</button><h1>${esc(g.title)}</h1></header>
-    <div class="setup-grid"><div class="setup-rules"><div class="setup-head"><h2 class="section-title">${esc(S.setup.rules)}</h2><button type="submit" form="setup-form" class="btn primary setup-start">${icon('play')}<span>${esc(S.setup.start)}</span></button></div><p class="rules">${esc(g.rulesSummary)}</p></div><form id="setup-form" class="setup-form">`;
+  let h = `<section class="screen setup narrow"><header class="topbar"><button type="button" class="btn back" data-action="back" aria-label="${esc(S.setup.back)}">${icon('back')}</button><h1>${esc(g.title)}</h1><button type="submit" form="setup-form" class="btn primary setup-start">${icon('play')}<span>${esc(S.setup.start)}</span></button></header>
+    <div class="setup-grid"><div class="setup-rules"><h2 class="section-title">${esc(S.setup.rules)}</h2><p class="rules">${esc(g.rulesSummary)}</p></div><form id="setup-form" class="setup-form">`;
   if (!g.noDifficulty) {
     h += radioGroup(
       'difficulty',
