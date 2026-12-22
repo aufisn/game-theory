@@ -709,6 +709,7 @@ dialog.dlg::backdrop { background: var(--scrim); }
 /* Two card edges just behind the front one, lower and a little wider. */
 .deck-stage::before, .deck-stage::after {
   content: ''; position: absolute; border-radius: var(--r-lg); border: 1px solid var(--border);
+  border-color: color-mix(in srgb, var(--text-3) 45%, transparent);
   background: var(--surface); box-shadow: var(--shadow-1);
 }
 .deck-stage::before { inset: 14px -5px 6px -5px; z-index: -1; }

@@ -232,7 +232,7 @@ function renderHome() {
   const n = games.length;
   const at = startIndex(ids, store.data && store.data.settings.homeCard);
   const D = S.home.deck;
-  const dots = games.map((g, k) => `<button type="button" class="deck-dot" data-deck-go="${k}" aria-label="${esc(g.title)}" aria-current="${k === at}" style="--hue: ${HUE[g.id] ?? 215}"></button>`).join('');
+  const dots = games.map((g, k) => `<button type="button" class="deck-dot" tabindex="-1" data-deck-go="${k}" aria-label="${esc(g.title)}" aria-current="${k === at}" style="--hue: ${HUE[g.id] ?? 215}"></button>`).join('');
   const names = games.map((g, k) => `<button type="button" class="deck-name" data-deck-go="${k}" aria-current="${k === at}">${esc(g.title)}</button>`).join('');
   const update = app.update.worker ? `<div class="banner info" role="status">${esc(S.home.update)} <button type="button" class="btn small primary" data-action="update">${esc(S.home.updateNow)}</button></div>` : '';
   setScreen(`<section class="screen home">
