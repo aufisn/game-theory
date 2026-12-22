@@ -2,7 +2,7 @@
 
 ## 1. Goal
 
-The Game Theory Trainer teaches game theory by letting one person play fourteen classic two-player games against an AI, then explaining why each game went the way it did. After a few sessions the player should be able to predict how a textbook player, a typical person and they themselves would play each game, and name the lesson behind it.
+The Game Theory Trainer teaches game theory by letting one person play sixteen classic two-player games against an AI, then explaining why each game went the way it did. After a few sessions the player should be able to predict how a textbook player, a typical person and they themselves would play each game, and name the lesson behind it.
 
 ## 2. User
 
@@ -15,7 +15,7 @@ These are fixed for version 1 and must not be reopened during the build.
 | Topic | Decision |
 | --- | --- |
 | Players | Exactly two: the human and the AI |
-| Games | The fourteen games in `games/` (ten from the first build, four added on 22 Dec at the owner's request), no more and no fewer |
+| Games | The sixteen games in `games/` (ten from the first build, six added on 22 Dec at the owner's request), no more and no fewer |
 | Modes | Two modes, "Play to win" and "Coach me", chosen on the setup screen before each game. The mode cannot be changed once a game starts. |
 | AI | Rule-based decision functions written in code. No language model and no API key at runtime. No network calls of any kind while playing. |
 | Language | English only in version 1. Text must be kept in one strings file so Arabic can be added later. |
@@ -40,7 +40,7 @@ These are fixed for version 1 and must not be reopened during the build.
 
 | Term | Meaning |
 | --- | --- |
-| Game | One complete play of one of the fourteen games, from setup to debrief |
+| Game | One complete play of one of the sixteen games, from setup to debrief |
 | Round | One decision cycle inside a game. Some games call it a season, a deal, an offer or an auction; each game file says which. |
 | Personality | One AI decision rule, such as tit-for-tat |
 | Difficulty | Easy, Normal or Hard. Each level has its own kind of opponent: textbook, a well-known fixed strategy, or one that adapts to you. |

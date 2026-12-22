@@ -2,7 +2,7 @@
 
 Version 1.0 · 15 December 2026 · Owner: Salim
 
-This folder holds the full product requirements for the Game Theory Trainer, a personal web app where one human plays fourteen classic two-player games against a rule-based AI opponent. The files are written so that Claude Code can read them from the repository and build the app phase by phase. Build prompts are not part of this folder; they will be written once the owner decides how to run the build.
+This folder holds the full product requirements for the Game Theory Trainer, a personal web app where one human plays sixteen classic two-player games against a rule-based AI opponent. The files are written so that Claude Code can read them from the repository and build the app phase by phase. Build prompts are not part of this folder; they will be written once the owner decides how to run the build.
 
 ## Files
 
@@ -24,6 +24,8 @@ This folder holds the full product requirements for the Game Theory Trainer, a p
 | `games/12-oasis-auction.md` | Oasis auction: a common-value auction against a rival bidder |
 | `games/13-trade-dont-split.md` | Trade, don't split: trading across issues |
 | `games/14-design-the-contract.md` | Design the contract: screening with a menu of contracts |
+| `games/15-penalty-kicks.md` | Penalty kicks: mixed strategies |
+| `games/16-centipede.md` | Centipede: backward induction against trust |
 
 ## How to read the game files
 

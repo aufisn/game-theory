@@ -31,6 +31,6 @@ test('arrow keys move through the deck; Home and End jump to the ends', () => {
   assert.equal(keyTarget('Enter', 2, 14), null);
 });
 
-test('the deck covers all fourteen games', () => {
-  assert.equal(GAME_ORDER.length, 14);
+test('the deck covers all sixteen games', () => {
+  assert.equal(GAME_ORDER.length, 16);
 });

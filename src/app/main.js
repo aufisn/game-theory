@@ -554,6 +554,17 @@ async function clearAll() {
   go('welcome', {}, { replace: true });
 }
 
+// ---- Screen height ----------------------------------------------------------------
+// Home and setup fill exactly the visible screen. The visible height is read from the
+// browser, so the phone's own bars (status bar, navigation bar) never cover the app.
+function setAppHeight() {
+  const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  if (h) document.documentElement.style.setProperty('--app-h', `${Math.round(h)}px`);
+}
+setAppHeight();
+window.addEventListener('resize', setAppHeight);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', setAppHeight);
+
 // ---- Global click handling --------------------------------------------------------
 
 document.addEventListener('click', async (e) => {

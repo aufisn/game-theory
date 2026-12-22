@@ -231,6 +231,22 @@ function contract(b, a) {
   };
 }
 
+const PKS = { L: 'Left', R: 'Right' };
+function penalty(b, a) {
+  if (!grew(b, a)) return null;
+  const r = last(a);
+  return { you: `Shoot ${PKS[r.shot].toLowerCase()}`, ai: `Dives ${PKS[r.dive].toLowerCase()}`, aiName: 'Keeper', options: ['Dives left', 'Dives right'], then: r.goal ? 'Goal!' : 'Saved.' };
+}
+
+function centipede(b, a) {
+  // Show the AI's turn when it passes or takes, after your move.
+  // Only for the AI's answer to your pass within the same pot.
+  const pot = b.rounds.length + 1;
+  if (a.rounds.length === pot && a.rounds[pot - 1].takenBy === 'ai' && a.rounds[pot - 1].takenAt === b.turn + 1) return { you: 'Pass', ai: 'Takes', options: ['Takes', 'Passes'] };
+  if (a.rounds.length === b.rounds.length && a.turn === b.turn + 2) return { you: 'Pass', ai: 'Passes', options: ['Takes', 'Passes'] };
+  return null;
+}
+
 export const REVEALS = {
   'prisoners-dilemma': pd,
   'stag-hunt': stag,
@@ -246,4 +262,6 @@ export const REVEALS = {
   'oasis-auction': oasis,
   'trade-dont-split': trade,
   'design-the-contract': contract,
+  'penalty-kicks': penalty,
+  centipede,
 };

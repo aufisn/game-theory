@@ -14,6 +14,7 @@ import { byPuzzleId } from './focal-points/bank.js';
 import { rankOf } from './focal-points/ai.js';
 import { ITEMS as TITEMS, worth as tradeWorth } from './trade-dont-split/rules.js';
 import { byContract, contractLabel } from './design-the-contract/rules.js';
+import { SHOOT_LEFT, DIVE_LEFT } from './penalty-kicks/rules.js';
 
 export const DEFINITION =
   'A Nash equilibrium is a set of moves where no player can do better by changing only their own move.';
@@ -238,6 +239,26 @@ export const EQUILIBRIA = {
       yours: `You posted the textbook contract in ${screen} of ${state.rounds.length} hires, and ${plural(nov, 'novice')} signed one of your contracts.`,
       bench: 'posting 3 now plus 6 at the summit every time',
       low: 'its novices overrate themselves and sign that contract too',
+    };
+  },
+  'penalty-kicks': (state) => {
+    const rs = state.rounds;
+    const left = rs.filter((r) => r.shot === 'L').length;
+    return {
+      what: `There is no equilibrium in plain moves here: whatever you do every time, the keeper can wait for it. The Nash equilibrium is a mix: you shoot left about ${Math.round(SHOOT_LEFT * 100)}% of the time and the keeper dives left about ${Math.round(DIVE_LEFT * 100)}%, both at random. At that mix you score about 66% of your kicks whichever way the keeper dives, so it has nothing to exploit.`,
+      yours: `You shot left on ${left} of ${rs.length} kicks, ${Math.round((left / Math.max(1, rs.length)) * 100)}%.`,
+      bench: 'shooting left about 6 times in 10, at random',
+      low: 'it dives in a pattern you can read, so beating the pattern scores more than mixing at random',
+    };
+  },
+  centipede: (state) => {
+    const rs = state.rounds;
+    const mine = rs.filter((r) => r.takenBy === 'human').map((r) => r.takenAt);
+    return {
+      what: 'Working back from the last turn, each mover does better by taking than by letting the other side take next. So the only subgame perfect equilibrium is to take at your very first chance, every pot: 3 for the taker and 1 for the other. It is logical, and it leaves almost everything on the table.',
+      yours: mine.length ? `You took ${plural(mine.length, 'pot')}, at turn ${mine.join(', ')}.` : 'You never took a pot first.',
+      bench: 'taking at your first chance every pot',
+      low: 'it passes while the pot is small, so taking at once throws away what a little trust would earn',
     };
   },
 };

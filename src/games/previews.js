@@ -14,6 +14,8 @@ import { puzzleAt, POINTS } from './focal-points/rules.js';
 import { PRICE_NAMES, phaseOf } from './hotelling/rules.js';
 import { revenue, SPOTS } from './hotelling/calc.js';
 import { bridgePay, FEE } from './bridge-toll/rules.js';
+import { GOAL as PK_GOAL } from './penalty-kicks/rules.js';
+import { TURNS as CTURNS, END as CEND, takePay as cTake } from './centipede/rules.js';
 import { LOW as OLOW, HIGH as OHIGH, NOISE as ONOISE } from './oasis-auction/rules.js';
 import { worth as tradeWorth, describeSplit, MAX_PROPOSALS as TMAX, WALK_AWAY as TWALK, ITEMS as TITEMS } from './trade-dont-split/rules.js';
 import { byContract, contractLabel, guideWorth, yourExpected, CHANCE, RESERVE } from './design-the-contract/rules.js';
@@ -286,6 +288,28 @@ function contract(state, v) {
   };
 }
 
+const PK = { L: 'left', R: 'right' };
+function penalty(state, v) {
+  if (!PK[v]) return null;
+  const row = (d) => ({ when: `The keeper dives ${PK[d]}`, you: PK_GOAL[v][d], text: `${Math.round(PK_GOAL[v][d] * 100)}% chance of a goal` });
+  return { title: `If you shoot ${PK[v]}`, choice: `Shoot ${PK[v]}`, rows: [row('L'), row('R')], note: 'Points shown are the chance of a goal: 1 means a sure goal.' };
+}
+
+function centipede(state, v) {
+  const t = state.turn;
+  const take = cTake(t);
+  if (v === 'take') return { title: 'If you take now', choice: 'Take', rows: [pair('This pot ends', [take.taker, take.other])] };
+  if (v !== 'pass') return null;
+  if (t >= CTURNS) return { title: 'If you pass on the last turn', choice: 'Pass', rows: [pair('Nobody takes', [CEND.last, CEND.other])] };
+  const next = cTake(t + 1);
+  const rows = [pair('The AI takes next turn', [next.other, next.taker])];
+  if (t + 2 <= CTURNS) {
+    const after = cTake(t + 2);
+    rows.push({ when: 'The AI passes too', you: after.taker, ai: after.other, text: `You decide again at turn ${t + 2}; taking then gives you ${after.taker}.` });
+  } else rows.push(pair('The AI passes too: nobody takes', [CEND.other, CEND.last]));
+  return { title: 'If you pass', choice: 'Pass', rows };
+}
+
 export const PREVIEWS = {
   'prisoners-dilemma': pd,
   'stag-hunt': stag,
@@ -301,5 +325,7 @@ export const PREVIEWS = {
   'oasis-auction': oasis,
   'trade-dont-split': trade,
   'design-the-contract': contract,
+  'penalty-kicks': penalty,
+  centipede,
 };
 

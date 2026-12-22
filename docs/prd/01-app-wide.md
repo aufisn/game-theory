@@ -1,6 +1,6 @@
 # 01 · App-wide requirements
 
-Everything in this file applies to all fourteen games unless a game file says otherwise.
+Everything in this file applies to all sixteen games unless a game file says otherwise.
 
 ## 1. Screens and flow
 
@@ -30,7 +30,7 @@ First launch only: Welcome
 | Play | Round counter, scores so far, the game board, input controls, the commit button, in Coach me the hint panel, a menu with Rules and Quit | Debrief when the game ends, Home after Quit |
 | Debrief | Five parts: Your result, The opponent, Nash equilibrium, The turning point, The lesson (section 5) | Continue to lesson check |
 | Lesson check | One multiple-choice question from the game's rotating pool (section 9), then the right answer and a one-paragraph explanation | Play again, Home |
-| Progress | Grid of the fourteen games with status, per-game stats, history list | Game detail, Home |
+| Progress | Grid of the sixteen games with status, per-game stats, history list | Game detail, Home |
 | Game detail | Round-by-round record of one past game and its debrief | Back |
 | Settings | Turn timer, reduce motion, animations, confirm each move, theme, install, export, import, clear all data, about (version, rules versions) | Back |
 
@@ -38,7 +38,7 @@ Rules for navigation:
 
 - The Android back button and the browser back gesture move one screen back, except on Play. On Play, back opens the Quit dialog (section 7.4) instead of leaving.
 - Home game deck (changed 22 Dec at the owner's request, because fourteen cards made Home too tall; his pick "One card at a time", and "Keep the stack" for the look of his reference screenshot):
-  - One game card at a time, tall and rounded, nearly filling the width (up to about 34rem, centred on wide screens) and most of the height left under the header. Home fits the screen exactly and never scrolls up or down (his ask 22 Dec, "The size should be fixed"): the header, the card, the arrows and counter, the dots and the name strip are all on screen, and the card takes whatever height is left. On very short screens (under 640px tall) the name strip is hidden. Two more card edges show just behind it, offset a little lower and wider, so it reads as a deck.
+  - One game card at a time, tall and rounded, nearly filling the width (up to about 34rem, centred on wide screens) and most of the height left under the header. Home fits the screen exactly and never scrolls up or down (his ask 22 Dec, "The size should be fixed"): the header, the card, the arrows and counter, the dots and the name strip are all on screen, and the card takes whatever height is left. On very short screens (under 640px tall) the name strip is hidden. The height used is the visible screen as the browser reports it, and the app does not draw under the phone's status or navigation bars, so the bottom of Home is never hidden behind them (fixed 22 Dec after the name strip showed under the Fold's navigation bar). Two more card edges show just behind it, offset a little lower and wider, so it reads as a deck.
   - The card keeps everything the tile had: its title and one-line lesson, the soft tint of its own hue, the faint line drawing filling the card behind the text, "Best rating" at Easy, Normal and Hard (one "Best" cell for the winner's curse), the status badge and "N games, last <date>". Tapping the card opens that game's setup.
   - Swipe left for the next game and right for the previous one; the card follows the finger and springs back if the swipe is short. While it is dragged, the real card it will land on (the next game when swiping left, the previous one when swiping right) shows underneath, fully drawn, and a full swipe sends the top card off that side to uncover it (his ask 22 Dec). The deck wraps from the last game to the first. Previous and Next buttons and "3 of 14" sit under the card. A tap after a swipe never opens the game.
   - Under that, one dot per game (the current one filled) and a strip of game names that scrolls sideways; tapping a dot or a name jumps to that game, and the current name is highlighted and scrolled into view.
@@ -467,7 +467,7 @@ These are recommendations, not decisions. The owner decides when the build promp
 
 ### 20.3 Game module interface
 
-Every game exports one object with this shape, so the app shell stays the same for all fourteen:
+Every game exports one object with this shape, so the app shell stays the same for all sixteen:
 
 ```js
 export default {

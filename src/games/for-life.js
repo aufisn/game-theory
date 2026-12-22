@@ -190,6 +190,30 @@ export const FOR_LIFE = {
       return `${n(signed.length, 'guide', 'guides')} signed your contracts, and ${nov === 0 ? 'none' : nov} of them ${nov === 1 ? 'was a novice' : 'were novices'}.`;
     },
   },
+  'penalty-kicks': {
+    principle:
+      "When someone gains by predicting you, your habits work against you. Mix your choices so they can't be read, while still leaning toward what you do best.",
+    example:
+      'A parent who always checks homework at the same time each evening finds it rushed just beforehand; checking at different times keeps it done properly.',
+    tie(state) {
+      const rs = state.rounds || [];
+      if (!rs.length) return '';
+      const guessed = rs.filter((r) => r.shot === r.dive).length;
+      return `The keeper guessed your side on ${n(guessed, 'kick', 'kicks')} out of ${rs.length}.`;
+    },
+  },
+  centipede: {
+    principle:
+      'Pure logic can tell two people to grab what they can at once, yet both gain far more by letting a good thing grow. Give trust step by step, watch whether it is returned, and step back before the other side does.',
+    example:
+      'Two families who share a babysitting rota both gain evenings out, as long as each keeps doing its turns; once one side thinks the rota is about to end, it may stop doing its share.',
+    tie(state) {
+      const rs = state.rounds || [];
+      if (!rs.length) return '';
+      const total = rs.reduce((a, r) => a + r.pay[0] + r.pay[1], 0);
+      return `Between you, the ${n(rs.length, 'pot', 'pots')} paid out ${total} points, against 16 if both sides had taken at once.`;
+    },
+  },
 };
 
 /** The For life lines for one finished game. tie is '' when the game gives nothing to say. */

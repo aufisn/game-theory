@@ -6,7 +6,7 @@ import S from '../src/strings/en.js';
 import { start, playOut, makeRng } from './helpers.js';
 import { decision } from '../src/app/engine.js';
 
-const IDS = ['prisoners-dilemma', 'rubinstein-bargaining', 'ultimatum', 'chicken', 'dollar-auction', 'winners-curse', 'stag-hunt', 'commons', 'focal-points', 'hotelling', 'bridge-toll', 'oasis-auction', 'trade-dont-split', 'design-the-contract'];
+const IDS = ['prisoners-dilemma', 'rubinstein-bargaining', 'ultimatum', 'chicken', 'dollar-auction', 'winners-curse', 'stag-hunt', 'commons', 'focal-points', 'hotelling', 'bridge-toll', 'oasis-auction', 'trade-dont-split', 'design-the-contract', 'penalty-kicks', 'centipede'];
 
 async function finished(id, seat = 'typicalSeat', seed = 7) {
   const g = (await import(`../src/games/${id}/index.js`)).default;

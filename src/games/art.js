@@ -18,6 +18,8 @@ export const HUE = {
   'oasis-auction': 45,
   'trade-dont-split': 160,
   'design-the-contract': 250,
+  'penalty-kicks': 120,
+  centipede: 20,
 };
 
 export const ART = {
@@ -68,6 +70,10 @@ export const ART = {
   // A signed contract beside a mountain peak.
   'design-the-contract': `<rect x="26" y="34" width="86" height="120" rx="8"/><path d="M42 60h54M42 78h54M42 96h36"/><path d="M42 132c8-10 14 6 22-4s12 4 20-2"/>
     <path d="M118 168l26-52 14 20 12-16 24 48z"/><path d="M144 116l6 14 8-6"/>`,
+  'penalty-kicks': `<path d="M24 150V58h152v92"/><path d="M24 58l22 22h108l22-22M46 80v70M154 80v70"/><path d="M60 104h80M60 128h80"/>
+    <circle cx="100" cy="170" r="12"/><path d="M128 66c12 10 18 24 16 40"/>`,
+  centipede: `<circle cx="40" cy="150" r="8"/><circle cx="68" cy="136" r="12"/><circle cx="100" cy="118" r="16"/><circle cx="138" cy="94" r="20"/><circle cx="176" cy="64" r="24"/>
+    <path d="M24 176h160"/>`,
 };
 
 // Vertical nudges that bring each drawing's middle to the middle of the
