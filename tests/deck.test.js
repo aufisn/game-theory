@@ -34,3 +34,11 @@ test('arrow keys move through the deck; Home and End jump to the ends', () => {
 test('the deck covers all sixteen games', () => {
   assert.equal(GAME_ORDER.length, 16);
 });
+
+test('name strip centres the current name, measured from the strip itself', async () => {
+  const { stripScroll } = await import('../src/app/deck.js');
+  // Name 600px into the strip's view, 100 wide, strip 400 wide, already scrolled 50.
+  assert.equal(stripScroll(50, 600, 100, 400), 500);
+  // A name near the start never scrolls below 0.
+  assert.equal(stripScroll(0, 10, 100, 400), 0);
+});

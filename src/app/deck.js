@@ -7,6 +7,12 @@ export const SWIPE = 50;
 export const wrapIndex = (i, n) => ((i % n) + n) % n;
 
 /** Where the deck opens: the last card viewed, or the first game. */
+/** Scroll position that centres a name: current scroll, the name's left edge seen from the
+ *  strip's left edge, the name's width and the strip's width. Never below 0. */
+export function stripScroll(scrollLeft, nameLeft, nameWidth, stripWidth) {
+  return Math.max(0, Math.round(scrollLeft + nameLeft - (stripWidth - nameWidth) / 2));
+}
+
 export function startIndex(ids, saved) {
   const i = ids.indexOf(saved);
   return i >= 0 ? i : 0;
@@ -33,6 +39,8 @@ export function keyTarget(key, i, n) {
  * the "3 of 14" text; onChange(i) runs after every move; reduce() says whether
  * motion is reduced.
  */
+let onResize = null;
+
 export function attachDeck(root, { count, index, cardHtml, label, onChange, reduce }) {
   let i = index;
   const stage = root.querySelector('.deck-stage');
@@ -54,11 +62,20 @@ export function attachDeck(root, { count, index, cardHtml, label, onChange, redu
     dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
     names.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     if (counter) counter.textContent = label(i);
+    centreName(!first && !reduce());
+    first = false;
+  }
+
+  // Scroll the name strip so the current game's name sits in the middle. Measured against the
+  // strip itself, so it works whatever the strip's place on the page (it was off when unfolded).
+  let first = true;
+  function centreName(smooth) {
     const cur = names[i];
-    if (strip && cur) {
-      const left = cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2;
-      strip.scrollTo({ left: Math.max(0, left), behavior: reduce() ? 'auto' : 'smooth' });
-    }
+    if (!strip || !cur || !strip.clientWidth) return;
+    const s = strip.getBoundingClientRect();
+    const c = cur.getBoundingClientRect();
+    const left = stripScroll(strip.scrollLeft, c.left - s.left, c.width, strip.clientWidth);
+    strip.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
   }
 
   function show(next, dir = 0, focus = false, revealed = false) {
@@ -160,4 +177,10 @@ export function attachDeck(root, { count, index, cardHtml, label, onChange, redu
     show(k, dir, true);
   });
   mark();
+  // Again once the page has laid out, so the first view also shows the current name.
+  requestAnimationFrame(() => centreName(false));
+  // One resize handler at a time, since Home is drawn again after each game.
+  if (onResize) window.removeEventListener('resize', onResize);
+  onResize = () => centreName(false);
+  window.addEventListener('resize', onResize);
 }
