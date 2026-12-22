@@ -72,7 +72,7 @@ No randomness in any personality.
 
 ## 11. Debrief
 
-- **Your result:** totals, outcome, rating, the proposal table (Proposal, By, Water, Land, Market, Answer), and a values table showing both sides' values once the game is over.
+- **Your result:** totals, outcome, rating, the proposal table (By as "number. who", Water, Land, Market, Result as "Yes or No, worth to you") with a key line under it, and a values table showing both sides' values once the game is over.
 - **Turning point rule:** the accepted proposal; else the last proposal.
 - **The lesson:** section 1.
 - **Example:** the orange: one child wanted the juice, the other the peel.
@@ -81,7 +81,7 @@ No randomness in any personality.
 
 ## 12. Lesson check
 
-A pool of 30 questions in `src/games/trade-dont-split/lesson-checks.js`. Topics: why splitting wastes value, logrolling, revealing priorities, walk-away value, deadlines, everyday cases (holidays, neighbours, job offers, dividing a shop).
+A pool of 50 questions in `src/games/trade-dont-split/lesson-checks.js`. Topics: why splitting wastes value, logrolling, revealing priorities, walk-away value, deadlines, everyday cases (holidays, neighbours, job offers, dividing a shop).
 
 ## 13. Acceptance tests
 

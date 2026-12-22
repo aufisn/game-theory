@@ -16,10 +16,10 @@ function describe(r) {
 
 export function historyHtml(state) {
   if (!state.rounds.length) return '';
-  return table(
-    ['Oasis', 'Your estimate', 'You bid', 'AI bid', 'Value', 'You'],
-    state.rounds.map((r) => [String(r.n), String(r.est.human), r.bid.human ? String(r.bid.human) : '–', r.bid.ai ? String(r.bid.ai) : '–', String(r.value), fmt(r.pay[0])]),
-  );
+  return `${table(
+    ['Oasis', 'Estimate', 'Bids', 'Value', 'You'],
+    state.rounds.map((r) => [String(r.n), String(r.est.human), `${r.bid.human || '–'} / ${r.bid.ai || '–'}`, String(r.value), fmt(r.pay[0])]),
+  )}<p class="table-key">Bids: yours / the AI’s; – means no bid. You: your points.</p>`;
 }
 
 export function board(state) {

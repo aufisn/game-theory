@@ -81,7 +81,7 @@ Which type answers and how each climb goes come from the game's hidden draws, th
 
 ## 11. Debrief
 
-- **Your result:** totals, rating, the hire table (Hire, Contract, Guide, Signed, Summit, You), and the contract table from section 4.
+- **Your result:** totals, rating, the hire table (Hire, Pay as "now + at the summit", Guide, Result as Refused, Summit or Failed, You) with a key line under it, and the contract table from section 4.
 - **Turning point rule:** the first novice your contract let in; else the first time a contract kept a novice out; else hire 1.
 - **The lesson:** section 1.
 - **Example:** "A shop that pays its sales staff mostly on commission tends to attract people who are confident they can sell, while those who doubt themselves look for a job with a fixed wage."
@@ -90,7 +90,7 @@ Which type answers and how each climb goes come from the game's hidden draws, th
 
 ## 12. Lesson check
 
-A pool of 30 questions in `src/games/design-the-contract/lesson-checks.js`. Topics: screening, why asking fails, paying for results, adverse selection, overconfidence, reputation, everyday cases (commission, insurance excess, deposits, warranties).
+A pool of 50 questions in `src/games/design-the-contract/lesson-checks.js`. Topics: screening, why asking fails, paying for results, adverse selection, overconfidence, reputation, everyday cases (commission, insurance excess, deposits, warranties).
 
 ## 13. Acceptance tests
 

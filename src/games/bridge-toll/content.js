@@ -19,8 +19,8 @@ function describe(r) {
 export function historyHtml(state) {
   if (!state.rounds.length) return '';
   return table(
-    ['Bridge', 'Deal', 'Built', 'Toll', 'You', 'AI'],
-    state.rounds.map((r) => [String(r.n), DEAL[r.deal], r.built ? 'Yes' : 'No', r.toll ? TOLL[r.toll] : '–', fmt(r.pay[0]), fmt(r.pay[1])]),
+    ['Bridge', 'Deal', 'Toll', 'You', 'AI'],
+    state.rounds.map((r) => [String(r.n), r.deal === 'none' ? '–' : DEAL[r.deal], r.built ? TOLL[r.toll] : 'Not built', fmt(r.pay[0]), fmt(r.pay[1])]),
   );
 }
 

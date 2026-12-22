@@ -16,12 +16,14 @@ function describe(r) {
   return `Hire ${r.n}: you posted ${contractLabel(c)}. ${TYPE[r.type][0].toUpperCase() + TYPE[r.type].slice(1)} signed and ${r.summit ? 'reached the summit' : "didn't reach the summit"}. You scored ${fmt(r.pay[0])}.`;
 }
 
+const shortPay = (c) => (c.bonus ? `${c.base} + ${c.bonus}` : `${c.base} flat`);
+
 export function historyHtml(state) {
   if (!state.rounds.length) return '';
-  return table(
-    ['Hire', 'Contract', 'Guide', 'Signed', 'Summit', 'You'],
-    state.rounds.map((r) => [String(r.n), r.contract ? contractLabel(byContract[r.contract]) : 'None', r.type ? (r.type === 'expert' ? 'Expert' : 'Novice') : '–', r.signed ? 'Yes' : 'No', r.signed ? (r.summit ? 'Yes' : 'No') : '–', fmt(r.pay[0])]),
-  );
+  return `${table(
+    ['Hire', 'Pay', 'Guide', 'Result', 'You'],
+    state.rounds.map((r) => [String(r.n), r.contract ? shortPay(byContract[r.contract]) : 'None', r.type ? (r.type === 'expert' ? 'Expert' : 'Novice') : '–', !r.contract ? '–' : !r.signed ? 'Refused' : r.summit ? 'Summit' : 'Failed', fmt(r.pay[0])]),
+  )}<p class="table-key">Pay: paid now + paid at the summit.</p>`;
 }
 
 export function board(state) {

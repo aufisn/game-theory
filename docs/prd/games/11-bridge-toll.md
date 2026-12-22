@@ -88,7 +88,7 @@ No randomness in any personality.
 
 ## 11. Debrief
 
-- **Your result:** totals, rating, benchmarks, the round table (Bridge, Deal, Built, Toll, You, AI), one row per bridge, top to bottom.
+- **Your result:** totals, rating, benchmarks, the round table (Bridge, Deal, Toll, You, AI; Toll reads "Not built" for a bridge left unbuilt), one row per bridge, top to bottom. Every round table in games 11 to 14 has at most five short columns so it fits the side panel without scrolling sideways.
 - **Toll owner:** the opponent's name and rule.
 - **Turning point rule:** the first greedy toll; else the first bridge built under a signed deal; else bridge 1.
 - **The lesson:** section 1.
@@ -98,7 +98,7 @@ No randomness in any personality.
 
 ## 12. Lesson check
 
-A pool of 30 questions in `src/games/bridge-toll/lesson-checks.js`, rotating as in 01-app-wide.md section 9. Topics: the hold-up problem, why promises are cheap after you commit, paying for a binding deal, walking away as a threat, last-round temptation, everyday cases (builders, landlords, suppliers).
+A pool of 50 questions in `src/games/bridge-toll/lesson-checks.js`, rotating as in 01-app-wide.md section 9. Topics: the hold-up problem, why promises are cheap after you commit, paying for a binding deal, walking away as a threat, last-round temptation, everyday cases (builders, landlords, suppliers).
 
 ## 13. Acceptance tests
 

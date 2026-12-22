@@ -17,10 +17,10 @@ function describe(state, r) {
 
 export function historyHtml(state) {
   if (!state.rounds.length) return '';
-  return table(
-    ['Proposal', 'By', ...SHORT.map((x) => x[0].toUpperCase() + x.slice(1)), 'Worth to you', 'Answer'],
-    state.rounds.map((r) => [String(r.n), r.proposer === 'human' ? 'You' : 'AI', ...r.split.map((w) => WHO[w]), fmt(r.worth[0]), r.accepted ? 'Accepted' : 'Rejected']),
-  );
+  return `${table(
+    ['By', ...SHORT.map((x) => x[0].toUpperCase() + x.slice(1)), 'Result'],
+    state.rounds.map((r) => [`${r.n}. ${r.proposer === 'human' ? 'You' : 'AI'}`, ...r.split.map((w) => WHO[w]), `${r.accepted ? 'Yes' : 'No'}, ${fmt(r.worth[0])}`]),
+  )}<p class="table-key">By: proposal number and who made it. Result: accepted or not, and what it was worth to you.</p>`;
 }
 
 export function board(state) {

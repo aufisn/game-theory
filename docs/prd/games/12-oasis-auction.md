@@ -69,7 +69,7 @@ Bids are clamped to 0 to 150. No randomness beyond the estimates.
 
 ## 11. Debrief
 
-- **Your result:** totals, outcome, rating, the round table (Oasis, Value, Your estimate, Your bid, AI bid, You, AI) and a line chart of the true value against your bid.
+- **Your result:** totals, outcome, rating, the round table (Oasis, Estimate, Bids as "yours / the AI's", Value, You) with a key line under it and a line chart of the true value against your bid.
 - **Turning point rule:** the first auction you won and lost points on; else your best winning auction; else auction 1.
 - **The lesson:** section 1.
 - **Example:** "When sports teams bid for a free-agent player, the team that pays the most is often the one that rated the player most highly of all, and many record signings fail to live up to their price."
@@ -78,7 +78,7 @@ Bids are clamped to 0 to 150. No randomness beyond the estimates.
 
 ## 12. Lesson check
 
-A pool of 30 questions in `src/games/oasis-auction/lesson-checks.js`. Topics: why winning is bad news, shading a bid, rough versus good estimates, common value versus private value, everyday cases (house bidding, transfers, online auctions).
+A pool of 50 questions in `src/games/oasis-auction/lesson-checks.js`. Topics: why winning is bad news, shading a bid, rough versus good estimates, common value versus private value, everyday cases (house bidding, transfers, online auctions).
 
 ## 13. Acceptance tests
 
